@@ -106,14 +106,29 @@ loop-harness/
 
 `harness/`의 각 폴더는 `docs/`에 대응하는 산출물이 있다. 무언가를 쓰려면 왼쪽의 가이드를 읽고, 서식을 복사해, 오른쪽 위치에 쓴다.
 
-| 하려는 일 | 가이드와 서식 | 산출물 위치 | 진입점 |
-|---|---|---|---|
-| 기획서로 프로젝트 스펙 작성 | `harness/specs/project/` | `docs/specs/<project>/spec.md` | `/project-spec` |
-| 프로젝트 스펙으로 기능 명세 작성 | `harness/specs/feature/` | `docs/specs/<project>/<feature>/` | `/feature-spec` |
-| 기능 명세 리뷰 | `harness/specs/feature/REVIEW.md` | 대화로 보고, 처리 결과는 `progress.md` | 리뷰어 서브에이전트 |
-| 결정 기록 | `harness/decisions/` | 하네스: `harness/decisions/`, 프로젝트: `docs/decisions/` | — |
-| 기술 스택 정리 | `harness/tech-stack/` | `docs/tech-stack.md` | — |
-| 역할 맡기 | `harness/roles/` | `docs/specs/<project>/<feature>/progress.md` | `/role-pm` |
+**기획서로 프로젝트 스펙 작성** (진입점: `/project-spec`)
+- 가이드와 서식: `harness/specs/project/`
+- 산출물: `docs/specs/<project>/spec.md`
+
+**프로젝트 스펙으로 기능 명세 작성** (진입점: `/feature-spec`)
+- 가이드와 서식: `harness/specs/feature/`
+- 산출물: `docs/specs/<project>/<feature>/`
+
+**기능 명세 리뷰** (진입점: 리뷰어 서브에이전트)
+- 가이드: `harness/specs/feature/REVIEW.md`
+- 산출물: 대화로 보고하고, 처리 결과는 `progress.md`에 남긴다
+
+**결정 기록**
+- 가이드와 서식: `harness/decisions/`
+- 산출물: 하네스의 결정은 `harness/decisions/`, 프로젝트의 결정은 `docs/decisions/`
+
+**기술 스택 정리**
+- 가이드와 서식: `harness/tech-stack/`
+- 산출물: `docs/tech-stack.md`
+
+**역할 맡기** (진입점: `/role-pm`)
+- 가이드: `harness/roles/`
+- 산출물: `docs/specs/<project>/<feature>/progress.md`
 
 ### 폴더를 볼 때 알아 둘 규칙
 
