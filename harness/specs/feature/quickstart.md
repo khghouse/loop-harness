@@ -21,7 +21,7 @@
 
 ### <PREFIX>-US-N <제목>
 
-참고: [데이터 모델](data-model.md), [계약](contracts/<resource>.yaml)
+참고: [데이터 모델](data-model.md), [계약](../contracts/<resource>.yaml)
 
 1. <조작 또는 요청>
    - 명령: `<명령>`

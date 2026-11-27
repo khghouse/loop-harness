@@ -1,0 +1,11 @@
+# 프로젝트 결정 기록 (ADR)
+
+작성 규칙은 `harness/decisions/README.md`를 따른다.
+
+| 번호 | 제목 | 상태 | 날짜 |
+|---|---|---|---|
+| [0001](0001-repository-and-languages.md) | 모노레포에 Go 백엔드와 Next.js 프론트엔드를 둔다 | accepted | 2026-11-27 |
+| [0002](0002-data-storage.md) | PostgreSQL에 sqlc와 pgx로 접근하고, goose로 마이그레이션한다 | accepted | 2026-11-27 |
+| [0003](0003-authentication.md) | 서버 세션과 쿠키로 인증한다 | accepted | 2026-11-27 |
+| [0004](0004-api-contract.md) | API 계약을 OpenAPI 3.1로 먼저 쓰고, 양쪽 코드를 생성한다 | accepted | 2026-11-27 |
+| [0005](0005-testing-and-lint.md) | 테스트는 go test, Vitest, Playwright로, 린트는 golangci-lint와 ESLint로 한다 | accepted | 2026-11-27 |

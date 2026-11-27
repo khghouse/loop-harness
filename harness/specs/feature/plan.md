@@ -38,13 +38,20 @@
 
 ## 5. 구조
 
+### API 계약
+
+<!-- 이 기능이 프로젝트 계약(../contracts/)에 추가하거나 고친 경로. 외부 인터페이스가 없으면 "없음". -->
+
+| 계약 파일 | 메서드 | 경로 | 시나리오 |
+|---|---|---|---|
+| ../contracts/<resource>.yaml | GET | /<resource> | <PREFIX>-US-N |
+
 ### 이 기능의 문서
 
 ```
 docs/specs/<project>/<feature>/
 ├── plan.md
 ├── data-model.md
-├── contracts/
 ├── quickstart.md
 └── tasks.md
 ```

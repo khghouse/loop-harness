@@ -1,6 +1,6 @@
 # 작업: <기능 이름>
 
-- 입력: plan.md, data-model.md, contracts/, quickstart.md, ../spec.md
+- 입력: plan.md, data-model.md, quickstart.md, ../spec.md, ../contracts/
 
 ## 형식
 
