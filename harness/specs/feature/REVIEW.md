@@ -9,6 +9,7 @@
 - 기능 명세를 쓴 세션과 다른 컨텍스트(서브에이전트)에서 한다.
 - 정확성과 누락만 본다. 문체와 표현은 다루지 않는다.
 - 없는 내용을 지어내지 않는다. 문서에 없으면 "없음"으로 보고한다.
+- 저장소 문서가 아니라 외부 지식(도구의 기본 동작, 생성 결과 등)에 근거한 발견 사항은 요약 끝에 `[검증 필요]`를 붙인다.
 - 같은 입력이면 같은 ID와 같은 개수가 나오도록, 정해진 순서로 본다.
 
 ## 입력
@@ -74,7 +75,19 @@
 ## 리뷰 이후 (PM)
 
 - PM은 발견 사항마다 수용, 반려, 에스컬레이션을 판단한다. 기준은 `harness/roles/README.md`의 에스컬레이션 기준이다.
-- 처리 결과는 `progress.md` 로그에 `[리뷰 처리]`로 남긴다.
+- 처리 결과는 `progress.md` 로그에 `[리뷰 처리]`로 남기고, 출처에 회차를 적는다. 예: `명세 리뷰 2회차`
+- `[검증 필요]`가 붙은 발견 사항으로 ADR이나 프로젝트 스펙을 바꾸기 전에, 문서나 실제 실행으로 전제를 확인한다. 확인할 수 없으면 결정에 "전제 미확인"과 확인할 시점(예: 작업 ID)을 함께 기록하고, 사용자에게 그 사실을 알린다.
+
+### 재리뷰와 종료 조건
+
+| 리뷰 결과 | 처리 |
+|---|---|
+| CRITICAL, HIGH가 0건 | 리뷰를 끝낸다. MEDIUM, LOW는 수용하거나 반려하고 근거를 로그에 남긴다 |
+| CRITICAL, HIGH가 남음 | 수정한 뒤 **새 서브에이전트**에게 처음부터 다시 리뷰받는다. 이전 리뷰 결과는 넘기지 않는다 |
+| 3회차까지 리뷰해도 CRITICAL, HIGH가 남음 | 멈추고 사용자에게 올린다. 사용자가 승인하면 회차를 늘린다 |
+
+- 지적 0건을 종료 조건으로 삼지 않는다. 리뷰어는 찾으라고 하면 늘 무언가를 찾는다.
+- 에스컬레이션한 발견 사항은 사용자의 결정을 기록한 뒤 다음 회차를 진행한다.
 
 ## 도구별 실행 방법
 
@@ -90,4 +103,5 @@
 - [Claude Code best practices](https://code.claude.com/docs/en/best-practices): 새 컨텍스트의 리뷰어, 스타일 제외
 - [Claude Code subagents](https://code.claude.com/docs/en/sub-agents): `tools`로 읽기 전용 제한, Bash 주의
 - [Codex subagents](https://learn.chatgpt.com/codex/agent-configuration/subagents), [Gemini CLI subagents](https://geminicli.com/docs/core/subagents/): 도구별 정의 형식
-- 이 하네스의 판단: 규칙 점검 대상을 AGENTS.md와 ADR로 바꿈(원문은 constitution), 범위 이탈(G) 관점, 보고서를 파일로 쓰지 않고 처리 결과만 로그에 남김
+- [Stripe Minions](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2): 재시도 횟수 상한 뒤 사람에게 넘김
+- 이 하네스의 판단: 규칙 점검 대상을 AGENTS.md와 ADR로 바꿈(원문은 constitution), 범위 이탈(G) 관점, 보고서를 파일로 쓰지 않고 처리 결과만 로그에 남김, 재리뷰 최대 3회차

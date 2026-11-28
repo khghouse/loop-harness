@@ -10,7 +10,7 @@ confidence: high
 
 ## 맥락과 문제
 
-커뮤니티 게시판(`docs/specs/community-board/spec.md`)은 웹 브라우저에서 쓰는 서비스다(CB-NFR-001). 백엔드는 Go, 프론트엔드는 React 기반 Next.js로 만들기로 처음부터 정했다. 저장소를 어떻게 나누고, 런타임과 프레임워크를 어느 버전과 구성으로 쓸지 정해야 한다.
+커뮤니티 게시판(`docs/specs/community-board/spec.md`)은 웹 브라우저에서 쓰는 서비스다(기획서 p.2). 백엔드는 Go, 프론트엔드는 React 기반 Next.js로 만들기로 처음부터 정했다. 저장소를 어떻게 나누고, 런타임과 프레임워크를 어느 버전과 구성으로 쓸지 정해야 한다.
 
 ## 검토한 선택지
 
