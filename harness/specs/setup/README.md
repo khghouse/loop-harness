@@ -1,0 +1,43 @@
+# 프로젝트 세팅 가이드
+
+기능을 만들기 전에 프로젝트 공통 뼈대를 세우는 방법.
+세팅은 기능이 아니다. 사용자 시나리오, 데이터 모델, API 계약이 없고, 맞는지는 문서 리뷰가 아니라 실제 실행이 판정한다.
+
+## 언제 하는가
+
+- 기술 스택 ADR과 `docs/tech-stack.md`가 정해진 뒤, 첫 기능 명세를 쓰기 전
+- 공통 도구를 바꾸거나 더할 때
+
+## 누가 하는가
+
+구현 역할(`harness/roles/dev.md`)이 계획을 쓰고, 사용자의 확인을 받은 뒤 실행한다.
+
+## 위치
+
+| 파일 | 내용 |
+|---|---|
+| `docs/specs/<project>/setup/plan.md` | 저장소 구성, 도구와 버전의 원본, 디렉터리 구조, 검증 명령 |
+| `docs/specs/<project>/setup/tasks.md` | 작업과 완료 정의. 형식은 기능 명세의 `tasks.md`에서 시나리오 단계를 뺀 것 |
+| `docs/specs/<project>/setup/progress.md` | 역할 표와 로그. 서식은 `harness/specs/feature/progress.md` |
+
+## 규칙
+
+- `docs/tech-stack.md`와 수락된 ADR에 있는 기술만 쓴다. 없는 기술이 필요하면 먼저 ADR을 쓴다.
+- 도구를 하나 설정할 때마다 실제로 실행해 확인한다. 확인한 명령과 결과를 로그에 남긴다.
+- 기능 코드는 만들지 않는다. 테이블, API 경로, 화면은 기능 명세에서 만든다.
+- 도구가 만들어 내는 지시 파일(예: `create-next-app`의 `frontend/AGENTS.md`)은 루트 AGENTS.md와 충돌하지 않게 정리한다.
+- 계획 문서는 리뷰어 서브에이전트에게 맡기지 않는다. 판정은 완료 정의의 실행 결과로 한다.
+
+## 완료 정의
+
+- [ ] 빈 상태에서 검증 명령이 exit code 0으로 끝난다. 예: 빈 서버가 뜨고, 빈 화면이 뜨고, 코드 생성, 린트, 테스트가 통과한다
+- [ ] 검증 명령을 AGENTS.md에 적었다
+- [ ] `docs/tech-stack.md`의 "뼈대 생성 시 확정" 버전을 실제 버전으로 바꾸고, 버전의 원본을 의존성 파일로 바꿨다
+- [ ] 위 항목마다 실행한 명령과 출력을 증거로 남겼다
+- [ ] 사용자가 확인했다
+
+## 근거
+
+- 첫 기능 `post-reading`의 1차 명세 작성에서, 리뷰 3회차 지적 10건 중 8건이 세팅과 도구 명령에 관한 것이었다. 문서로는 판정할 수 없고 실행해야 아는 영역이다 (harness ADR-0011).
+- [Anthropic, Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents): 첫 세션에서 환경(`init.sh`)을 따로 준비한다
+- 이 하네스의 판단: 세팅을 기능에서 분리. Spec Kit은 세팅을 첫 기능의 Setup 단계에 둔다
