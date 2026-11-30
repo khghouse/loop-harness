@@ -23,7 +23,7 @@
 - [X] T004 개발 도구 네 개를 등록한다 `backend/tools.mod`. 도구마다 `go tool -modfile=tools.mod <도구> version`(또는 동등한 명령)이 성공하는지 확인한다
 - [X] T005 빈 서버를 만든다 `backend/cmd/server/main.go`. DB에 연결하지 못하면 시작하지 않고, 연결되면 8080에서 모든 요청에 404를 준다
 - [X] T006 goose 마이그레이션 폴더를 만들고 테스트 DB에 `goose up`이 성공하는지 확인한다 `backend/db/migrations/`
-- [X] T007 sqlc 설정과 생성 지시어를 만든다 `backend/sqlc.yaml`, `backend/generate.go`
+- [X] T007 sqlc 설정과 생성 지시어를 만든다 `backend/sqlc.yaml`, `backend/internal/db/generate.go`
 - [X] T008 계약 진입 파일과 oapi-codegen 생성 설정을 만든다 `docs/specs/community-board/contracts/openapi.yaml`, `backend/internal/api/`. 경로는 비워 둔다
 - [X] T009 golangci-lint 설정을 만들고 빈 코드에서 통과하는지 확인한다 `backend/.golangci.yml`
 
@@ -32,7 +32,7 @@
 - [X] T010 `create-next-app` 권장 기본값으로 앱을 만들고, 예시 페이지를 빈 `<main>`으로 줄인다 `frontend/`
 - [X] T011 생성된 지시 파일을 루트 AGENTS.md와 충돌하지 않게 정리한다 `frontend/AGENTS.md`, `frontend/CLAUDE.md`
 - [X] T012 `/api` rewrites를 설정한다 `frontend/next.config.ts`
-- [X] T013 openapi-fetch와 openapi-typescript를 설치하고 타입 생성 스크립트를 만든다 `frontend/package.json`, `frontend/src/api/schema.gen.ts`
+- [X] T013 openapi-fetch와 openapi-typescript를 설치하고 타입 생성 스크립트를 만든다 `frontend/package.json`, `frontend/lib/api/schema.gen.ts`
 - [X] T014 Vitest와 React Testing Library를 설정한다 `frontend/vitest.config.mts`
 - [X] T015 Playwright와 스모크 테스트를 만든다 `frontend/playwright.config.ts`, `frontend/e2e/smoke.spec.ts`. 테스트를 먼저 쓰고, 백엔드 없이 실행하면 `/api` 확인이 실패하는 것을 본다
 

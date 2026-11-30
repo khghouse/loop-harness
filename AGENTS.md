@@ -10,7 +10,7 @@
 
 - 전체 검증: `scripts/check.sh`. 모든 검증을 차례로 실행하고, exit code 0이면 통과다. 완료 판정은 이 명령의 exit code로 한다.
 - 필요한 것: Docker 데몬, Go(`backend/go.mod`), Node.js(`.node-version`, fnm), Playwright 브라우저(`cd frontend && npx playwright install chromium`).
-- DB: `docker compose up -d --wait`. 개발 DB `community_board`, 테스트 DB `community_board_test`.
+- DB: `docker compose up -d --wait`. 개발 DB `community_board`, 테스트 DB `community_board_test`(`go test`), E2E DB `community_board_e2e`(Playwright). 이미 있는 볼륨에 없는 DB는 `scripts/check.sh`가 만든다.
 - 코드 생성: `cd backend && go generate ./...`, `cd frontend && npm run generate:api`. 생성된 코드는 고치지 않고 원본(계약, SQL)을 고친 뒤 다시 생성해 커밋한다.
 - Go 개발 도구(sqlc, goose, oapi-codegen, golangci-lint)는 `backend/`에서 `go tool -modfile=tools.mod <도구>`로 실행한다.
 - 부분 검증: 백엔드 `cd backend && go tool -modfile=tools.mod golangci-lint run ./... && go test ./...`, 프론트엔드 `cd frontend && npm run lint && npm test`, E2E `cd frontend && npx playwright test`.

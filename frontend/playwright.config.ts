@@ -1,11 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// E2E 테스트 (docs ADR-0005). 개발 서버(3000, 8080)와 겹치지 않게 전용 포트로 띄운다.
+// E2E 테스트 (docs ADR-0005). 개발 서버(3000, 8080)와 겹치지 않게 전용 포트와 전용 DB(community_board_e2e)를 쓴다.
 const webPort = 13000;
 const apiPort = 18080;
 const databaseURL =
   process.env.E2E_DATABASE_URL ??
-  "postgres://community_board:community_board@localhost:5432/community_board";
+  "postgres://community_board:community_board@localhost:5432/community_board_e2e";
 
 export default defineConfig({
   testDir: "e2e",

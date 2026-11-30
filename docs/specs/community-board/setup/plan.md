@@ -48,7 +48,7 @@
 compose.yaml                    # PostgreSQL 18. 개발 DB와 테스트 DB
 scripts/
   check.sh                      # 검증 명령
-  db-init/                      # 컨테이너 첫 기동 때 테스트 DB를 만드는 SQL
+  db-init/                      # 컨테이너 첫 기동 때 테스트 DB와 E2E DB를 만드는 SQL
 backend/
   go.mod, go.sum                # 런타임 의존성
   tools.mod, tools.sum          # 개발 도구
@@ -128,5 +128,5 @@ docs/specs/community-board/contracts/
 - **빈 상태 처리:** sqlc는 쿼리 파일이 없으면 생성을 건너뛰고, goose는 `scripts/check.sh`에서 마이그레이션 파일이 없으면 건너뛴다.
 - **프론트엔드 구조:** `create-next-app` 권장 기본값은 `src/`를 쓰지 않는다. 생성 타입은 `frontend/lib/api/schema.gen.ts`에 둔다. `create-next-app`은 `frontend/CLAUDE.md`를 만들지 않아, 루트와 같은 방식으로 `@AGENTS.md` 한 줄을 두었다.
 - **`@types/node`:** `create-next-app` 기본값 `^20`이 Vitest 5의 요구(`^22 || >=24`)와 충돌해, 런타임인 Node 26에 맞춰 `^26`으로 올렸다.
-- **E2E 포트:** 개발 서버와 겹치지 않게 E2E는 프론트엔드 13000, 백엔드 18080을 쓴다. E2E 서버는 개발 DB를 쓴다.
+- **E2E 포트와 DB:** 개발 서버와 겹치지 않게 E2E는 프론트엔드 13000, 백엔드 18080을 쓴다. E2E 서버는 전용 DB `community_board_e2e`를 쓴다(2026-11-30 추가 수정, 처음에는 개발 DB를 썼다). 이미 있는 볼륨에서는 `scripts/check.sh`가 없는 테스트 DB와 E2E DB를 만든다.
 - **검증 명령:** `gofmt`와 `go vet`은 golangci-lint(formatters의 gofmt, standard 묶음의 govet)로 검사한다. 생성 코드 확인은 `git diff` 대신 생성 전후의 파일 해시를 비교한다. 작업 트리가 깨끗하지 않아도 판정할 수 있다. `go mod tidy -diff`로 의존성 정리도 확인한다.

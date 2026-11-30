@@ -7,6 +7,7 @@ cd "$(dirname "$0")/.."
 DB_BASE="postgres://community_board:community_board@localhost:5432"
 DEV_DATABASE_URL="${DEV_DATABASE_URL:-$DB_BASE/community_board}"
 TEST_DATABASE_URL="${TEST_DATABASE_URL:-$DB_BASE/community_board_test}"
+E2E_DATABASE_URL="${E2E_DATABASE_URL:-$DB_BASE/community_board_e2e}"
 
 step() { printf '\n==> %s\n' "$*"; }
 gotool() { (cd backend && go tool -modfile=tools.mod "$@"); }
@@ -14,6 +15,11 @@ gen_hash() { find backend/internal/api backend/internal/db frontend/lib/api -typ
 
 step "PostgreSQL 기동"
 docker compose up -d --wait --quiet-pull
+# db-init은 볼륨을 처음 만들 때만 실행되므로, 이미 있는 볼륨에서는 여기서 없는 DB를 만든다.
+for name in community_board_test community_board_e2e; do
+  exists="$(docker compose exec -T db psql -U community_board -d community_board -tAc "SELECT 1 FROM pg_database WHERE datname = '$name'")"
+  [ "$exists" = "1" ] || docker compose exec -T db createdb -U community_board "$name"
+done
 
 step "프론트엔드 의존성"
 [ -d frontend/node_modules ] || (cd frontend && npm ci)
@@ -33,9 +39,9 @@ step "백엔드 의존성 정리 확인"
 step "백엔드 린트 (golangci-lint: gofmt, govet 포함)"
 gotool golangci-lint run ./...
 
-step "마이그레이션 (개발 DB, 테스트 DB)"
+step "마이그레이션 (개발 DB, 테스트 DB, E2E DB)"
 if ls backend/db/migrations/*.sql >/dev/null 2>&1; then
-  for url in "$DEV_DATABASE_URL" "$TEST_DATABASE_URL"; do
+  for url in "$DEV_DATABASE_URL" "$TEST_DATABASE_URL" "$E2E_DATABASE_URL"; do
     gotool goose -dir db/migrations postgres "$url" up
   done
 else
@@ -55,6 +61,6 @@ step "프론트엔드 빌드"
 (cd frontend && npm run build)
 
 step "E2E 테스트"
-(cd frontend && E2E_DATABASE_URL="$DEV_DATABASE_URL" npx playwright test)
+(cd frontend && E2E_DATABASE_URL="$E2E_DATABASE_URL" npx playwright test)
 
 step "모든 검증 통과"

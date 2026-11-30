@@ -36,3 +36,7 @@
 - 2026-11-30 [상태 변경] 구현 / 완료 정의 1~4 충족, 사용자 확인 대기. 세팅은 시나리오 단계가 없고 세팅 가이드가 판정을 실행 결과로 하므로 코드 리뷰 서브에이전트는 돌리지 않았다
 - 2026-11-30 [결정] 사용자 / 세팅 결과 확인 완료. 완료 정의 5개 항목 모두 충족 / tasks.md 완료 정의
 - 2026-11-30 [상태 변경] 세팅 완료, 구현 역할 종료 / 구현
+- 2026-11-30 [결정] 사용자 / 하네스 설계 세션(local_c09f9a8b-e809-47ef-a70a-13ffa9a2a454)의 요청 두 가지를 승인: E2E 전용 DB `community_board_e2e`를 두고 E2E와 마이그레이션 대상을 맞춘다. tasks.md의 T007, T013 경로를 실제 경로로 정정한다. 볼륨은 지우지 않고 `scripts/check.sh`에서 없는 DB를 만든다 / plan.md "실행하며 바뀐 것"
+- 2026-11-30 [상태 변경] 세팅 추가 수정 시작 / 구현
+- 2026-11-30 [상태 변경] 구현 / E2E DB 추가 확인: 기존 볼륨(DB `community_board`, `community_board_test`만 있음)에서 `scripts/check.sh` exit 0, 마이그레이션 단계는 세 DB 대상, Playwright 2 passed. 실행 뒤 `pg_database`에 `community_board_e2e`가 생겼다. `npx playwright test` 실행 중 `pg_stat_activity`의 client backend 연결은 `community_board_e2e|1`뿐이었다(playwright exit 0). tasks.md T007, T013 경로 정정. 볼륨은 지우지 않았다
+- 2026-11-30 [상태 변경] 세팅 추가 수정 완료, 구현 역할 종료 / 구현
