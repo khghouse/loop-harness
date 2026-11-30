@@ -5,3 +5,13 @@
 - 기술 스택 문서(`docs/tech-stack.md`)를 작성하거나 갱신할 때는 `harness/tech-stack/README.md`를 따른다.
 - 사용자와 나누는 대화, 질문, 보고는 한국어로 한다.
 - 커밋 메시지: Conventional Commits 타입은 쓰되 scope는 붙이지 않는다(`feat:`, `docs:`). 제목은 한국어로 쓴다. 본문 리스트는 한 단계로만 쓴다. 가운뎃점(·)을 쓰지 않는다.
+
+## 검증 명령
+
+- 전체 검증: `scripts/check.sh`. 모든 검증을 차례로 실행하고, exit code 0이면 통과다. 완료 판정은 이 명령의 exit code로 한다.
+- 필요한 것: Docker 데몬, Go(`backend/go.mod`), Node.js(`.node-version`, fnm), Playwright 브라우저(`cd frontend && npx playwright install chromium`).
+- DB: `docker compose up -d --wait`. 개발 DB `community_board`, 테스트 DB `community_board_test`.
+- 코드 생성: `cd backend && go generate ./...`, `cd frontend && npm run generate:api`. 생성된 코드는 고치지 않고 원본(계약, SQL)을 고친 뒤 다시 생성해 커밋한다.
+- Go 개발 도구(sqlc, goose, oapi-codegen, golangci-lint)는 `backend/`에서 `go tool -modfile=tools.mod <도구>`로 실행한다.
+- 부분 검증: 백엔드 `cd backend && go tool -modfile=tools.mod golangci-lint run ./... && go test ./...`, 프론트엔드 `cd frontend && npm run lint && npm test`, E2E `cd frontend && npx playwright test`.
+- 실행: 백엔드 `cd backend && DATABASE_URL=postgres://community_board:community_board@localhost:5432/community_board go run ./cmd/server`(8080), 프론트엔드 `cd frontend && npm run dev`(3000, `/api`를 8080으로 넘긴다).

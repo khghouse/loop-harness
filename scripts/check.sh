@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# 검증 명령. 모든 검증을 차례로 실행하고, 하나라도 실패하면 0이 아닌 exit code로 끝난다.
+# 필요한 것: Docker 데몬, Go, Node.js(.node-version), Playwright 브라우저(npx playwright install chromium)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+DB_BASE="postgres://community_board:community_board@localhost:5432"
+DEV_DATABASE_URL="${DEV_DATABASE_URL:-$DB_BASE/community_board}"
+TEST_DATABASE_URL="${TEST_DATABASE_URL:-$DB_BASE/community_board_test}"
+
+step() { printf '\n==> %s\n' "$*"; }
+gotool() { (cd backend && go tool -modfile=tools.mod "$@"); }
+gen_hash() { find backend/internal/api backend/internal/db frontend/lib/api -type f -print0 | sort -z | xargs -0 shasum; }
+
+step "PostgreSQL 기동"
+docker compose up -d --wait --quiet-pull
+
+step "프론트엔드 의존성"
+[ -d frontend/node_modules ] || (cd frontend && npm ci)
+
+step "생성 코드가 원본(계약, SQL)과 맞는지 확인 (docs ADR-0004)"
+before="$(gen_hash)"
+(cd backend && go generate ./...)
+(cd frontend && npm run generate:api)
+if [ "$before" != "$(gen_hash)" ]; then
+  echo "생성 코드가 원본과 달랐다. 다시 생성된 파일을 확인하고 커밋한다." >&2
+  exit 1
+fi
+
+step "백엔드 의존성 정리 확인"
+(cd backend && go mod tidy -diff)
+
+step "백엔드 린트 (golangci-lint: gofmt, govet 포함)"
+gotool golangci-lint run ./...
+
+step "마이그레이션 (개발 DB, 테스트 DB)"
+if ls backend/db/migrations/*.sql >/dev/null 2>&1; then
+  for url in "$DEV_DATABASE_URL" "$TEST_DATABASE_URL"; do
+    gotool goose -dir db/migrations postgres "$url" up
+  done
+else
+  echo "마이그레이션 파일이 없어 건너뛴다 (goose는 파일이 없으면 실패한다)"
+fi
+
+step "백엔드 테스트와 빌드"
+(cd backend && DATABASE_URL="$TEST_DATABASE_URL" go test ./... && go build ./...)
+
+step "프론트엔드 린트와 타입 검사"
+(cd frontend && npm run lint && npx tsc --noEmit)
+
+step "프론트엔드 단위 테스트"
+(cd frontend && npm test)
+
+step "프론트엔드 빌드"
+(cd frontend && npm run build)
+
+step "E2E 테스트"
+(cd frontend && E2E_DATABASE_URL="$DEV_DATABASE_URL" npx playwright test)
+
+step "모든 검증 통과"

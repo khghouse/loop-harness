@@ -1,0 +1,8 @@
+# golangci-lint v2 설정 (docs ADR-0005). 기본 린터 묶음(standard)에 gofmt 검사를 더한다.
+# 생성 코드(*.gen.go, sqlc 출력)는 v2 기본값(exclusions.generated: lax)으로 제외된다.
+version: "2"
+linters:
+  default: standard
+formatters:
+  enable:
+    - gofmt

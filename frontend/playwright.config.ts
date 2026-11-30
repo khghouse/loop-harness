@@ -1,0 +1,30 @@
+import { defineConfig, devices } from "@playwright/test";
+
+// E2E 테스트 (docs ADR-0005). 개발 서버(3000, 8080)와 겹치지 않게 전용 포트로 띄운다.
+const webPort = 13000;
+const apiPort = 18080;
+const databaseURL =
+  process.env.E2E_DATABASE_URL ??
+  "postgres://community_board:community_board@localhost:5432/community_board";
+
+export default defineConfig({
+  testDir: "e2e",
+  forbidOnly: !!process.env.CI,
+  reporter: "list",
+  use: { baseURL: `http://localhost:${webPort}` },
+  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  webServer: [
+    {
+      command: "go run ./cmd/server",
+      cwd: "../backend",
+      // 라우트가 없으면 모든 경로가 404라 url 대신 포트로 기동을 확인한다.
+      port: apiPort,
+      env: { DATABASE_URL: databaseURL, PORT: String(apiPort) },
+    },
+    {
+      command: `npm run dev -- --port ${webPort}`,
+      url: `http://localhost:${webPort}`,
+      env: { API_ORIGIN: `http://localhost:${apiPort}` },
+    },
+  ],
+});

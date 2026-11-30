@@ -1,0 +1,4 @@
+# 리소스 파일(<resource>.yaml)의 모델을 생성한다. 출력 파일은 go:generate의 -o로 정한다.
+package: api
+generate:
+  models: true

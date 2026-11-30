@@ -1,0 +1,132 @@
+# 세팅 계획: 커뮤니티 게시판
+
+- 작성: 2026-11-29, 구현 역할
+- 입력: `docs/tech-stack.md`, `docs/decisions/` ADR-0001~0007, `harness/specs/setup/README.md`
+- 상태: 사용자 확인 완료(2026-11-30), 실행 중
+
+## 목표
+
+기능 명세를 쓰기 전에 공통 뼈대를 세운다. 빈 상태에서 DB, 빈 서버, 빈 화면, 코드 생성, 린트, 테스트가 명령 하나로 돌아가게 한다.
+테이블, API 경로, 화면은 만들지 않는다.
+
+## 저장소 구성
+
+- 한 저장소에 `backend/`(Go 모듈)와 `frontend/`(Next.js 앱)를 둔다 (ADR-0001).
+- 로컬 PostgreSQL은 루트의 `compose.yaml`로 띄운다 (ADR-0002). 개발 DB와 테스트 DB를 한 컨테이너에 따로 만든다.
+- 검증 명령은 루트의 `scripts/check.sh` 하나로 모은다. 새 도구(make 등)를 들이지 않으려고 bash 스크립트로 한다.
+
+## 도구와 버전
+
+버전은 2026-11-29에 조회한 최신 안정 버전이다. 세팅이 끝나면 버전의 원본은 아래 "원본" 열의 파일이 된다.
+
+| 도구 | 버전 | 원본 | 설치 방식 |
+|---|---|---|---|
+| Go | 1.27 (로컬 1.27.1) | `backend/go.mod`의 `go` 지시어 | 로컬 설치 |
+| pgx | v5.13.0 | `backend/go.mod` | 런타임 의존성 |
+| `github.com/oapi-codegen/runtime` | v1.9.1 | `backend/go.mod` | 생성 코드가 import할 때만 (ADR-0006) |
+| sqlc | v1.31.1 | `backend/tools.mod` | `go tool -modfile=tools.mod` |
+| goose | v3.30.2 | `backend/tools.mod` | 같음 |
+| oapi-codegen | v2.9.0 | `backend/tools.mod` | 같음 |
+| golangci-lint | v2.15.0 | `backend/tools.mod` | 같음 |
+| PostgreSQL | 18 (18.7) | `compose.yaml`의 이미지 태그 | Docker 이미지 `postgres:18-alpine` |
+| Node.js | 26 | `.node-version` | fnm |
+| Next.js, React, TypeScript, Tailwind CSS, ESLint | `create-next-app` 16.4.6이 설치하는 버전 | `frontend/package.json` | `create-next-app` 권장 기본값 |
+| openapi-fetch | 0.17.0 | `frontend/package.json` | npm 의존성 |
+| openapi-typescript | 7.13.0 | `frontend/package.json` | npm 개발 의존성 |
+| Vitest, React Testing Library | Vitest 5.1.2 | `frontend/package.json` | npm 개발 의존성 |
+| Playwright | 1.65.1 | `frontend/package.json` | npm 개발 의존성 |
+
+판단:
+
+- **PostgreSQL 18:** 19.0이 나왔지만 갓 나온 메이저 버전이다. sqlc의 SQL 파서가 19를 지원하는지 확인하지 못했다. 18로 시작하고, 올릴 때 다시 확인한다.
+- **개발 도구는 `tools.mod`로 분리:** `go tool`을 `go.mod`에 등록하면 도구 네 개의 의존성이 앱 모듈의 의존성 그래프에 섞인다. 별도 modfile에 두면 `backend/go.mod`에는 런타임 의존성만 남아 ADR-0006의 확인 방법("직접 의존성 중 tech-stack에 없는 것이 없다")을 그대로 쓸 수 있다.
+- **openapi-fetch는 이 단계에서 설치만 한다.** 호출 코드는 첫 기능에서 쓴다.
+
+## 디렉터리 구조
+
+```
+compose.yaml                    # PostgreSQL 18. 개발 DB와 테스트 DB
+scripts/
+  check.sh                      # 검증 명령
+  db-init/                      # 컨테이너 첫 기동 때 테스트 DB를 만드는 SQL
+backend/
+  go.mod, go.sum                # 런타임 의존성
+  tools.mod, tools.sum          # 개발 도구
+  .golangci.yml                 # golangci-lint v2 설정
+  sqlc.yaml
+  generate.go                   # go:generate 지시어 (sqlc, oapi-codegen)
+  cmd/server/main.go            # 빈 ServeMux. 시작할 때 DB 연결을 확인하고 listen한다
+  db/migrations/                # goose SQL 마이그레이션 (비어 있음)
+  db/queries/                   # sqlc 쿼리 (비어 있음)
+  internal/db/                  # sqlc 생성 코드
+  internal/api/                 # oapi-codegen 생성 코드
+frontend/                       # create-next-app 권장 기본값 (App Router, TypeScript, Tailwind, ESLint)
+  next.config.ts                # /api 요청을 Go 서버로 넘기는 rewrites
+  vitest.config.mts
+  playwright.config.ts          # webServer로 백엔드와 프론트엔드를 띄운다
+  e2e/smoke.spec.ts             # 빈 화면과 /api 연결 확인
+  src/api/schema.gen.ts         # openapi-typescript 생성 타입
+docs/specs/community-board/contracts/
+  openapi.yaml                  # 코드 생성의 진입 파일. 리소스 파일의 경로를 $ref로 모은다 (아래 "확인할 결정" 1)
+```
+
+## 연결 방식
+
+- **포트:** PostgreSQL 5432, Go 서버 8080, Next.js 3000.
+- **환경 변수:** Go 서버는 `DATABASE_URL`, `PORT`를 읽는다. Next.js는 `API_ORIGIN`(기본 `http://localhost:8080`)을 읽는다.
+- **`/api` 경로:** 브라우저는 `/api/...`를 호출하고, Next.js rewrites가 `http://localhost:8080/...`로 넘긴다. Go 서버는 계약의 경로(`/posts` 등)를 그대로 받는다. 계약의 `servers`는 `/api`로 둔다 (ADR-0003).
+- **빈 서버의 확인:** 라우트가 없으므로 Go 서버는 모든 요청에 404를 준다. 스모크 테스트는 `/api/` 아래 요청이 Go 서버의 404 응답을 받는지로 연결을 확인한다. 상태 확인용 경로는 계약에 없으므로 만들지 않는다.
+- **빈 화면:** `create-next-app`의 예시 페이지를 빈 `<main>`으로 줄인다. 화면은 기능 명세에서 만든다.
+
+## 검증 명령
+
+`scripts/check.sh`가 아래를 순서대로 실행하고, 하나라도 실패하면 0이 아닌 exit code로 끝난다.
+
+1. PostgreSQL 기동: `docker compose up -d --wait`
+2. 백엔드
+   - 포맷: `gofmt -l`의 출력이 비어 있다
+   - 정적 분석과 린트: `go vet ./...`, `golangci-lint run`
+   - 생성 코드: `go generate ./...` 뒤 `git diff --exit-code`와 추적되지 않은 생성 파일이 없다 (ADR-0004)
+   - 마이그레이션: 테스트 DB에 `goose up`
+   - 테스트: `go test ./...` (`DATABASE_URL`은 테스트 DB)
+   - 빌드: `go build ./...`
+3. 프론트엔드
+   - 생성 타입: openapi-typescript 실행 뒤 `git diff --exit-code`
+   - 린트와 타입 검사: `npm run lint`, `tsc --noEmit`
+   - 단위 테스트: `vitest run` (빈 상태를 위해 `--passWithNoTests`)
+   - 빌드: `npm run build`
+   - E2E: `playwright test` (스모크 테스트)
+
+이 명령을 AGENTS.md에 적는다.
+
+## 확인할 결정
+
+사용자 확인이 필요한 것이다. 확인을 받은 뒤 실행한다.
+
+1. **계약 파일을 하나로 모으는 방법.** ADR-0009는 리소스마다 파일 하나를 두고 "코드 생성 입력이 `contracts/` 폴더 하나로 정해진다"고 했지만, oapi-codegen과 openapi-typescript는 파일 하나를 입력으로 받는다.
+   - (제안) `contracts/openapi.yaml`을 진입 파일로 두고, 리소스 파일의 경로를 `$ref`로 모은다. 새 도구가 없다. 두 생성기가 외부 파일 참조를 처리하는지는 저장소 밖(scratchpad)에서 예시 계약으로 먼저 실행해 확인한다. 안 되면 멈추고 다시 묻는다.
+   - 리소스 파일마다 따로 생성한다. 서버 인터페이스와 패키지가 리소스 수만큼 생긴다.
+   - 번들 도구(예: Redocly CLI)를 더한다. 새 ADR이 필요하다.
+2. **PostgreSQL 18.** 19가 아니라 18로 시작한다(위 "판단").
+3. **Go 모듈 경로.** `backend/go.mod`의 모듈 경로를 `community-board/backend`로 한다. 외부에서 가져다 쓰는 모듈이 아니므로 도메인을 붙이지 않는다.
+
+## 확인하지 못한 것
+
+실행하면서 확인하고 결과를 `progress.md` 로그에 남긴다.
+
+- sqlc가 쿼리 파일 없이 `generate`를 통과하는지, oapi-codegen이 경로가 비어 있는 계약으로 생성하는지. 실패하면 빈 상태에서는 해당 생성 단계를 건너뛰게 하고 그 조건을 `check.sh`에 적는다.
+- golangci-lint v2.15를 `go tool`로 실행할 때의 문제. golangci-lint 문서는 바이너리 설치를 권한다. 문제가 생기면 대안을 정리해 묻는다.
+- `create-next-app` 16.4.6이 만드는 지시 파일(`frontend/AGENTS.md`, `frontend/CLAUDE.md`)의 내용. 루트 AGENTS.md와 충돌하지 않게 정리한다.
+- Docker 데몬은 현재 꺼져 있다. 실행 전에 Docker Desktop을 켜야 한다.
+
+## 실행하며 바뀐 것
+
+실행 결과에 따라 위 계획과 달라진 부분이다. 근거는 `progress.md` 로그에 있다.
+
+- **계약 생성:** 진입 파일에서는 서버 코드만 만들고(`backend/internal/api/server.cfg.yaml`), 모델은 리소스 파일마다 같은 패키지에 따로 만든다(`models.cfg.yaml`). 진입 파일만으로는 다른 파일의 스키마 타입이 생성되지 않는다. 리소스 파일을 더하는 방법은 `backend/internal/api/generate.go`의 주석에 있다.
+- **생성 지시어 위치:** `backend/generate.go` 하나 대신 생성 코드가 들어가는 패키지에 둔다: `backend/internal/api/generate.go`, `backend/internal/db/generate.go`.
+- **빈 상태 처리:** sqlc는 쿼리 파일이 없으면 생성을 건너뛰고, goose는 `scripts/check.sh`에서 마이그레이션 파일이 없으면 건너뛴다.
+- **프론트엔드 구조:** `create-next-app` 권장 기본값은 `src/`를 쓰지 않는다. 생성 타입은 `frontend/lib/api/schema.gen.ts`에 둔다. `create-next-app`은 `frontend/CLAUDE.md`를 만들지 않아, 루트와 같은 방식으로 `@AGENTS.md` 한 줄을 두었다.
+- **`@types/node`:** `create-next-app` 기본값 `^20`이 Vitest 5의 요구(`^22 || >=24`)와 충돌해, 런타임인 Node 26에 맞춰 `^26`으로 올렸다.
+- **E2E 포트:** 개발 서버와 겹치지 않게 E2E는 프론트엔드 13000, 백엔드 18080을 쓴다. E2E 서버는 개발 DB를 쓴다.
+- **검증 명령:** `gofmt`와 `go vet`은 golangci-lint(formatters의 gofmt, standard 묶음의 govet)로 검사한다. 생성 코드 확인은 `git diff` 대신 생성 전후의 파일 해시를 비교한다. 작업 트리가 깨끗하지 않아도 판정할 수 있다. `go mod tidy -diff`로 의존성 정리도 확인한다.

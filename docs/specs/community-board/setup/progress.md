@@ -1,0 +1,36 @@
+# 진행 기록: 커뮤니티 게시판 세팅
+
+<!-- 역할 표는 바뀌면 고친다. 로그는 덧붙이기만 하고, 이미 쓴 항목은 고치지 않는다. 규칙은 harness/roles/README.md. -->
+
+## 역할
+
+| 역할 | 세션 이름 | 세션 ID | 시작일 | 상태 |
+|---|---|---|---|---|
+| 구현 | Community board setup docs | local_401722de-667d-498e-a806-6d5018611be1 | 2026-11-29 | 진행 중 |
+
+## 로그
+
+<!--
+형식: - <YYYY-MM-DD> [종류] 내용
+종류: 리뷰 처리, 이슈, 에스컬레이션, 결정, 상태 변경
+- 리뷰 처리: 출처 / 지적 / 판단(수용, 반려, 에스컬레이션)과 근거 / 반영(커밋 또는 파일) / 처리한 역할
+- 결정: 결정한 사람 / 내용 요약 / 기록 위치(문서와 ID)
+-->
+
+- 2026-11-29 [상태 변경] 세팅 계획(plan.md, tasks.md) 작성, 사용자 확인 대기 / 구현
+- 2026-11-29 [이슈] 출발 상태 확인: Go 1.27.1, Node 26.13.1, fnm 1.39.0, Docker Compose v5.2.0 설치됨. Docker 데몬은 꺼져 있음(`docker info`: "Cannot connect to the Docker daemon"). sqlc, goose, golangci-lint는 미설치이고 `tools.mod`로 들인다. AGENTS.md에 검증 명령이 아직 없어 실행할 검증은 없음 / 구현
+- 2026-11-30 [결정] 사용자 / plan.md "확인할 결정" 1~3을 제안대로 승인: 계약 진입 파일 `contracts/openapi.yaml`에서 리소스 파일을 `$ref`로 모음, PostgreSQL 18, Go 모듈 경로 `community-board/backend` / plan.md
+- 2026-11-30 [결정] 구현 / T001 계약 묶기 확인 결과: 루트 `openapi.yaml`의 `paths`가 리소스 파일의 경로를 `$ref`로 모으는 방식에서 oapi-codegen v2.9.0은 외부 파일의 스키마 타입을 만들지 않는다(루트 `components`에서 참조하면 "unrecognized external reference ... --import-mapping" 오류, `import-mapping: "-"`만 주면 `type Post Post` 재귀 타입). 루트는 서버 코드만(`std-http-server`, `strict-server`, 리소스 파일마다 `import-mapping: "-"`), 리소스 파일마다 모델만 같은 패키지에 따로 생성하면 `go vet` 통과. openapi-typescript 7.13.0은 루트 파일 하나로 외부 참조를 묶어 생성(exit 0). 예시 계약은 scratchpad에서만 실행 / tasks.md T001
+- 2026-11-30 [결정] 구현 / oapi-codegen 서버 생성에 `strict-server`를 켠다. 응답 타입이 계약의 상태 코드별로 생성되어 계약과 다른 응답을 컴파일 단계에서 잡는다. ADR-0004 범위 안의 생성 옵션 선택 / plan.md
+- 2026-11-30 [상태 변경] 구현 / T002 `docker compose up -d --wait` exit 0, 두 DB에서 `select version()` → "PostgreSQL 18.7 ... aarch64-unknown-linux-musl" exit 0
+- 2026-11-30 [상태 변경] 구현 / T003~T004 `go tool -modfile=tools.mod`로 sqlc v1.31.1, goose v3.30.2, oapi-codegen v2.9.0, golangci-lint 2.15.0 버전 출력 모두 exit 0. `backend/go.mod`의 직접 의존성은 pgx v5.13.0 하나
+- 2026-11-30 [상태 변경] 구현 / T005 빈 서버: DB에 연결되면 `curl localhost:8080/anything` → 404 "404 page not found". 닿지 않는 DB 주소면 "connect database: ... connection refused"로 exit 1
+- 2026-11-30 [이슈] 구현 / T006~T007 빈 상태에서 goose는 "no migration files found"(exit 1), sqlc는 "no queries contained in paths"(exit 1)로 실패한다. plan.md의 대비책대로 sqlc는 `internal/db/generate.go`에서 쿼리 파일이 없으면 건너뛰고, goose는 `scripts/check.sh`에서 마이그레이션 파일이 없으면 건너뛴다. 임시 쿼리 파일로 sqlc 생성과 `go vet` 통과를 확인한 뒤 지웠다
+- 2026-11-30 [상태 변경] 구현 / T008 경로가 빈 계약으로 `go generate ./...` exit 0, `go vet ./...` 통과. 빈 계약의 생성 코드는 `github.com/oapi-codegen/runtime`을 import하지 않아(`grep -c` 0) 아직 `go.mod`에 없다. 경로가 생기면 `go mod tidy`로 들어온다(ADR-0006)
+- 2026-11-30 [상태 변경] 구현 / T009 `golangci-lint run ./...` → "0 issues." exit 0. 임시 위반(`os.Remove` 반환값 무시)을 넣으면 errcheck로 exit 1, 확인 뒤 지웠다
+- 2026-11-30 [이슈] 구현 / T010 `create-next-app@16.4.6 frontend --yes --use-npm --disable-git --no-agent-feedback` exit 0. `frontend/AGENTS.md`만 생기고 `frontend/CLAUDE.md`는 없다. AGENTS.md의 Next.js 블록은 `next dev`가 다시 써 넣으므로 그대로 두고 "루트 AGENTS.md를 함께 따른다"는 줄을 더했다. `frontend/CLAUDE.md`에 `@AGENTS.md`를 두었다(T011). 예시 페이지를 빈 `<main />`으로 줄이고 쓰지 않는 `public/` SVG를 지웠다
+- 2026-11-30 [이슈] 구현 / T014 Vitest 5.1.2 설치가 ERESOLVE로 실패: `create-next-app`의 `@types/node@^20`이 Vitest의 peer `^22.0.0 || >=24.0.0`과 충돌. 런타임 Node 26에 맞춰 `@types/node@^26`으로 올려 해결. `npm test`(빈 상태) "No test files found, exiting with code 0". 임시 테스트(`@/app/page` 렌더링)로 별칭, jsdom, RTL 동작 확인(exit 0), 기대값을 뒤집으면 exit 1, 확인 뒤 지웠다
+- 2026-11-30 [이슈] 구현 / T015 8080 포트를 사용자의 다른 프로그램이 쓰고 있어, 백엔드 없이 돌린 스모크 테스트가 실패해야 하는데 통과했다. E2E를 전용 포트(프론트엔드 13000, 백엔드 18080)로 옮겼다. 백엔드 없이 실행하면 `/api` 테스트가 500으로 실패(exit 1), 백엔드 webServer를 더하면 2 passed(exit 0). 이후 사용자가 8080 프로세스 종료를 허락해 내렸고, 기본 포트에서 `GET /` 200, `GET /api/anything` → "404 page not found" 404로 rewrites(T012)를 확인했다
+- 2026-11-30 [상태 변경] 구현 / T016 `scripts/check.sh` 빈 상태 exit 0 (PostgreSQL 기동, 생성 코드 확인, `go mod tidy -diff`, golangci-lint "0 issues.", 마이그레이션 건너뜀, `go test`/`go build`, eslint, `tsc --noEmit`, vitest, `next build`, Playwright 2 passed). `schema.gen.ts`를 일부러 바꾸면 "생성 코드가 원본과 달랐다"로 exit 1
+- 2026-11-30 [상태 변경] 구현 / T017 AGENTS.md에 "검증 명령" 절 추가. T018 `docs/tech-stack.md`의 버전을 의존성 파일 기준으로 바꾸고 원본을 `backend/go.mod`, `backend/tools.mod`, `frontend/package.json`, `compose.yaml`로 바꿨다. `oapi-codegen/runtime`은 생성 코드가 아직 import하지 않아 "생성 코드가 import할 때 확정"으로 두었다
+- 2026-11-30 [상태 변경] 구현 / 완료 정의 1~4 충족, 사용자 확인 대기. 세팅은 시나리오 단계가 없고 세팅 가이드가 판정을 실행 결과로 하므로 코드 리뷰 서브에이전트는 돌리지 않았다

@@ -1,0 +1,7 @@
+# 계약 진입 파일에서 서버 인터페이스를 생성한다. 모델은 리소스 파일마다 따로 생성한다.
+# 리소스 파일을 더하면 import-mapping에 '<상대 경로>: "-"'(같은 패키지)를 더한다.
+package: api
+generate:
+  std-http-server: true
+  strict-server: true
+output: server.gen.go

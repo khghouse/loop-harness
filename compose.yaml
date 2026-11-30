@@ -1,0 +1,22 @@
+# 로컬 개발과 테스트용 PostgreSQL (docs ADR-0002, ADR-0005)
+# 개발 DB: community_board, 테스트 DB: community_board_test (scripts/db-init/에서 만든다)
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: community_board
+      POSTGRES_PASSWORD: community_board
+      POSTGRES_DB: community_board
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./scripts/db-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U community_board -d community_board_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  db-data:

@@ -1,0 +1,10 @@
+# 코드 생성의 진입 파일. 경로는 리소스 파일(<resource>.yaml)에 쓰고 여기서 $ref로 모은다.
+# 예: /posts: {$ref: './posts.yaml#/paths/~1posts'}
+# 리소스 파일을 더하면 backend/internal/api/에 그 파일의 모델 생성 설정도 더한다.
+openapi: 3.1.0
+info:
+  title: 커뮤니티 게시판 API
+  version: 0.1.0
+servers:
+  - url: /api
+paths: {}
