@@ -2,7 +2,7 @@
 
 - 작성: 2026-11-29, 구현 역할
 - 입력: `docs/tech-stack.md`, `docs/decisions/` ADR-0001~0007, `harness/specs/setup/README.md`
-- 상태: 사용자 확인 완료(2026-11-30), 실행 중
+- 상태: 완료(2026-11-30)
 
 ## 목표
 

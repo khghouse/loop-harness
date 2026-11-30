@@ -6,7 +6,7 @@
 
 | 역할 | 세션 이름 | 세션 ID | 시작일 | 상태 |
 |---|---|---|---|---|
-| 구현 | Community board setup docs | local_401722de-667d-498e-a806-6d5018611be1 | 2026-11-29 | 진행 중 |
+| 구현 | Community board setup docs | local_401722de-667d-498e-a806-6d5018611be1 | 2026-11-29 | 종료 |
 
 ## 로그
 
@@ -34,3 +34,5 @@
 - 2026-11-30 [상태 변경] 구현 / T016 `scripts/check.sh` 빈 상태 exit 0 (PostgreSQL 기동, 생성 코드 확인, `go mod tidy -diff`, golangci-lint "0 issues.", 마이그레이션 건너뜀, `go test`/`go build`, eslint, `tsc --noEmit`, vitest, `next build`, Playwright 2 passed). `schema.gen.ts`를 일부러 바꾸면 "생성 코드가 원본과 달랐다"로 exit 1
 - 2026-11-30 [상태 변경] 구현 / T017 AGENTS.md에 "검증 명령" 절 추가. T018 `docs/tech-stack.md`의 버전을 의존성 파일 기준으로 바꾸고 원본을 `backend/go.mod`, `backend/tools.mod`, `frontend/package.json`, `compose.yaml`로 바꿨다. `oapi-codegen/runtime`은 생성 코드가 아직 import하지 않아 "생성 코드가 import할 때 확정"으로 두었다
 - 2026-11-30 [상태 변경] 구현 / 완료 정의 1~4 충족, 사용자 확인 대기. 세팅은 시나리오 단계가 없고 세팅 가이드가 판정을 실행 결과로 하므로 코드 리뷰 서브에이전트는 돌리지 않았다
+- 2026-11-30 [결정] 사용자 / 세팅 결과 확인 완료. 완료 정의 5개 항목 모두 충족 / tasks.md 완료 정의
+- 2026-11-30 [상태 변경] 세팅 완료, 구현 역할 종료 / 구현
