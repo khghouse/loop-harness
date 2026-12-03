@@ -106,15 +106,18 @@
 
 ## 도구
 
-| 도구 | 방법 |
-|---|---|
-| Claude Code, Codex | Playwright MCP로 브라우저를 조작한다 |
-| 그 밖의 도구 | Playwright 스크립트를 셸로 실행한다 |
+브라우저는 프로젝트에 설치된 Playwright의 CLI로 조작한다. 셸이 있는 모든 에이전트에서 같은 명령을 쓴다.
+
+- 명령: `frontend/`에서 `npx playwright cli <명령>`. 버전의 원본은 `frontend/package.json`이다.
+- 사용법: 처음 쓰기 전에 `frontend/node_modules/playwright-core/lib/tools/skills/playwright-cli/SKILL.md`를 읽는다. 이 파일을 다른 곳에 복사하지 않는다. Playwright를 올리면 내용이 어긋난다.
+- 세션: `-s=qa`를 붙인다. 구현 역할의 E2E와 브라우저를 섞지 않는다.
+- CLI로 할 수 없는 탐색이 생기면 Playwright MCP를 쓸지 PM에게 올린다.
 
 ## 근거
 
-- [Anthropic, Harness design for long-running apps](https://www.anthropic.com/engineering/harness-design-long-running-apps): 생성자와 분리된 평가자, Playwright MCP로 실행 중인 앱 검증, 구현 전 sprint contract, 기준 하나라도 미달이면 실패, 기본 상태의 QA는 문제를 넘기고 승인하기 쉬워 회의적으로 지시해야 함, 평가자를 마지막 1회로 줄인 V2
+- [Anthropic, Harness design for long-running apps](https://www.anthropic.com/engineering/harness-design-long-running-apps): 생성자와 분리된 평가자, 브라우저로 실행 중인 앱 검증(원문은 Playwright MCP), 구현 전 sprint contract, 기준 하나라도 미달이면 실패, 기본 상태의 QA는 문제를 넘기고 승인하기 쉬워 회의적으로 지시해야 함, 평가자를 마지막 1회로 줄인 V2
 - [Playwright Test Agents](https://playwright.dev/docs/test-agents): Markdown 케이스(단계와 기대 결과), Claude Code와 Codex 지원
+- [Playwright MCP](https://github.com/microsoft/playwright-mcp), [Playwright CLI](https://github.com/microsoft/playwright-cli): 코딩 에이전트에는 토큰을 덜 쓰는 CLI를 권하고, MCP는 상태를 오래 유지하는 특수 루프에 남김
 - [Google eng-practices](https://google.github.io/eng-practices/review/reviewer/looking-for.html): 테스트가 깨진 코드에서 실제로 실패하는가
 - [Cursor, Scaling agents](https://cursor.com/blog/scaling-agents): 모든 것을 중계하는 역할은 병목이 된다. QA와 구현이 결함을 직접 주고받는 근거
 - 이 하네스의 판단: 기능마다 QA 세션 하나, 케이스를 명세 확정 직후에 씀, 기능 검증은 기능 단위로 한 번, 차단 결함 기준, 결함을 재현 테스트로 남김, 세 번 넘으면 PM, 통합 검증의 시점(우선순위 묶음 완료와 릴리스 전)과 위치
