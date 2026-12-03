@@ -1,9 +1,9 @@
+- 사용자에게 보이는 모든 글(중간 진행 메시지, 질문, 최종 보고)은 한국어로 쓴다. 코드, 명령, 경로, 오류 메시지는 원문 그대로 둔다.
 - 기획서로 프로젝트 스펙을 작성하거나 갱신할 때는 `harness/specs/project/README.md`를 따른다.
 - 프로젝트 스펙의 시나리오로 기능 명세를 작성하거나 갱신할 때는 `harness/specs/feature/README.md`를 따른다.
 - 역할(PM, 구현, QA)을 맡은 세션은 `harness/roles/README.md`와 자기 역할 가이드를 따른다.
 - 결정을 ADR로 기록할 때는 `harness/decisions/README.md`를 따른다.
 - 기술 스택 문서(`docs/tech-stack.md`)를 작성하거나 갱신할 때는 `harness/tech-stack/README.md`를 따른다.
-- 사용자와 나누는 대화, 질문, 보고는 한국어로 한다.
 - 커밋 메시지: Conventional Commits 타입은 쓰되 scope는 붙이지 않는다(`feat:`, `docs:`). 제목은 한국어로 쓴다. 본문 리스트는 한 단계로만 쓴다. 가운뎃점(·)을 쓰지 않는다.
 
 ## 검증 명령
