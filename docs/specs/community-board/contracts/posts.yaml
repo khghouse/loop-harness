@@ -1,0 +1,127 @@
+# 게시글 리소스. 필드 제약의 원본은 각 기능 폴더의 data-model.md다(post-reading: Post, Comment).
+openapi: 3.1.0
+info:
+  title: 커뮤니티 게시판 API - 게시글
+  version: 0.1.0
+paths:
+  /posts:
+    get:
+      operationId: listPosts
+      summary: 게시글 목록 (최신순, 한 페이지 20개)
+      description: 삭제된 게시글은 빠진다. 마지막 페이지를 넘는 page는 빈 items를 준다.
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+      responses:
+        "200":
+          description: 게시글 목록
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostPage"
+        "400":
+          description: page가 1보다 작거나 정수가 아니다
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /posts/{postId}:
+    get:
+      operationId: getPost
+      summary: 게시글 상세. 조회수를 1 올리고 올린 값을 준다
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: 게시글 상세
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostDetail"
+        "400":
+          description: postId가 정수가 아니다
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: 없거나 삭제된 게시글
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  schemas:
+    PostSummary:
+      type: object
+      required: [id, title, authorNickname, createdAt, viewCount, commentCount]
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Post.id. 목록의 번호
+        title:
+          type: string
+        authorNickname:
+          type: string
+          description: Member.nickname
+        createdAt:
+          type: string
+          format: date-time
+        viewCount:
+          type: integer
+        commentCount:
+          type: integer
+          description: 삭제되지 않은 댓글 수
+    PostPage:
+      type: object
+      required: [items, page, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PostSummary"
+        page:
+          type: integer
+          description: 요청한 페이지
+        totalPages:
+          type: integer
+          description: 전체 페이지 수. 게시글이 없으면 0
+    PostDetail:
+      type: object
+      required: [id, title, body, authorNickname, createdAt, viewCount, edited]
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        body:
+          type: string
+        authorNickname:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        viewCount:
+          type: integer
+          description: 이번 조회로 1 오른 뒤의 값
+        edited:
+          type: boolean
+          description: Post.updatedAt이 있으면 true
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string

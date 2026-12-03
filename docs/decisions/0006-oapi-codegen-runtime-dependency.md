@@ -66,6 +66,6 @@ docs ADR-0004는 oapi-codegen으로 표준 `net/http`용 서버 코드를 생성
 - 근거 레퍼런스:
   - [oapi-codegen runtime](https://github.com/oapi-codegen/runtime): 생성 코드가 쓰는 공통 함수 모듈
   - [oapi-codegen README](https://github.com/oapi-codegen/oapi-codegen): 지원하는 모든 서버의 생성 코드가 이 모듈을 import한다고 적혀 있다 (2026-11-28 확인)
-- 확인하지 못한 것: 이 저장소에서 실제로 생성한 코드의 import 목록. 구현의 T012(생성 코드 커밋)에서 확인한다. 생성 코드가 이 모듈을 쓰지 않으면 이 ADR을 `rejected`로 바꾼다.
+- 확인하지 못한 것: 이 저장소에서 실제로 생성한 코드의 import 목록. `post-reading` 구현의 T002(생성 코드)와 T022에서 확인한다. 생성 코드가 이 모듈을 쓰지 않으면 이 ADR을 `rejected`로 바꾼다.
 - 출처: `docs/specs/community-board/post-reading` 기능 명세 리뷰 D1
 - 관련: docs ADR-0004

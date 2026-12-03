@@ -7,4 +7,8 @@ info:
   version: 0.1.0
 servers:
   - url: /api
-paths: {}
+paths:
+  /posts:
+    $ref: './posts.yaml#/paths/~1posts'
+  /posts/{postId}:
+    $ref: './posts.yaml#/paths/~1posts~1{postId}'
