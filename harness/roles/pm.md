@@ -12,6 +12,8 @@
 
 - 기능 명세 작성과 갱신 (`/feature-spec`, `harness/specs/feature/README.md`)
 - 명세 리뷰 요청과 처리 (리뷰어 서브에이전트, `harness/specs/feature/REVIEW.md`)
+- 명세가 확정되면 구현 세션과 QA 세션을 열도록 사용자에게 안내 (`/role-dev`, `/role-qa`)
+- QA 테스트 케이스가 스펙에 없는 요구사항을 만들지 않았는지 확인
 - 구현, QA 세션이 올린 이슈와 에스컬레이션에 대한 결정과 회신
 - `progress.md`의 역할 표 관리와 로그 기록
 

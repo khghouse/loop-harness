@@ -34,6 +34,7 @@
 | `../contracts/` | 프로젝트의 API 계약. 기능 폴더가 아니라 프로젝트 폴더에 있다 (ADR-0009) |
 | `quickstart.md` | 직접 실행해 확인하는 검증 시나리오와 자동 검증 명령 |
 | `tasks.md` | 실행할 작업 목록 |
+| `qa-cases.md` | QA 테스트 케이스와 결과. QA가 명세 확정 뒤 쓴다. 규칙은 `harness/roles/qa.md` |
 | `progress.md` | 역할 표와 로그. 서식은 같은 폴더의 `progress.md`, 규칙은 `harness/roles/README.md` |
 
 ## 작성 절차
