@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>글 작성, 빈 화면</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#2F5BEA}a:hover{color:#2448C2}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:focus-visible{outline:2px solid #2F5BEA;outline-offset:2px}
+input::placeholder,textarea::placeholder{color:#6B7280;opacity:1}
+.show-sg .sg{background:#F1ECFF;box-shadow:inset 0 -2px 0 #7C5CD6;border-radius:2px}
+.show-sg .sg::after{content:"제안";display:inline-block;margin-left:6px;padding:0 5px;border-radius:4px;background:#5B3CC4;color:#FFFFFF;font-size:10px;font-weight:700;line-height:16px;vertical-align:2px;letter-spacing:0}
+</style>
+</helmet>
+<div class="{{sgClass}}" style="min-height:960px;background:#F6F7F9;color:#1A1D23;font-family:'Noto Sans KR', 'Pretendard', system-ui, sans-serif;font-size:15px;line-height:1.6;word-break:keep-all">
+<header style="background:#FFFFFF;border-bottom:1px solid #E5E7EB">
+<div style="max-width:1200px;margin:0 auto;padding:0 40px;height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px">
+<a href="ListMember.dc.html" style="font-size:20px;font-weight:700;letter-spacing:0.04em;color:#1A1D23;text-decoration:none">COMMUNITY</a>
+<div style="display:flex;align-items:center;gap:8px"><span style="display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#1A1D23"><strong style="font-weight:700">푸른고래</strong> 님 </span></div>
+</div>
+</header>
+<main style="max-width:1040px;margin:0 auto;padding:32px 40px 56px;display:flex;flex-direction:column;gap:20px">
+<h1 style="margin:0;font-size:24px;font-weight:700">글 작성</h1>
+<form style="background:#FFFFFF;border:1px solid #E5E7EB;border-radius:12px;padding:32px 40px;display:flex;flex-direction:column;gap:28px">
+
+<div style="display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:start">
+<label for="w-title" style="display:block;margin:0 0 8px;font-size:14px;font-weight:700;color:#1A1D23;margin:12px 0 0">제목</label>
+<div>
+<input id="w-title" type="text" placeholder="제목을 입력하세요" maxlength="50" value="{{title}}" onChange="{{onTitle}}" aria-describedby="t-count t-max" style="display:block;width:100%;height:44px;padding:0 14px;border:1px solid #8A919E;border-radius:8px;font-size:15px;color:#1A1D23;background:#FFFFFF;font-family:inherit">
+<div style="display:flex;justify-content:space-between;gap:16px">
+<div><sc-if value="{{titleFull}}" hint-placeholder-val="{{false}}"><p id="t-max" style="display:flex;gap:6px;align-items:flex-start;margin:8px 0 0;font-size:13px;line-height:20px;color:#8A5A00"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6"></path><path d="M12 7.5h.01"></path></svg><span><span class="sg">제목은 50자까지 입력할 수 있어요.</span></span></p></sc-if></div>
+<p id="t-count" style="margin:8px 0 0;font-size:13px;color:#4B5260;white-space:nowrap"><span style="font-weight:700;color:{{titleCountColor}}">{{titleCount}}</span> / 50</p>
+</div>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:start">
+<label for="w-content" style="display:block;margin:0 0 8px;font-size:14px;font-weight:700;color:#1A1D23;margin:12px 0 0">내용</label>
+<div>
+<textarea id="w-content" placeholder="내용을 입력하세요" maxlength="5000" value="{{content}}" onChange="{{onContent}}" aria-describedby="c-count c-max" style="display:block;width:100%;height:44px;padding:0 14px;border:1px solid #8A919E;border-radius:8px;font-size:15px;color:#1A1D23;background:#FFFFFF;font-family:inherit;height:400px;padding:12px 14px;resize:vertical;line-height:1.7"></textarea>
+<div style="display:flex;justify-content:space-between;gap:16px">
+<div><sc-if value="{{contentFull}}" hint-placeholder-val="{{false}}"><p id="c-max" style="display:flex;gap:6px;align-items:flex-start;margin:8px 0 0;font-size:13px;line-height:20px;color:#8A5A00"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6"></path><path d="M12 7.5h.01"></path></svg><span><span class="sg">내용은 5,000자까지 입력할 수 있어요. 더 이상 입력되지 않아요.</span></span></p></sc-if></div>
+<p id="c-count" style="margin:8px 0 0;font-size:13px;color:#4B5260;white-space:nowrap"><span style="font-weight:700;color:{{contentCountColor}}">{{contentCount}}</span> / 5,000</p>
+</div>
+</div>
+</div>
+<div style="display:flex;justify-content:flex-end;gap:8px;padding-top:4px;border-top:1px solid #E5E7EB;padding-top:24px">
+<a href="ListMember.dc.html" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 20px;border-radius:8px;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit;white-space:nowrap;background:#FFFFFF;color:#1A1D23;border:1px solid #C9CED6;min-width:112px">취소</a>
+<button type="submit" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 20px;border-radius:8px;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit;white-space:nowrap;background:#2F5BEA;color:#FFFFFF;border:1px solid #2F5BEA;min-width:112px">등록</button>
+</div>
+</form>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"showSuggest": {"editor": "boolean", "default": true, "section": "주석"}, "$preview": {"width": 1280, "height": 960}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+const MODE = 'empty';
+let s = { title: '', content: '' };
+if (MODE === 'max') {
+const base = '북한산, 도봉산, 수락산, 불암산, 관악산, 청계산, 아차산, 인왕산, 안산, 남한산성 코스를 차례로 정리했습니다. 각 코스마다 들머리와 날머리, 대중교통으로 가는 방법, 왕복 소요 시간, 초보자가 주의할 구간을 적어 두었어요. ';
+let c = '';
+while (c.length < 5000) c += base;
+s = { title: '서울 근교 당일치기 등산 코스 열 곳 정리 (난이도, 소요 시간, 교통편)'.padEnd(50, ' ').slice(0, 50), content: c.slice(0, 5000) };
+}
+this.state = s;
+}
+renderVals() {
+const t = this.state.title || '';
+const c = this.state.content || '';
+const titleFull = t.length >= 50;
+const contentFull = c.length >= 5000;
+return {
+sgClass: (this.props.showSuggest ?? true) ? 'show-sg' : '',
+title: t,
+content: c,
+titleCount: t.length.toLocaleString('ko-KR'),
+contentCount: c.length.toLocaleString('ko-KR'),
+titleFull: titleFull,
+contentFull: contentFull,
+titleCountColor: titleFull ? '#8A5A00' : '#1A1D23',
+contentCountColor: contentFull ? '#8A5A00' : '#1A1D23',
+onTitle: (e) => this.setState({ title: e.target.value.slice(0, 50) }),
+onContent: (e) => this.setState({ content: e.target.value.slice(0, 5000) }),
+};
+}
+}
+</script>
+</body>
+</html>

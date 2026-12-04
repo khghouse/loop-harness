@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>목록, 방문자</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#2F5BEA}a:hover{color:#2448C2}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:focus-visible{outline:2px solid #2F5BEA;outline-offset:2px}
+input::placeholder,textarea::placeholder{color:#6B7280;opacity:1}
+.show-sg .sg{background:#F1ECFF;box-shadow:inset 0 -2px 0 #7C5CD6;border-radius:2px}
+.show-sg .sg::after{content:"제안";display:inline-block;margin-left:6px;padding:0 5px;border-radius:4px;background:#5B3CC4;color:#FFFFFF;font-size:10px;font-weight:700;line-height:16px;vertical-align:2px;letter-spacing:0}
+</style>
+</helmet>
+<div class="{{sgClass}}" style="min-height:1500px;background:#F6F7F9;color:#1A1D23;font-family:'Noto Sans KR', 'Pretendard', system-ui, sans-serif;font-size:15px;line-height:1.6;word-break:keep-all">
+<header style="background:#FFFFFF;border-bottom:1px solid #E5E7EB">
+<div style="max-width:1200px;margin:0 auto;padding:0 40px;height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px">
+<a href="Main.dc.html" style="font-size:20px;font-weight:700;letter-spacing:0.04em;color:#1A1D23;text-decoration:none">COMMUNITY</a>
+<div style="display:flex;align-items:center;gap:8px"><a href="Login.dc.html" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 20px;border-radius:8px;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit;white-space:nowrap;background:#FFFFFF;color:#1A1D23;border:1px solid #C9CED6;height:40px;padding:0 16px;font-size:14px">로그인</a><a href="Signup.dc.html" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 20px;border-radius:8px;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit;white-space:nowrap;background:#2F5BEA;color:#FFFFFF;border:1px solid #2F5BEA;height:40px;padding:0 16px;font-size:14px">회원가입</a></div>
+</div>
+</header>
+<main style="max-width:1200px;margin:0 auto;padding:32px 40px 56px;display:flex;flex-direction:column;gap:20px">
+<h1 class="sr">게시글 목록</h1>
+<form role="search" aria-label="게시글 검색" style="display:flex;gap:8px;align-items:center">
+<label for="search-cond" class="sr">검색 조건</label>
+<select id="search-cond" value="all" style="display:block;width:100%;height:44px;padding:0 14px;border:1px solid #8A919E;border-radius:8px;font-size:15px;color:#1A1D23;background:#FFFFFF;font-family:inherit;width:150px;flex-shrink:0;padding-right:8px"><option value="all">제목+내용</option><option value="title">제목</option><option value="author">작성자</option></select>
+<label for="search-q" class="sr">검색어</label>
+<input id="search-q" type="search" placeholder="검색어를 입력하세요" style="display:block;width:100%;height:44px;padding:0 14px;border:1px solid #8A919E;border-radius:8px;font-size:15px;color:#1A1D23;background:#FFFFFF;font-family:inherit;flex:1">
+<button type="submit" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 20px;border-radius:8px;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit;white-space:nowrap;background:#FFFFFF;color:#1A1D23;border:1px solid #C9CED6;flex-shrink:0;padding:0 18px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>검색</button>
+</form>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+<nav aria-label="정렬"><ul style="display:flex;gap:4px;margin:0;padding:0;list-style:none"><li><a href="#" aria-current="true" style="display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 12px;border-radius:999px;background:#EEF2FE;color:#2448C2;font-size:14px;font-weight:700;text-decoration:none"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>최신순</a></li><li><a href="#" style="display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:999px;color:#4B5260;font-size:14px;text-decoration:none">조회순</a></li><li><a href="#" style="display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:999px;color:#4B5260;font-size:14px;text-decoration:none">댓글순</a></li></ul></nav>
+<a href="Login.dc.html" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 20px;border-radius:8px;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit;white-space:nowrap;background:#2F5BEA;color:#FFFFFF;border:1px solid #2F5BEA"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg>글쓰기</a>
+</div>
+<div style="background:#FFFFFF;border:1px solid #E5E7EB;border-radius:12px;overflow:hidden">
+<table style="width:100%;border-collapse:collapse;table-layout:fixed">
+<caption class="sr">게시글 목록</caption>
+
+<thead><tr>
+<th scope="col" style="padding:0 12px;height:48px;font-size:14px;font-weight:700;color:#4B5260;text-align:left;border-bottom:1px solid #C9CED6;background:#F6F7F9;text-align:center">번호</th>
+<th scope="col" style="padding:0 12px;height:48px;font-size:14px;font-weight:700;color:#4B5260;text-align:left;border-bottom:1px solid #C9CED6;background:#F6F7F9">제목</th>
+<th scope="col" style="padding:0 12px;height:48px;font-size:14px;font-weight:700;color:#4B5260;text-align:left;border-bottom:1px solid #C9CED6;background:#F6F7F9">작성자</th>
+<th scope="col" style="padding:0 12px;height:48px;font-size:14px;font-weight:700;color:#4B5260;text-align:left;border-bottom:1px solid #C9CED6;background:#F6F7F9;text-align:center">작성일</th>
+<th scope="col" style="padding:0 12px;height:48px;font-size:14px;font-weight:700;color:#4B5260;text-align:left;border-bottom:1px solid #C9CED6;background:#F6F7F9;text-align:right;padding-right:20px">조회</th>
+</tr></thead>
+<tbody>
+<tr>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">248</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap"><div style="display:flex;align-items:center;gap:6px;min-width:0"><a href="DetailVisitor.dc.html" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1A1D23;text-decoration:none">북한산 백운대 초보 코스 후기 (우이동 출발, 왕복 4시간)</a><span aria-hidden="true" style="flex-shrink:0;font-size:14px;font-weight:700;color:#2F5BEA">[5]</span><span class="sr">댓글 5개</span></div></td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">주말등산러</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">11.30</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:right">312</td>
+</tr>
+<tr>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">247</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap"><div style="display:flex;align-items:center;gap:6px;min-width:0"><a href="DetailVisitor.dc.html" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1A1D23;text-decoration:none">오늘 점심 뭐 드셨어요?</a><span aria-hidden="true" style="flex-shrink:0;font-size:14px;font-weight:700;color:#2F5BEA">[12]</span><span class="sr">댓글 12개</span></div></td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">김치볶음밥장인</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">11.30</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:right">88</td>
+</tr>
+<tr>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">246</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap"><div style="display:flex;align-items:center;gap:6px;min-width:0"><a href="DetailVisitor.dc.html" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1A1D23;text-decoration:none">이사 후 인터넷 설치까지 2주 걸린다는데 원래 이런가요</a><span aria-hidden="true" style="flex-shrink:0;font-size:14px;font-weight:700;color:#2F5BEA">[8]</span><span class="sr">댓글 8개</span></div></td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">하루</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">11.30</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:right">141</td>
+</tr>
+<tr>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">245</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap"><div style="display:flex;align-items:center;gap:6px;min-width:0"><a href="DetailVisitor.dc.html" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1A1D23;text-decoration:none">질문</a></div></td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">별</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">11.30</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:right">19</td>
+</tr>
+<tr>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">244</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap"><div style="display:flex;align-items:center;gap:6px;min-width:0"><a href="DetailVisitor.dc.html" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1A1D23;text-decoration:none">아이랑 가기 좋은 실내 놀이터 추천 부탁드려요. 경기 북부 쪽이면 더 좋고, 주차가 편한 곳이면 정말 감사하겠습니다</a><span aria-hidden="true" style="flex-shrink:0;font-size:14px;font-weight:700;color:#2F5BEA">[17]</span><span class="sr">댓글 17개</span></div></td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">콩이아빠</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">11.29</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:right">527</td>
+</tr>
+<tr>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">243</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap"><div style="display:flex;align-items:center;gap:6px;min-width:0"><a href="DetailVisitor.dc.html" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1A1D23;text-decoration:none">중고 자전거 살 때 꼭 확인할 것들 정리해 봤습니다</a><span aria-hidden="true" style="flex-shrink:0;font-size:14px;font-weight:700;color:#2F5BEA">[3]</span><span class="sr">댓글 3개</span></div></td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">dev_minji</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">11.29</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:right">204</td>
+</tr>
+<tr>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">242</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap"><div style="display:flex;align-items:center;gap:6px;min-width:0"><a href="DetailVisitor.dc.html" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1A1D23;text-decoration:none">Next.js 앱 라우터로 옮기면서 겪은 일</a><span aria-hidden="true" style="flex-shrink:0;font-size:14px;font-weight:700;color:#2F5BEA">[6]</span><span class="sr">댓글 6개</span></div></td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">산책하는개발자</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">11.29</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:right">356</td>
+</tr>
+<tr>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">241</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap"><div style="display:flex;align-items:center;gap:6px;min-width:0"><a href="DetailVisitor.dc.html" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1A1D23;text-decoration:none">퇴근길 지하철에서 들을 만한 팟캐스트 있을까요</a><span aria-hidden="true" style="flex-shrink:0;font-size:14px;font-weight:700;color:#2F5BEA">[9]</span><span class="sr">댓글 9개</span></div></td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">퇴근하고싶다</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">11.29</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:right">173</td>
+</tr>
+<tr>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">240</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap"><div style="display:flex;align-items:center;gap:6px;min-width:0"><a href="DetailVisitor.dc.html" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1A1D23;text-decoration:none">김장 끝!</a><span aria-hidden="true" style="flex-shrink:0;font-size:14px;font-weight:700;color:#2F5BEA">[2]</span><span class="sr">댓글 2개</span></div></td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">오늘도맑음</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">11.28</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:right">64</td>
+</tr>
+<tr>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">239</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap"><div style="display:flex;align-items:center;gap:6px;min-width:0"><a href="DetailVisitor.dc.html" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1A1D23;text-decoration:none">겨울 캠핑 처음 가 보려는데 난로 없이도 괜찮을까요?</a><span aria-hidden="true" style="flex-shrink:0;font-size:14px;font-weight:700;color:#2F5BEA">[11]</span><span class="sr">댓글 11개</span></div></td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">구름위의산책자</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">11.28</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:right">290</td>
+</tr>
+<tr>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">238</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap"><div style="display:flex;align-items:center;gap:6px;min-width:0"><a href="DetailVisitor.dc.html" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1A1D23;text-decoration:none">동네 도서관 희망도서 신청하면 보통 얼마나 걸려요</a><span aria-hidden="true" style="flex-shrink:0;font-size:14px;font-weight:700;color:#2F5BEA">[4]</span><span class="sr">댓글 4개</span></div></td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">책읽는고양이</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">11.28</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:right">97</td>
+</tr>
+<tr>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">237</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap"><div style="display:flex;align-items:center;gap:6px;min-width:0"><a href="DetailVisitor.dc.html" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1A1D23;text-decoration:none">고양이가 새벽 5시마다 깨우는데 방법 없을까요 ㅠㅠ</a><span aria-hidden="true" style="flex-shrink:0;font-size:14px;font-weight:700;color:#2F5BEA">[21]</span><span class="sr">댓글 21개</span></div></td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">고양이집사3년차</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">11.27</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:right">612</td>
+</tr>
+<tr>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">236</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap"><div style="display:flex;align-items:center;gap:6px;min-width:0"><a href="DetailVisitor.dc.html" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1A1D23;text-decoration:none">연말정산 미리보기 해 보신 분</a></div></td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">jaehyun92</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">11.27</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:right">58</td>
+</tr>
+<tr>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">235</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap"><div style="display:flex;align-items:center;gap:6px;min-width:0"><a href="DetailVisitor.dc.html" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1A1D23;text-decoration:none">올해 읽은 책 중 제일 좋았던 한 권씩만 추천해 주세요</a><span aria-hidden="true" style="flex-shrink:0;font-size:14px;font-weight:700;color:#2F5BEA">[14]</span><span class="sr">댓글 14개</span></div></td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">바다보러갈래</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">11.27</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:right">433</td>
+</tr>
+<tr>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">234</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap"><div style="display:flex;align-items:center;gap:6px;min-width:0"><a href="DetailVisitor.dc.html" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1A1D23;text-decoration:none">운동화 세탁 맡기는 곳 vs 집에서 빨기</a><span aria-hidden="true" style="flex-shrink:0;font-size:14px;font-weight:700;color:#2F5BEA">[7]</span><span class="sr">댓글 7개</span></div></td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">초코우유</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">11.26</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:right">122</td>
+</tr>
+<tr>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">233</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap"><div style="display:flex;align-items:center;gap:6px;min-width:0"><a href="DetailVisitor.dc.html" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1A1D23;text-decoration:none">야간 근무 끝나고 아침에 잠드는 요령 공유합니다</a><span aria-hidden="true" style="flex-shrink:0;font-size:14px;font-weight:700;color:#2F5BEA">[5]</span><span class="sr">댓글 5개</span></div></td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">야간근무중</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">11.26</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:right">186</td>
+</tr>
+<tr>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">232</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap"><div style="display:flex;align-items:center;gap:6px;min-width:0"><a href="DetailVisitor.dc.html" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1A1D23;text-decoration:none">서울 단풍 이번 주가 마지막이래요</a><span aria-hidden="true" style="flex-shrink:0;font-size:14px;font-weight:700;color:#2F5BEA">[1]</span><span class="sr">댓글 1개</span></div></td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">서울토박이</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">11.26</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:right">241</td>
+</tr>
+<tr>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">231</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap"><div style="display:flex;align-items:center;gap:6px;min-width:0"><a href="DetailVisitor.dc.html" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1A1D23;text-decoration:none">커피 원두 어디서 사세요?</a><span aria-hidden="true" style="flex-shrink:0;font-size:14px;font-weight:700;color:#2F5BEA">[10]</span><span class="sr">댓글 10개</span></div></td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">커피한잔</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">11.25</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:right">167</td>
+</tr>
+<tr>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">230</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap"><div style="display:flex;align-items:center;gap:6px;min-width:0"><a href="DetailVisitor.dc.html" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1A1D23;text-decoration:none">작은 방 수납 아이디어 사진 몇 장 올려 봐요</a><span aria-hidden="true" style="flex-shrink:0;font-size:14px;font-weight:700;color:#2F5BEA">[6]</span><span class="sr">댓글 6개</span></div></td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">맑은물</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">11.25</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:right">318</td>
+</tr>
+<tr>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">229</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap"><div style="display:flex;align-items:center;gap:6px;min-width:0"><a href="DetailVisitor.dc.html" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1A1D23;text-decoration:none">안녕하세요, 가입 인사 드립니다</a><span aria-hidden="true" style="flex-shrink:0;font-size:14px;font-weight:700;color:#2F5BEA">[3]</span><span class="sr">댓글 3개</span></div></td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">푸른고래</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:center">11.25</td>
+<td style="padding:0 12px;height:52px;font-size:15px;border-bottom:1px solid #E5E7EB;white-space:nowrap;color:#4B5260;text-align:right">45</td>
+</tr>
+</tbody>
+</table>
+</div>
+<nav aria-label="페이지 이동" style="display:flex;justify-content:center;padding:32px 0 8px"><ul style="display:flex;gap:4px;margin:0;padding:0;list-style:none"><li><button type="button" disabled="" aria-label="이전 5페이지" style="display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:0 8px;border-radius:8px;font-size:15px;text-decoration:none;border:1px solid #E5E7EB;background:#F6F7F9;color:#8A919E;font-family:inherit;cursor:not-allowed"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button></li><li><a href="#" aria-current="page" aria-label="1페이지, 현재 페이지" style="display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:0 8px;border-radius:8px;font-size:15px;text-decoration:none;background:#2F5BEA;color:#FFFFFF;font-weight:700">1</a></li><li><a href="#" aria-label="2페이지" style="display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:0 8px;border-radius:8px;font-size:15px;text-decoration:none;color:#1A1D23">2</a></li><li><a href="#" aria-label="3페이지" style="display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:0 8px;border-radius:8px;font-size:15px;text-decoration:none;color:#1A1D23">3</a></li><li><a href="#" aria-label="4페이지" style="display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:0 8px;border-radius:8px;font-size:15px;text-decoration:none;color:#1A1D23">4</a></li><li><a href="#" aria-label="5페이지" style="display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:0 8px;border-radius:8px;font-size:15px;text-decoration:none;color:#1A1D23">5</a></li><li><a href="#" aria-label="다음 5페이지" style="display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:0 8px;border-radius:8px;font-size:15px;text-decoration:none;border:1px solid #C9CED6;background:#FFFFFF;color:#1A1D23"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></a></li></ul></nav>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"showSuggest": {"editor": "boolean", "default": true, "section": "주석"}, "$preview": {"width": 1280, "height": 1500}}'>
+class Component extends DCLogic {
+renderVals() {
+return { sgClass: (this.props.showSuggest ?? true) ? 'show-sg' : '' };
+}
+}
+</script>
+</body>
+</html>

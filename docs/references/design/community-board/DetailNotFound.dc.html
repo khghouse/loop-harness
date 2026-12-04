@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>상세, 찾을 수 없는 게시글</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#2F5BEA}a:hover{color:#2448C2}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:focus-visible{outline:2px solid #2F5BEA;outline-offset:2px}
+input::placeholder,textarea::placeholder{color:#6B7280;opacity:1}
+.show-sg .sg{background:#F1ECFF;box-shadow:inset 0 -2px 0 #7C5CD6;border-radius:2px}
+.show-sg .sg::after{content:"제안";display:inline-block;margin-left:6px;padding:0 5px;border-radius:4px;background:#5B3CC4;color:#FFFFFF;font-size:10px;font-weight:700;line-height:16px;vertical-align:2px;letter-spacing:0}
+</style>
+</helmet>
+<div class="{{sgClass}}" style="min-height:620px;background:#F6F7F9;color:#1A1D23;font-family:'Noto Sans KR', 'Pretendard', system-ui, sans-serif;font-size:15px;line-height:1.6;word-break:keep-all">
+<header style="background:#FFFFFF;border-bottom:1px solid #E5E7EB">
+<div style="max-width:1200px;margin:0 auto;padding:0 40px;height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px">
+<a href="Main.dc.html" style="font-size:20px;font-weight:700;letter-spacing:0.04em;color:#1A1D23;text-decoration:none">COMMUNITY</a>
+<div style="display:flex;align-items:center;gap:8px"><a href="Login.dc.html" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 20px;border-radius:8px;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit;white-space:nowrap;background:#FFFFFF;color:#1A1D23;border:1px solid #C9CED6;height:40px;padding:0 16px;font-size:14px">로그인</a><a href="Signup.dc.html" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 20px;border-radius:8px;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit;white-space:nowrap;background:#2F5BEA;color:#FFFFFF;border:1px solid #2F5BEA;height:40px;padding:0 16px;font-size:14px">회원가입</a></div>
+</div>
+</header>
+<main style="max-width:1040px;margin:0 auto;padding:32px 40px 56px;display:flex;flex-direction:column;gap:16px">
+<section aria-labelledby="nf-title" style="background:#FFFFFF;border:1px solid #E5E7EB;border-radius:12px">
+<div role="status" style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:80px 24px 88px;text-align:center">
+<svg aria-hidden="true" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#8A919E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"></path><path d="M14 3v4h4"></path><path d="M10 12l4 4"></path><path d="M14 12l-4 4"></path></svg>
+<h1 id="nf-title" style="margin:8px 0 0;font-size:18px;font-weight:700;color:#1A1D23"><span class="sg">게시글을 찾을 수 없어요</span></h1>
+<p style="margin:0;font-size:15px;color:#4B5260"><span class="sg">삭제되었거나 주소가 올바르지 않은 게시글이에요.</span></p>
+<a href="Main.dc.html" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 20px;border-radius:8px;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit;white-space:nowrap;background:#FFFFFF;color:#1A1D23;border:1px solid #C9CED6;margin-top:12px">목록으로</a>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"showSuggest": {"editor": "boolean", "default": true, "section": "주석"}, "$preview": {"width": 1280, "height": 620}}'>
+class Component extends DCLogic {
+renderVals() {
+return { sgClass: (this.props.showSuggest ?? true) ? 'show-sg' : '' };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,343 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 1500,
+      "title": "목록 / 방문자 (기본)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "ListMember.dc.html",
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 1500,
+      "title": "목록 / 로그인한 회원 (조회순, 7페이지)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "ListEmpty.dc.html",
+      "x": 2720,
+      "y": 0,
+      "w": 1280,
+      "h": 760,
+      "title": "목록 / 검색 결과 없음",
+      "expand": "fill"
+    },
+    {
+      "file": "ListNoPosts.dc.html",
+      "x": 4080,
+      "y": 0,
+      "w": 1280,
+      "h": 760,
+      "title": "목록 / 게시글 없음 (방문자)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "ListOutOfRange.dc.html",
+      "x": 5440,
+      "y": 0,
+      "w": 1280,
+      "h": 860,
+      "title": "목록 / 마지막 페이지를 넘음 (방문자, ?page=10)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "DetailAuthor.dc.html",
+      "x": 0,
+      "y": 1880,
+      "w": 1280,
+      "h": 1640,
+      "title": "상세 / 작성자 본인",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "DetailMember.dc.html",
+      "x": 1360,
+      "y": 1880,
+      "w": 1280,
+      "h": 1640,
+      "title": "상세 / 다른 회원",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "DetailAdmin.dc.html",
+      "x": 2720,
+      "y": 1880,
+      "w": 1280,
+      "h": 1640,
+      "title": "상세 / 관리자",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "DetailVisitor.dc.html",
+      "x": 4080,
+      "y": 1880,
+      "w": 1280,
+      "h": 1640,
+      "title": "상세 / 방문자",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "DetailNotFound.dc.html",
+      "x": 5440,
+      "y": 1880,
+      "w": 1280,
+      "h": 620,
+      "title": "상세 / 찾을 수 없는 게시글 (방문자)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "ModalDeletePost.dc.html",
+      "x": 0,
+      "y": 3900,
+      "w": 1280,
+      "h": 760,
+      "title": "팝업 / 게시글 삭제",
+      "expand": "fill"
+    },
+    {
+      "file": "ModalDeleteComment.dc.html",
+      "x": 1360,
+      "y": 3900,
+      "w": 1280,
+      "h": 760,
+      "title": "팝업 / 댓글 삭제",
+      "expand": "fill"
+    },
+    {
+      "file": "WriteEmpty.dc.html",
+      "x": 0,
+      "y": 5040,
+      "w": 1280,
+      "h": 960,
+      "title": "작성 / 빈 화면",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "WriteError.dc.html",
+      "x": 1360,
+      "y": 5040,
+      "w": 1280,
+      "h": 1060,
+      "title": "작성 / 빈 항목으로 등록",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "WriteMax.dc.html",
+      "x": 2720,
+      "y": 5040,
+      "w": 1280,
+      "h": 1060,
+      "title": "작성 / 최대 글자 수 도달",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "WriteEdit.dc.html",
+      "x": 4080,
+      "y": 5040,
+      "w": 1280,
+      "h": 960,
+      "title": "수정 / 기존 내용",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Login.dc.html",
+      "x": 0,
+      "y": 6480,
+      "w": 1280,
+      "h": 820,
+      "title": "로그인 / 기본",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "LoginError.dc.html",
+      "x": 1360,
+      "y": 6480,
+      "w": 1280,
+      "h": 820,
+      "title": "로그인 / 이메일이나 비밀번호 오류",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "LoginLocked.dc.html",
+      "x": 2720,
+      "y": 6480,
+      "w": 1280,
+      "h": 860,
+      "title": "로그인 / 5회 실패로 10분 제한",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Signup.dc.html",
+      "x": 4080,
+      "y": 6480,
+      "w": 1280,
+      "h": 1000,
+      "title": "회원가입 / 기본",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "SignupFormat.dc.html",
+      "x": 5440,
+      "y": 6480,
+      "w": 1280,
+      "h": 1060,
+      "title": "회원가입 / 형식, 길이, 규칙, 확인 불일치",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "SignupDup.dc.html",
+      "x": 6800,
+      "y": 6480,
+      "w": 1280,
+      "h": 1040,
+      "title": "회원가입 / 이메일, 닉네임 중복",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Tokens.dc.html",
+      "x": 0,
+      "y": 7920,
+      "w": 1280,
+      "h": 1700,
+      "title": "디자인 토큰 / Tailwind 4",
+      "expand": "fill"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "r1_title",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 6720,
+      "text": "1. 게시글 목록",
+      "kind": "title1"
+    },
+    {
+      "id": "r1_note",
+      "x": -620,
+      "y": 0,
+      "w": 520,
+      "text": "와이어프레임과 달라진 점\n• 한 페이지 20개 (주석의 10건 대신)\n• 페이지 번호 5개씩 묶음, 첫 묶음에서는 이전 버튼 비활성\n• 글쓰기 버튼을 목록 우측 상단(정렬 줄 오른쪽)으로 옮김\n• 로그인하면 로그인, 회원가입 버튼 대신 닉네임 표시 (로그아웃은 범위 밖)\n회원 화면은 조회순 정렬과 7페이지(6~10 묶음)를 보여 줍니다.\n게시글 없음과 없는 페이지 화면은 검색과 정렬 줄을 다른 목록과 같게 두고, 없는 페이지에서는 이전과 다음 묶음 버튼을 모두 비활성으로 둡니다.",
+      "size": 24,
+      "fill": "orange"
+    },
+    {
+      "id": "r2_title",
+      "x": 0,
+      "y": 1620,
+      "w": 240,
+      "maxW": 6720,
+      "text": "2. 게시글 상세와 댓글",
+      "kind": "title1"
+    },
+    {
+      "id": "r2_note",
+      "x": -620,
+      "y": 1880,
+      "w": 520,
+      "text": "와이어프레임과 달라진 점\n• 댓글은 오래된 순, 페이지 나눔 없음 (와이어프레임은 최신순으로 그려짐)\n• 관리자는 남의 글에 삭제만, 모든 댓글에 삭제\n• 회원은 자기 댓글에만 삭제\n• 방문자의 댓글 입력칸과 등록을 누르면 로그인 화면으로 이동 (Play에서 동작)\n수정됨 표시는 와이어프레임 주석대로 본문 아래에 둡니다.\n찾을 수 없는 게시글(삭제, 없는 번호, 잘못된 주소)은 한 화면으로 보여 주고 응답은 모두 404로 맞추기를 권합니다.",
+      "size": 24,
+      "fill": "orange"
+    },
+    {
+      "id": "r3_title",
+      "x": 0,
+      "y": 3640,
+      "w": 240,
+      "maxW": 2640,
+      "text": "3. 삭제 확인 팝업",
+      "kind": "title1"
+    },
+    {
+      "id": "r3_note",
+      "x": -620,
+      "y": 3900,
+      "w": 520,
+      "text": "게시글 삭제 팝업은 함께 지워지는 댓글 수를 알려 줍니다. 삭제 버튼만 위험 색으로 구분하고, 기본 포커스는 취소에 두는 것을 권합니다.",
+      "size": 24,
+      "fill": "orange"
+    },
+    {
+      "id": "r4_title",
+      "x": 0,
+      "y": 4780,
+      "w": 240,
+      "maxW": 5360,
+      "text": "4. 글 작성과 수정",
+      "kind": "title1"
+    },
+    {
+      "id": "r4_note",
+      "x": -620,
+      "y": 5040,
+      "w": 520,
+      "text": "• Play에서 입력하면 글자 수가 실시간으로 바뀌고 최대치에서 더 입력되지 않습니다.\n• 제목에도 0 / 50 글자 수를 더했습니다 (제안).\n• 빈 항목 오류 화면은 첫 오류 칸(제목)에 포커스가 간 모습입니다.\n• 첨부 기능은 넣지 않았습니다.",
+      "size": 24,
+      "fill": "orange"
+    },
+    {
+      "id": "r5_title",
+      "x": 0,
+      "y": 6220,
+      "w": 240,
+      "maxW": 8000,
+      "text": "5. 로그인과 회원가입",
+      "kind": "title1"
+    },
+    {
+      "id": "r5_note",
+      "x": -620,
+      "y": 6480,
+      "w": 520,
+      "text": "• 로그인 오류는 이메일과 비밀번호 중 무엇이 틀렸는지 밝히지 않습니다 (제안).\n• 오류 문구는 해당 입력창 바로 아래, 아이콘과 함께 표시합니다.\n• 가입하면 바로 로그인 상태로 목록에 이동합니다 (와이어프레임 주석).",
+      "size": 24,
+      "fill": "orange"
+    },
+    {
+      "id": "r6_title",
+      "x": 0,
+      "y": 7660,
+      "w": 240,
+      "maxW": 1280,
+      "text": "디자인 토큰",
+      "kind": "title1"
+    },
+    {
+      "id": "legend",
+      "x": -620,
+      "y": -560,
+      "w": 520,
+      "text": "보라색 바탕에 ‘제안’ 꼬리표가 붙은 문구는 기획서에 없어 새로 쓴 제안 문구입니다.\n각 화면의 Tweaks에서 ‘제안 문구 표시’를 끄면 실제 화면처럼 볼 수 있습니다.",
+      "size": 24,
+      "fill": "purple"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}
