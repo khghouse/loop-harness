@@ -4,6 +4,7 @@
 - 역할(PM, 구현, QA)을 맡은 세션은 `harness/roles/README.md`와 자기 역할 가이드를 따른다.
 - 결정을 ADR로 기록할 때는 `harness/decisions/README.md`를 따른다.
 - 기술 스택 문서(`docs/tech-stack.md`)를 작성하거나 갱신할 때는 `harness/tech-stack/README.md`를 따른다.
+- 저장소의 전체 구조와 불변 조건은 `docs/architecture.md`에 있다. 작성하거나 갱신할 때는 `harness/architecture/README.md`를 따른다.
 - 코드 컨벤션은 패키지마다 그 폴더의 `AGENTS.md`에 있다. 작성하거나 갱신할 때는 `harness/conventions/README.md`를 따른다.
 - 커밋 메시지: Conventional Commits 타입은 쓰되 scope는 붙이지 않는다(`feat:`, `docs:`). 제목은 한국어로 쓴다. 본문 리스트는 한 단계로만 쓴다. 가운뎃점(·)을 쓰지 않는다.
 

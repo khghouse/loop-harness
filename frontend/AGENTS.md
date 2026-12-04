@@ -24,8 +24,16 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## 규칙
 
 - Server Component를 기본으로 한다. `'use client'`는 상태, 이벤트, 브라우저 API가 필요한 가장 작은 컴포넌트에만 붙인다.
+- 데이터는 Server Component(`page.tsx`)에서 가져와 props로 넘긴다. Client Component에서는 데이터를 가져오지 않는다.
 - API는 `lib/api/client.ts`로만 부르고 생성 타입을 쓴다.
 - 스타일은 Tailwind 클래스와 `app/globals.css`의 `@theme` 토큰만 쓴다. 색, 글꼴, 간격 값을 코드에 직접 쓰지 않는다.
 - 화면은 디자인 시안(`docs/references/design/<project>/`)을 따른다. 문구는 시안과 `plan.md`의 것을 그대로 쓴다.
 - 시안의 `label`, `aria-*` 속성을 빼지 않는다.
 - 파일명은 kebab-case. 컴포넌트는 named export, 라우팅 파일은 Next.js 규칙대로 default export.
+
+## 테스트
+
+- `lib/` 함수와 동기 컴포넌트는 Vitest와 React Testing Library로 테스트한다.
+- 데이터를 가져오는 async Server Component는 E2E로 테스트한다. Vitest가 지원하지 않는다(Next.js 문서 "Testing").
+- E2E 데이터는 `e2e/` 도우미로 E2E DB에 직접 넣는다. 같은 DB를 쓰므로 직렬로 실행한다.
+- 요소는 역할과 이름(`getByRole`)으로 찾는다.
