@@ -83,5 +83,5 @@
 | 값 | 정의 | 근거 |
 |---|---|---|
 | 댓글 수 | 게시글의 Comment 중 `deletedAt`이 비어 있는 것의 개수 | CB-FR-001, CB-FR-040 |
-| 수정 여부 (`edited`) | Post.updatedAt이 있으면 true | CB-FR-018, 핵심 엔티티 "수정 여부" |
+| 수정 여부 | Post.updatedAt이 있으면 수정됨. 계약은 `PostDetail.updatedAt`의 유무로 전한다 | CB-FR-018, 핵심 엔티티 "수정 여부" |
 | 전체 페이지 수 | 삭제되지 않은 Post 개수를 20으로 나눠 올림 | CB-FR-002, CB-D-002 |

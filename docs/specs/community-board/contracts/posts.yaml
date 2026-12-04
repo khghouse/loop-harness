@@ -99,7 +99,7 @@ components:
           description: 전체 페이지 수. 게시글이 없으면 0
     PostDetail:
       type: object
-      required: [id, title, body, authorNickname, createdAt, viewCount, edited]
+      required: [id, title, body, authorNickname, createdAt, viewCount]
       properties:
         id:
           type: integer
@@ -116,9 +116,10 @@ components:
         viewCount:
           type: integer
           description: 이번 조회로 1 오른 뒤의 값
-        edited:
-          type: boolean
-          description: Post.updatedAt이 있으면 true
+        updatedAt:
+          type: string
+          format: date-time
+          description: Post.updatedAt. 수정된 적이 없으면 없다
     Error:
       type: object
       required: [message]
