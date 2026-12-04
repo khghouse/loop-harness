@@ -11,3 +11,21 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 # frontend
 
 - 루트 `AGENTS.md`의 규칙을 함께 따른다. 위 블록은 `next dev`가 다시 써 넣으므로 고치지 않는다.
+- 기준: 설치된 버전의 Next.js 문서(`node_modules/next/dist/docs/`)와 `eslint-config-next`. 린트가 판정한다.
+- 아래는 기준이 정하지 않았거나, 이 프로젝트가 따로 정한 것이다. 작성 규칙은 `harness/conventions/README.md`.
+
+## 폴더 역할
+
+- `app/`: 라우팅 파일(`page.tsx`, `layout.tsx`, `not-found.tsx`)과 그 경로에서만 쓰는 컴포넌트.
+- `app/_components/`: 여러 경로에서 쓰는 화면 컴포넌트.
+- `lib/`: 화면이 아닌 코드(API 클라이언트, 계산, 형식 변환). `lib/api/schema.gen.ts`는 생성 코드라 고치지 않는다.
+- 단위 테스트는 대상 옆 `*.test.ts(x)`, E2E는 `e2e/`.
+
+## 규칙
+
+- Server Component를 기본으로 한다. `'use client'`는 상태, 이벤트, 브라우저 API가 필요한 가장 작은 컴포넌트에만 붙인다.
+- API는 `lib/api/client.ts`로만 부르고 생성 타입을 쓴다.
+- 스타일은 Tailwind 클래스와 `app/globals.css`의 `@theme` 토큰만 쓴다. 색, 글꼴, 간격 값을 코드에 직접 쓰지 않는다.
+- 화면은 디자인 시안(`docs/references/design/<project>/`)을 따른다. 문구는 시안과 `plan.md`의 것을 그대로 쓴다.
+- 시안의 `label`, `aria-*` 속성을 빼지 않는다.
+- 파일명은 kebab-case. 컴포넌트는 named export, 라우팅 파일은 Next.js 규칙대로 default export.

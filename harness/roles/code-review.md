@@ -18,7 +18,7 @@
 - 범위의 diff와, 바뀐 파일의 전체 내용(주변 맥락)
 - 기능 폴더의 `tasks.md`(해당 시나리오 단계), `plan.md`, `data-model.md`
 - 프로젝트 계약 `../contracts/`, 프로젝트 스펙 `../spec.md`
-- `AGENTS.md`, `docs/decisions/`, `docs/tech-stack.md`
+- `AGENTS.md`와 바뀐 파일에 가장 가까운 패키지 `AGENTS.md`(코드 컨벤션), `docs/decisions/`, `docs/tech-stack.md`
 
 ## 탐지 관점
 
