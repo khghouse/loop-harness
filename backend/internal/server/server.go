@@ -9,18 +9,19 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"community-board/backend/internal/api"
+	"community-board/backend/internal/db"
 )
 
 // Server는 api.StrictServerInterface를 구현한다.
 type Server struct {
-	pool *pgxpool.Pool
+	queries *db.Queries
 }
 
 var _ api.StrictServerInterface = (*Server)(nil)
 
 // New는 pool을 쓰는 Server를 만든다.
 func New(pool *pgxpool.Pool) *Server {
-	return &Server{pool: pool}
+	return &Server{queries: db.New(pool)}
 }
 
 // Handler는 계약의 경로를 mux에 등록하고 mux를 돌려준다.

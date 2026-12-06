@@ -10,6 +10,8 @@ const databaseURL =
 export default defineConfig({
   testDir: "e2e",
   forbidOnly: !!process.env.CI,
+  // 기능 E2E가 같은 E2E DB를 비우고 채우므로 직렬로 실행한다.
+  workers: 1,
   reporter: "list",
   use: { baseURL: `http://localhost:${webPort}` },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],

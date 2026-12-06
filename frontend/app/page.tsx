@@ -1,4 +1,127 @@
-// 화면은 기능 명세에서 만든다.
-export default function Home() {
-  return <main />;
+import Link from "next/link";
+import { Suspense } from "react";
+
+import { EmptyState } from "@/app/_components/empty-state";
+import { api } from "@/lib/api/client";
+import type { components } from "@/lib/api/schema.gen";
+import { formatListDate } from "@/lib/format";
+import { parsePage } from "@/lib/params";
+
+import { Pagination } from "./pagination";
+
+type PostSummary = components["schemas"]["PostSummary"];
+
+const thClass = "h-12 border-b border-line-strong bg-canvas px-3 text-left text-sm font-bold text-ink-muted";
+const tdClass = "h-13 border-b border-line px-3 text-md whitespace-nowrap";
+
+// 검색, 정렬, 글쓰기 자리는 다른 기능에서 채운다(plan.md 1절).
+export default function Home({ searchParams }: PageProps<"/">) {
+  return (
+    <main className="mx-auto flex max-w-content flex-col gap-5 px-10 pt-8 pb-14">
+      <h1 className="sr-only">게시글 목록</h1>
+      <Suspense>
+        <PostList searchParams={searchParams} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function PostList({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
+  const page = parsePage((await searchParams).page);
+  const { data, error } = await api.GET("/posts", { params: { query: { page } } });
+  if (error || !data) {
+    throw new Error(`GET /posts?page=${page} failed`);
+  }
+  const { items, totalPages } = data;
+
+  if (totalPages === 0) {
+    return (
+      <PostTable caption="게시글 목록 (게시글 없음)">
+        <EmptyState
+          icon={
+            <>
+              <path d="M6 3h8l4 4v14H6z" />
+              <path d="M14 3v4h4" />
+              <path d="M9 12h6" />
+              <path d="M9 16h4" />
+            </>
+          }
+          title="아직 게시글이 없어요"
+          description="첫 번째 글의 주인공이 되어 보세요. 글은 로그인한 회원만 쓸 수 있어요."
+        />
+      </PostTable>
+    );
+  }
+
+  return (
+    <>
+      {items.length === 0 ? (
+        <PostTable caption="게시글 목록 (없는 페이지)">
+          <EmptyState
+            icon={
+              <>
+                <rect x="4" y="5" width="12" height="15" rx="1.5" />
+                <path d="M8 5V3.5h12V17h-4" />
+                <path d="M7.5 12.5h5" />
+              </>
+            }
+            title={`${page}페이지에는 게시글이 없어요`}
+            description={`게시글은 ${totalPages}페이지까지 있어요. 첫 페이지부터 다시 둘러보세요.`}
+            link={{ href: "/", label: "첫 페이지로" }}
+          />
+        </PostTable>
+      ) : (
+        <PostTable caption="게시글 목록" items={items} />
+      )}
+      <Pagination page={page} totalPages={totalPages} />
+    </>
+  );
+}
+
+function PostTable({ caption, items, children }: { caption: string; items?: PostSummary[]; children?: React.ReactNode }) {
+  return (
+    <div className="overflow-hidden rounded-lg border border-line bg-surface">
+      <table className="w-full table-fixed border-collapse">
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col" className={`${thClass} w-24 text-center`}>번호</th>
+            <th scope="col" className={thClass}>제목</th>
+            <th scope="col" className={`${thClass} w-40`}>작성자</th>
+            <th scope="col" className={`${thClass} w-28 text-center`}>작성일</th>
+            <th scope="col" className={`${thClass} w-28 pr-5 text-right`}>조회</th>
+          </tr>
+        </thead>
+        {items && (
+          <tbody>
+            {items.map((post) => (
+              <tr key={post.id}>
+                <td className={`${tdClass} text-center text-ink-muted`}>{post.id}</td>
+                <td className={tdClass}>
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    {/* 상세를 열면 조회수가 오르므로 프리페치하지 않는다(plan.md 3절 "조회수 증가"). */}
+                    <Link href={`/posts/${post.id}`} prefetch={false} className="min-w-0 truncate text-ink no-underline hover:text-primary-hover">
+                      {post.title}
+                    </Link>
+                    {post.commentCount > 0 && (
+                      <>
+                        <span aria-hidden="true" className="shrink-0 text-sm font-bold text-primary">
+                          [{post.commentCount}]
+                        </span>
+                        <span className="sr-only">댓글 {post.commentCount}개</span>
+                      </>
+                    )}
+                  </div>
+                </td>
+                <td className={`${tdClass} truncate`}>{post.authorNickname}</td>
+                <td className={`${tdClass} text-center text-ink-muted`}>{formatListDate(post.createdAt)}</td>
+                <td className={`${tdClass} text-right text-ink-muted`}>{post.viewCount}</td>
+              </tr>
+            ))}
+          </tbody>
+        )}
+      </table>
+      {children}
+    </div>
+  );
 }
