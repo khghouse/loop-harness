@@ -11,7 +11,7 @@ import { Pagination } from "./pagination";
 
 type PostSummary = components["schemas"]["PostSummary"];
 
-const thClass = "h-12 border-b border-line-strong bg-canvas px-3 text-left text-sm font-bold text-ink-muted";
+const thClass = "h-12 border-b border-line-strong bg-canvas px-3 text-sm font-bold text-ink-muted";
 const tdClass = "h-13 border-b border-line px-3 text-md whitespace-nowrap";
 
 // 검색, 정렬, 글쓰기 자리는 다른 기능에서 채운다(plan.md 1절).
@@ -86,8 +86,8 @@ function PostTable({ caption, items, children }: { caption: string; items?: Post
         <thead>
           <tr>
             <th scope="col" className={`${thClass} w-24 text-center`}>번호</th>
-            <th scope="col" className={thClass}>제목</th>
-            <th scope="col" className={`${thClass} w-40`}>작성자</th>
+            <th scope="col" className={`${thClass} text-left`}>제목</th>
+            <th scope="col" className={`${thClass} w-40 text-left`}>작성자</th>
             <th scope="col" className={`${thClass} w-28 text-center`}>작성일</th>
             <th scope="col" className={`${thClass} w-28 pr-5 text-right`}>조회</th>
           </tr>

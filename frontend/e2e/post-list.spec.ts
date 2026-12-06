@@ -101,3 +101,22 @@ test("게시글이 없으면 빈 화면 안내가 보인다", async ({ page }) =
   await expect(pager(page)).toHaveCount(0);
   await expect(page.getByText("로그인하고 첫 글 쓰기")).toHaveCount(0);
 });
+
+test("표 머리글 정렬이 시안과 같다", async ({ page }) => {
+  // 시안(Main, ListNoPosts, ListOutOfRange): 번호, 작성일 가운데, 조회 오른쪽, 제목, 작성자 왼쪽
+  const want = { 번호: "center", 제목: "left", 작성자: "left", 작성일: "center", 조회: "right" };
+  const check = async () => {
+    for (const [name, align] of Object.entries(want)) {
+      await expect(page.getByRole("columnheader", { name, exact: true })).toHaveCSS("text-align", align);
+    }
+  };
+
+  await page.goto("/");
+  await check();
+
+  seedPosts(45);
+  await page.goto("/");
+  await check();
+  await page.goto("/?page=10");
+  await check();
+});
