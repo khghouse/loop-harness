@@ -5,14 +5,14 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/jackc/pgx/v5"
+
 	"community-board/backend/internal/api"
 	"community-board/backend/internal/db"
 )
 
 // pageSize는 목록 한 페이지의 게시글 수다(CB-D-002).
 const pageSize = 20
-
-var errNotImplemented = errors.New("not implemented")
 
 // ListPosts는 GET /posts다. 삭제되지 않은 게시글을 최신순으로 한 페이지 준다.
 func (s *Server) ListPosts(ctx context.Context, req api.ListPostsRequestObject) (api.ListPostsResponseObject, error) {
@@ -55,7 +55,26 @@ func (s *Server) ListPosts(ctx context.Context, req api.ListPostsRequestObject) 
 	return api.ListPosts200JSONResponse{Items: items, Page: page, TotalPages: totalPages}, nil
 }
 
-// GetPost는 GET /posts/{postId}다.
+// GetPost는 GET /posts/{postId}다. 조회수를 1 올리고 올린 값을 준다.
 func (s *Server) GetPost(ctx context.Context, req api.GetPostRequestObject) (api.GetPostResponseObject, error) {
-	return nil, errNotImplemented
+	row, err := s.queries.ViewPost(ctx, req.PostId)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return api.GetPost404JSONResponse{Message: "게시글을 찾을 수 없습니다"}, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("view post %d: %w", req.PostId, err)
+	}
+	post := api.PostDetail{
+		Id:             row.ID,
+		Title:          row.Title,
+		Body:           row.Body,
+		AuthorNickname: row.AuthorNickname,
+		CreatedAt:      row.CreatedAt.Time.UTC(),
+		ViewCount:      int(row.ViewCount),
+	}
+	if row.UpdatedAt.Valid {
+		updatedAt := row.UpdatedAt.Time.UTC()
+		post.UpdatedAt = &updatedAt
+	}
+	return api.GetPost200JSONResponse(post), nil
 }

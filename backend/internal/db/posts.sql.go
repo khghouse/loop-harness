@@ -79,3 +79,37 @@ func (q *Queries) ListPosts(ctx context.Context, arg ListPostsParams) ([]ListPos
 	}
 	return items, nil
 }
+
+const viewPost = `-- name: ViewPost :one
+UPDATE posts p
+SET view_count = p.view_count + 1
+FROM members m
+WHERE p.id = $1 AND p.deleted_at IS NULL AND m.id = p.author_id
+RETURNING p.id, p.title, p.body, m.nickname AS author_nickname, p.created_at, p.updated_at, p.view_count
+`
+
+type ViewPostRow struct {
+	ID             int64
+	Title          string
+	Body           string
+	AuthorNickname string
+	CreatedAt      pgtype.Timestamptz
+	UpdatedAt      pgtype.Timestamptz
+	ViewCount      int32
+}
+
+// 삭제되지 않은 게시글의 조회수를 1 올리고 올린 값을 돌려준다. 한 문장이라 동시 요청에서도 빠지지 않는다.
+func (q *Queries) ViewPost(ctx context.Context, id int64) (ViewPostRow, error) {
+	row := q.db.QueryRow(ctx, viewPost, id)
+	var i ViewPostRow
+	err := row.Scan(
+		&i.ID,
+		&i.Title,
+		&i.Body,
+		&i.AuthorNickname,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.ViewCount,
+	)
+	return i, err
+}

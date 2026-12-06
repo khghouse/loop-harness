@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 // 세팅 확인용 스모크 테스트. 기능의 E2E는 기능 명세에서 더한다.
+// 첫 화면의 내용(게시글 목록)은 post-list.spec.ts가 검증한다. 여기서는 첫 화면이 뜨는 것만 본다.
 
-test("빈 화면이 뜬다", async ({ page }) => {
+test("첫 화면이 뜬다", async ({ page }) => {
   const res = await page.goto("/");
   expect(res?.status()).toBe(200);
   await expect(page.locator("main")).toBeAttached();

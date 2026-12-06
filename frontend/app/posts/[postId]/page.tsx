@@ -1,0 +1,65 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+
+import { api } from "@/lib/api/client";
+import { formatDateTime } from "@/lib/format";
+import { isSafePositiveInt, maxPostId } from "@/lib/params";
+
+// 수정, 삭제 버튼과 댓글 영역은 다른 기능에서 만든다(plan.md 1절).
+export default function PostPage({ params }: PageProps<"/posts/[postId]">) {
+  return (
+    <Suspense>
+      <PostDetail params={params} />
+    </Suspense>
+  );
+}
+
+async function PostDetail({ params }: Pick<PageProps<"/posts/[postId]">, "params">) {
+  const { postId } = await params;
+  // 정수가 아닌 주소는 API를 부르지 않는다(plan.md 3절 "삭제된 게시글").
+  if (!isSafePositiveInt(postId, maxPostId)) {
+    notFound();
+  }
+  // 조회수가 오르므로 요청 하나에 한 번만 부른다.
+  const { data, response } = await api.GET("/posts/{postId}", {
+    // 2^53을 넘는 int64는 Number로 바꾸면 값이 바뀐다. 검사한 주소의 문자열을 그대로 넘긴다(경로에는 String()으로 들어간다).
+    params: { path: { postId: postId as unknown as number } },
+  });
+  if (response.status === 404) {
+    notFound();
+  }
+  if (!data) {
+    throw new Error(`GET /posts/${postId} failed: ${response.status}`);
+  }
+
+  return (
+    <main className="mx-auto flex max-w-reading flex-col gap-4 px-10 pt-8 pb-14">
+      <Link href="/" className="inline-flex h-9 items-center gap-1 self-start text-sm text-ink-muted no-underline hover:text-primary-hover">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M15 6l-6 6 6 6" />
+        </svg>
+        목록으로
+      </Link>
+      <article className="rounded-lg border border-line bg-surface px-10 py-8">
+        <header className="border-b border-line pb-6">
+          <h1 className="m-0 text-2xl font-bold break-words">{data.title}</h1>
+          <p className="m-0 mt-2.5 text-sm text-ink-muted">
+            {data.authorNickname}
+            <span aria-hidden="true" className="mx-2 text-line-strong">|</span>
+            <time dateTime={data.createdAt}>{formatDateTime(data.createdAt)}</time>
+            <span aria-hidden="true" className="mx-2 text-line-strong">|</span>
+            조회 {data.viewCount}
+          </p>
+        </header>
+        <div className="pt-7 pb-2 text-base break-words whitespace-pre-wrap">{data.body}</div>
+        {data.updatedAt && (
+          <p className="m-0 text-xs text-ink-muted">
+            <span className="mr-2 inline-flex h-5.5 items-center rounded-sm border border-line bg-canvas px-2 font-bold">수정됨</span>
+            <time dateTime={data.updatedAt}>{formatDateTime(data.updatedAt)}</time>
+          </p>
+        )}
+      </article>
+    </main>
+  );
+}

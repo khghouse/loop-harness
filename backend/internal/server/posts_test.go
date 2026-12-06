@@ -219,3 +219,128 @@ func TestListPosts_InvalidPage(t *testing.T) {
 		}
 	}
 }
+
+func TestGetPost_IncrementsViewCount(t *testing.T) {
+	ts, pool := newTestServer(t)
+	authorID := testdb.InsertMember(t, pool, "작성자1")
+	p := testdb.Post{AuthorID: authorID, Title: "제목", Body: "첫 줄\n둘째 줄", ViewCount: 10, CreatedAt: baseTime}
+	id := testdb.InsertPost(t, pool, p)
+
+	var got api.PostDetail
+	if code := get(t, ts, fmt.Sprintf("/posts/%d", id), &got); code != http.StatusOK {
+		t.Fatalf("GetPost(%d) status = %d, want %d", id, code, http.StatusOK)
+	}
+	if got.CreatedAt.Location() != time.UTC {
+		t.Errorf("GetPost(%d).createdAt = %v, want UTC", id, got.CreatedAt)
+	}
+	want := api.PostDetail{Id: id, Title: p.Title, Body: p.Body, AuthorNickname: "작성자1", CreatedAt: baseTime, ViewCount: 11}
+	if !got.CreatedAt.Equal(want.CreatedAt) {
+		t.Errorf("GetPost(%d).createdAt = %v, want %v", id, got.CreatedAt, want.CreatedAt)
+	}
+	got.CreatedAt = want.CreatedAt
+	if got.UpdatedAt != nil {
+		t.Errorf("GetPost(%d).updatedAt = %v, want nil", id, got.UpdatedAt)
+	}
+	got.UpdatedAt = nil
+	if got != want {
+		t.Errorf("GetPost(%d) = %+v, want %+v", id, got, want)
+	}
+	if n := testdb.ViewCount(t, pool, id); n != 11 {
+		t.Errorf("view_count after GetPost(%d) = %d, want 11", id, n)
+	}
+}
+
+func TestGetPost_ConcurrentViews(t *testing.T) {
+	ts, pool := newTestServer(t)
+	authorID := testdb.InsertMember(t, pool, "작성자1")
+	id := testdb.InsertPost(t, pool, testdb.Post{AuthorID: authorID, Title: "제목", Body: "본문"})
+
+	const n = 10
+	codes := make(chan int, n)
+	for range n {
+		go func() {
+			res, err := http.Get(fmt.Sprintf("%s/posts/%d", ts.URL, id))
+			if err != nil {
+				codes <- 0
+				return
+			}
+			_ = res.Body.Close()
+			codes <- res.StatusCode
+		}()
+	}
+	for range n {
+		if code := <-codes; code != http.StatusOK {
+			t.Errorf("GetPost(%d) status = %d, want %d", id, code, http.StatusOK)
+		}
+	}
+	if got := testdb.ViewCount(t, pool, id); got != n {
+		t.Errorf("view_count after %d concurrent GetPost(%d) = %d, want %d", n, id, got, n)
+	}
+}
+
+func TestGetPost_Edited(t *testing.T) {
+	ts, pool := newTestServer(t)
+	authorID := testdb.InsertMember(t, pool, "작성자1")
+	updatedAt := baseTime.Add(time.Hour)
+	edited := testdb.InsertPost(t, pool, testdb.Post{AuthorID: authorID, Title: "수정된 글", Body: "본문", CreatedAt: baseTime, UpdatedAt: &updatedAt})
+	notEdited := testdb.InsertPost(t, pool, testdb.Post{AuthorID: authorID, Title: "그대로인 글", Body: "본문", CreatedAt: baseTime})
+
+	var got api.PostDetail
+	if code := get(t, ts, fmt.Sprintf("/posts/%d", edited), &got); code != http.StatusOK {
+		t.Fatalf("GetPost(%d) status = %d, want %d", edited, code, http.StatusOK)
+	}
+	if got.UpdatedAt == nil || !got.UpdatedAt.Equal(updatedAt) || got.UpdatedAt.Location() != time.UTC {
+		t.Errorf("GetPost(%d).updatedAt = %v, want %v in UTC", edited, got.UpdatedAt, updatedAt)
+	}
+
+	// 수정된 적 없는 글은 응답에 updatedAt 필드가 없다.
+	var raw map[string]any
+	if code := get(t, ts, fmt.Sprintf("/posts/%d", notEdited), &raw); code != http.StatusOK {
+		t.Fatalf("GetPost(%d) status = %d, want %d", notEdited, code, http.StatusOK)
+	}
+	if v, ok := raw["updatedAt"]; ok {
+		t.Errorf("GetPost(%d) has updatedAt = %v, want no field", notEdited, v)
+	}
+}
+
+func TestGetPost_Deleted(t *testing.T) {
+	ts, pool := newTestServer(t)
+	authorID := testdb.InsertMember(t, pool, "작성자1")
+	deletedAt := baseTime.Add(time.Hour)
+	id := testdb.InsertPost(t, pool, testdb.Post{AuthorID: authorID, Title: "삭제된 글", Body: "본문", ViewCount: 5, DeletedAt: &deletedAt})
+
+	var got api.Error
+	if code := get(t, ts, fmt.Sprintf("/posts/%d", id), &got); code != http.StatusNotFound {
+		t.Errorf("GetPost(%d) status = %d, want %d", id, code, http.StatusNotFound)
+	}
+	if got.Message == "" {
+		t.Errorf("GetPost(%d) body has no Error message", id)
+	}
+	if n := testdb.ViewCount(t, pool, id); n != 5 {
+		t.Errorf("view_count after GetPost(%d) of deleted post = %d, want 5", id, n)
+	}
+}
+
+func TestGetPost_NotFound(t *testing.T) {
+	ts, _ := newTestServer(t)
+
+	var got api.Error
+	if code := get(t, ts, "/posts/999", &got); code != http.StatusNotFound {
+		t.Errorf("GetPost(999) status = %d, want %d", code, http.StatusNotFound)
+	}
+	if got.Message == "" {
+		t.Errorf("GetPost(999) body has no Error message")
+	}
+}
+
+func TestGetPost_InvalidID(t *testing.T) {
+	ts, _ := newTestServer(t)
+
+	var got api.Error
+	if code := get(t, ts, "/posts/abc", &got); code != http.StatusBadRequest {
+		t.Errorf("GetPost(abc) status = %d, want %d", code, http.StatusBadRequest)
+	}
+	if got.Message == "" {
+		t.Errorf("GetPost(abc) body has no Error message")
+	}
+}

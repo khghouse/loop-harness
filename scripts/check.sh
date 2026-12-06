@@ -52,7 +52,8 @@ step "백엔드 테스트와 빌드"
 (cd backend && DATABASE_URL="$TEST_DATABASE_URL" go test ./... && go build ./...)
 
 step "프론트엔드 린트와 타입 검사"
-(cd frontend && npm run lint && npx tsc --noEmit)
+# PageProps 등 라우트 타입은 .next/에 생성되므로 타입 검사 전에 만든다.
+(cd frontend && npm run lint && npx next typegen && npx tsc --noEmit)
 
 step "프론트엔드 단위 테스트"
 (cd frontend && npm test)

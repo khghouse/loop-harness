@@ -26,7 +26,7 @@ Go API 서버(`backend/`)와 Next.js 웹 앱(`frontend/`)을 한 저장소에 �
 | 인증 | 서버 세션 + 쿠키 | — | 로그인 상태 유지 | docs ADR-0003 |
 | API 계약 | OpenAPI | 3.1 | 백엔드와 프론트엔드의 계약 | docs ADR-0004 |
 | API 호출 | openapi-fetch | 0.17 | 타입이 안전한 API 호출 | docs ADR-0004 |
-| 생성 코드 런타임 | `github.com/oapi-codegen/runtime` | 생성 코드가 import할 때 확정 | oapi-codegen 생성 코드의 파라미터 바인딩. 생성 코드에서만 쓴다 | docs ADR-0006 |
+| 생성 코드 런타임 | `github.com/oapi-codegen/runtime` | 1.10 | oapi-codegen 생성 코드의 파라미터 바인딩. 생성 코드에서만 쓴다 | docs ADR-0006 |
 
 ## 개발 도구
 

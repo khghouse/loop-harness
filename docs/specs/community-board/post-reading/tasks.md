@@ -84,25 +84,25 @@
 
 ### 테스트
 
-- [ ] T015 [P] [CB-US-2] `GET /posts/{postId}` 핸들러 테스트를 테스트 DB에서 쓴다. `TestGetPost_IncrementsViewCount`: 조회수(Post.viewCount) 10인 게시글 → 200, `title`, `body`, `authorNickname`, `createdAt`이 넣은 값과 같고 응답 `viewCount` 11, DB 값도 11. `TestGetPost_ConcurrentViews`: 조회수 0인 새 게시글을 동시에 10번 요청하면 DB 값이 10이다. `TestGetPost_Edited`: Post.updatedAt이 있으면 응답 `updatedAt`이 그 값과 같고, 없으면 `updatedAt`이 응답에 없다. 이 밖에: 삭제된 게시글(Post.deletedAt) → 404이고 조회수가 오르지 않는다. 없는 ID → 404. 정수가 아닌 ID(`abc`) → 400이고 본문이 `Error` JSON이다. `backend/internal/server/posts_test.go`
-- [ ] T016 [CB-US-2] 상세 E2E를 쓴다(T009의 DB 도우미 사용). "상세에 들어가면 항목이 보이고 조회수가 1 오른다": 조회수 10인 게시글로 목록에서 제목 클릭 → 주소 `/posts/{id}`, 제목, 작성자, `YYYY.MM.DD HH:mm` 작성일시, 본문, "조회 11". 목록을 연 것만으로는 DB 조회수가 10 그대로다. "수정된 게시글에 수정됨이 보인다": Post.updatedAt이 있는 게시글은 "수정됨"과 한국 시간 `YYYY.MM.DD HH:mm` 수정 시각이 보이고, 없는 게시글은 보이지 않는다. "삭제된 게시글은 열 수 없다": 삭제된 게시글, 없는 번호, `/posts/abc`, `/posts/99999999999999999999` → `DetailNotFound.dc.html`의 문구("게시글을 찾을 수 없어요")와 "목록으로" 링크. `frontend/e2e/post-detail.spec.ts`
+- [X] T015 [P] [CB-US-2] `GET /posts/{postId}` 핸들러 테스트를 테스트 DB에서 쓴다. `TestGetPost_IncrementsViewCount`: 조회수(Post.viewCount) 10인 게시글 → 200, `title`, `body`, `authorNickname`, `createdAt`이 넣은 값과 같고 응답 `viewCount` 11, DB 값도 11. `TestGetPost_ConcurrentViews`: 조회수 0인 새 게시글을 동시에 10번 요청하면 DB 값이 10이다. `TestGetPost_Edited`: Post.updatedAt이 있으면 응답 `updatedAt`이 그 값과 같고, 없으면 `updatedAt`이 응답에 없다. 이 밖에: 삭제된 게시글(Post.deletedAt) → 404이고 조회수가 오르지 않는다. 없는 ID → 404. 정수가 아닌 ID(`abc`) → 400이고 본문이 `Error` JSON이다. `backend/internal/server/posts_test.go`
+- [X] T016 [CB-US-2] 상세 E2E를 쓴다(T009의 DB 도우미 사용). "상세에 들어가면 항목이 보이고 조회수가 1 오른다": 조회수 10인 게시글로 목록에서 제목 클릭 → 주소 `/posts/{id}`, 제목, 작성자, `YYYY.MM.DD HH:mm` 작성일시, 본문, "조회 11". 목록을 연 것만으로는 DB 조회수가 10 그대로다. "수정된 게시글에 수정됨이 보인다": Post.updatedAt이 있는 게시글은 "수정됨"과 한국 시간 `YYYY.MM.DD HH:mm` 수정 시각이 보이고, 없는 게시글은 보이지 않는다. "삭제된 게시글은 열 수 없다": 삭제된 게시글, 없는 번호, `/posts/abc`, `/posts/99999999999999999999` → `DetailNotFound.dc.html`의 문구("게시글을 찾을 수 없어요")와 "목록으로" 링크. `frontend/e2e/post-detail.spec.ts`
 
 ### 구현
 
-- [ ] T017 [CB-US-2] 상세 쿼리를 쓴다. 삭제되지 않은 게시글(Post.deletedAt)의 조회수(Post.viewCount)를 1 올리고 올린 값과 작성자 닉네임(Member.nickname), 수정 시각(Post.updatedAt)을 한 문장으로 돌려준다(`UPDATE ... RETURNING`, plan.md 3절 "조회수 증가"). sqlc 코드를 생성한다. `backend/db/queries/posts.sql`, `backend/internal/db/`
-- [ ] T018 [CB-US-2] `GetPost` 핸들러를 구현한다. 행이 없으면 404 `Error`. `updatedAt`은 Post.updatedAt이 있을 때만 담는다. 검증: T015 통과. `backend/internal/server/posts.go`
-- [ ] T019 [CB-US-2] 상세 화면을 만든다. Server Component에서 `postId`가 안전한 양의 정수(plan.md 3절 "삭제된 게시글")가 아니면 API를 부르지 않고 `notFound()`. 정수면 `GET /posts/{postId}`를 부르고, 404면 `notFound()`. API는 요청 하나에 한 번만 부른다(`generateMetadata` 등에서 다시 부르지 않는다). 디자인 시안(`DetailVisitor.dc.html`)대로 "목록으로"(`/`), 제목, 작성자, 작성일시, 조회 N, 본문(줄바꿈 유지), 본문 아래 "수정됨"과 수정 시각을 그린다. 수정·삭제 버튼과 댓글 영역은 만들지 않는다(plan.md 1절). 찾을 수 없는 게시글 화면은 `DetailNotFound.dc.html`대로 `not-found.tsx`에 만든다. `frontend/app/posts/[postId]/page.tsx`, `frontend/app/posts/[postId]/not-found.tsx`
+- [X] T017 [CB-US-2] 상세 쿼리를 쓴다. 삭제되지 않은 게시글(Post.deletedAt)의 조회수(Post.viewCount)를 1 올리고 올린 값과 작성자 닉네임(Member.nickname), 수정 시각(Post.updatedAt)을 한 문장으로 돌려준다(`UPDATE ... RETURNING`, plan.md 3절 "조회수 증가"). sqlc 코드를 생성한다. `backend/db/queries/posts.sql`, `backend/internal/db/`
+- [X] T018 [CB-US-2] `GetPost` 핸들러를 구현한다. 행이 없으면 404 `Error`. `updatedAt`은 Post.updatedAt이 있을 때만 담는다. 검증: T015 통과. `backend/internal/server/posts.go`
+- [X] T019 [CB-US-2] 상세 화면을 만든다. Server Component에서 `postId`가 안전한 양의 정수(plan.md 3절 "삭제된 게시글")가 아니면 API를 부르지 않고 `notFound()`. 정수면 `GET /posts/{postId}`를 부르고, 404면 `notFound()`. API는 요청 하나에 한 번만 부른다(`generateMetadata` 등에서 다시 부르지 않는다). 디자인 시안(`DetailVisitor.dc.html`)대로 "목록으로"(`/`), 제목, 작성자, 작성일시, 조회 N, 본문(줄바꿈 유지), 본문 아래 "수정됨"과 수정 시각을 그린다. 수정·삭제 버튼과 댓글 영역은 만들지 않는다(plan.md 1절). 찾을 수 없는 게시글 화면은 `DetailNotFound.dc.html`대로 `not-found.tsx`에 만든다. `frontend/app/posts/[postId]/page.tsx`, `frontend/app/posts/[postId]/not-found.tsx`
   - 구현 시 확인: `cacheComponents: true`에서 상세가 캐시되지 않고 요청마다 API를 한 번만 부르는지. T016의 조회수 검증으로 확인한다.
-- [ ] T020 [CB-US-2] T016 E2E를 통과시키고 `scripts/check.sh`를 실행한다.
+- [X] T020 [CB-US-2] T016 E2E를 통과시키고 `scripts/check.sh`를 실행한다.
 
 **체크포인트**: CB-US-2가 "완료 정의 > 시나리오"를 모두 충족한다.
 
 ## 5단계: 마무리
 
-- [ ] T021 quickstart.md의 시나리오와 자동 검증을 실행하고 결과를 `progress.md`에 남긴다.
-- [ ] T022 docs ADR-0006의 확인 방법을 실행한다: `github.com/oapi-codegen/runtime`을 import하는 파일이 `*.gen.go`뿐이다. 생성 코드가 이 모듈을 import하면 `docs/tech-stack.md`의 버전 칸을 `backend/go.mod`의 버전으로 바꾸고, import하지 않으면 사용자에게 보고한다(ADR-0006은 그때 `rejected`로 바꾸게 되어 있다). `docs/tech-stack.md`
-- [ ] T023 docs ADR-0007의 확인 방법을 실행한다: 테스트 파일과 `backend/internal/testdb/` 밖의 `backend/` 코드에서 pgx로 SQL 문자열을 직접 실행하는 곳이 없다.
-- [ ] T024 세팅 확인용 스모크 테스트 두 개를 확인한다. "빈 화면이 뜬다"가 목록 화면에서도 맞는지 보고, 맞지 않으면 기능 E2E로 대체되었음을 적고 고친다. "/api 요청이 Go 서버로 넘어간다"가 라우트 등록 뒤에도 기본 404 본문을 받는지 본다. `frontend/e2e/smoke.spec.ts`
+- [X] T021 quickstart.md의 시나리오와 자동 검증을 실행하고 결과를 `progress.md`에 남긴다.
+- [X] T022 docs ADR-0006의 확인 방법을 실행한다: `github.com/oapi-codegen/runtime`을 import하는 파일이 `*.gen.go`뿐이다. 생성 코드가 이 모듈을 import하면 `docs/tech-stack.md`의 버전 칸을 `backend/go.mod`의 버전으로 바꾸고, import하지 않으면 사용자에게 보고한다(ADR-0006은 그때 `rejected`로 바꾸게 되어 있다). `docs/tech-stack.md`
+- [X] T023 docs ADR-0007의 확인 방법을 실행한다: 테스트 파일과 `backend/internal/testdb/` 밖의 `backend/` 코드에서 pgx로 SQL 문자열을 직접 실행하는 곳이 없다.
+- [X] T024 세팅 확인용 스모크 테스트 두 개를 확인한다. "빈 화면이 뜬다"가 목록 화면에서도 맞는지 보고, 맞지 않으면 기능 E2E로 대체되었음을 적고 고친다. "/api 요청이 Go 서버로 넘어간다"가 라우트 등록 뒤에도 기본 404 본문을 받는지 본다. `frontend/e2e/smoke.spec.ts`
 
 ## 의존성과 실행 순서
 

@@ -16,3 +16,11 @@ LIMIT sqlc.arg('limit')::integer OFFSET sqlc.arg('offset')::integer;
 -- name: CountPosts :one
 -- 삭제되지 않은 게시글 수.
 SELECT count(*)::integer FROM posts WHERE deleted_at IS NULL;
+
+-- name: ViewPost :one
+-- 삭제되지 않은 게시글의 조회수를 1 올리고 올린 값을 돌려준다. 한 문장이라 동시 요청에서도 빠지지 않는다.
+UPDATE posts p
+SET view_count = p.view_count + 1
+FROM members m
+WHERE p.id = sqlc.arg('id') AND p.deleted_at IS NULL AND m.id = p.author_id
+RETURNING p.id, p.title, p.body, m.nickname AS author_nickname, p.created_at, p.updated_at, p.view_count;
