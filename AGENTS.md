@@ -15,5 +15,5 @@
 - DB: `docker compose up -d --wait`. 개발 DB `community_board`, 테스트 DB `community_board_test`(`go test`), E2E DB `community_board_e2e`(Playwright). 이미 있는 볼륨에 없는 DB는 `scripts/check.sh`가 만든다.
 - 코드 생성: `cd backend && go generate ./...`, `cd frontend && npm run generate:api`. 생성된 코드는 고치지 않고 원본(계약, SQL)을 고친 뒤 다시 생성해 커밋한다.
 - Go 개발 도구(sqlc, goose, oapi-codegen, golangci-lint)는 `backend/`에서 `go tool -modfile=tools.mod <도구>`로 실행한다.
-- 부분 검증: 백엔드 `cd backend && go tool -modfile=tools.mod golangci-lint run ./... && go test ./...`, 프론트엔드 `cd frontend && npm run lint && npm test`, E2E `cd frontend && npx playwright test`.
+- 부분 검증: 백엔드 `cd backend && go tool -modfile=tools.mod golangci-lint run ./... && DATABASE_URL=postgres://community_board:community_board@localhost:5432/community_board_test go test -count=1 ./...`(테스트 DB를 쓰므로 캐시를 끈다), 프론트엔드 `cd frontend && npm run lint && npm test`, E2E `cd frontend && npx playwright test`.
 - 실행: 백엔드 `cd backend && DATABASE_URL=postgres://community_board:community_board@localhost:5432/community_board go run ./cmd/server`(8080), 프론트엔드 `cd frontend && npm run dev`(3000, `/api`를 8080으로 넘긴다).
