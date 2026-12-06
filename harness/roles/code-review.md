@@ -1,6 +1,6 @@
 # 코드 리뷰 가이드
 
-구현 역할이 시나리오 체크포인트에서 커밋한 변경을 읽기 전용으로 리뷰하는 방법.
+구현 역할이 기능의 모든 작업을 마친 뒤, 기능 전체의 변경을 읽기 전용으로 리뷰하는 방법.
 심각도와 재리뷰 규칙은 기능 명세 리뷰(`harness/specs/feature/REVIEW.md`)와 같고, 탐지 관점은 코드에 맞게 바꿨다.
 
 ## 원칙
@@ -9,14 +9,14 @@
 - 구현한 세션과 다른 컨텍스트(서브에이전트)에서 한다.
 - 테스트, 린트, 빌드는 구현 역할이 증거와 함께 끝낸 것으로 본다. 리뷰어는 기계 검사가 잡지 못하는 것을 본다.
 - 확실한 것만 보고한다. 코드 위치와, 어긋나는 시나리오, 계약, 규칙을 인용할 수 없으면 보고하지 않는다.
-- 이번 커밋 범위에서 생긴 문제만 본다.
+- 이번 기능의 커밋 범위에서 생긴 문제만 본다.
 - 저장소 문서가 아니라 외부 지식(라이브러리 동작 등)에 근거한 발견 사항은 요약 끝에 `[검증 필요]`를 붙인다.
 
 ## 입력
 
-- 기능 폴더 경로, 시나리오 ID, 커밋 범위 `<base>..HEAD`. base는 직전 체크포인트 커밋이다.
+- 기능 폴더 경로, 커밋 범위 `<base>..HEAD`. base는 이 기능의 첫 커밋 바로 앞 커밋이다.
 - 범위의 diff와, 바뀐 파일의 전체 내용(주변 맥락)
-- 기능 폴더의 `tasks.md`(해당 시나리오 단계), `plan.md`, `data-model.md`
+- 기능 폴더의 `tasks.md`, `plan.md`, `data-model.md`
 - 프로젝트 계약 `../contracts/`, 프로젝트 스펙 `../spec.md`
 - `AGENTS.md`와 바뀐 파일에 가장 가까운 패키지 `AGENTS.md`(코드 컨벤션), `docs/decisions/`, `docs/tech-stack.md`
 
@@ -54,7 +54,7 @@
 파일로 쓰지 않고, 호출한 세션에 아래 형식으로 돌려준다.
 
 ```markdown
-## 코드 리뷰: <기능 폴더> <시나리오 ID> (<base>..<head>)
+## 코드 리뷰: <기능 폴더> (<base>..<head>)
 
 ### 발견 사항
 | ID | 관점 | 심각도 | 위치 (파일:줄) | 요약 | 근거 | 권고 |
@@ -82,7 +82,7 @@
 
 - 발견 사항마다 수용, 반려, 에스컬레이션을 판단한다. 기준은 `harness/roles/README.md`의 에스컬레이션 기준이다.
 - 수정은 새 커밋으로 한다.
-- 처리 결과는 `progress.md` 로그에 `[리뷰 처리]`로 남긴다. 출처 예: `코드 리뷰 CB-US-1 2회차`
+- 처리 결과는 `progress.md` 로그에 `[리뷰 처리]`로 남긴다. 출처 예: `코드 리뷰 2회차`
 - 재리뷰와 종료 조건은 `REVIEW.md`의 "재리뷰와 종료 조건"을 따른다. 재리뷰는 새 서브에이전트에게 같은 base부터 새 HEAD까지의 범위로 요청한다.
 - 프로젝트 세팅에는 코드 리뷰를 하지 않는다. 세팅의 완료는 실행 결과로 판정한다(ADR-0011).
 
@@ -101,4 +101,5 @@
 - [Claude Code subagents](https://code.claude.com/docs/en/sub-agents), [Claude Code best practices](https://code.claude.com/docs/en/best-practices): git diff 기반 리뷰어, Edit와 Write 제외, Bash가 있으면 파일을 바꿀 수 있다는 주의, 코드를 쓰지 않은 새 컨텍스트
 - [Codex code review in GitHub](https://learn.chatgpt.com/docs/third-party/github), [Custom code review rules for Codex](https://developers.openai.com/blog/custom-code-review-rules-for-codex): 높은 우선순위만 보고, 기계적 검사는 CI에 맡김, 넓은 지시는 리뷰를 시끄럽게 만듦
 - [Böckeler, Harness engineering](https://martinfowler.com/articles/harness-engineering.html): 기계 검사와 추론 검사의 분리 **[개인]**
-- 이 하네스의 판단: 커밋 뒤 리뷰, 관점 코드 S, B, X, D, T, C, MEDIUM과 LOW 상한, 명세 리뷰와 같은 재리뷰 규칙, 세팅 제외
+- [Anthropic, Harness design for long-running apps](https://www.anthropic.com/engineering/harness-design-long-running-apps): 단계마다 하던 평가를 마지막 1회로 줄인 V2
+- 이 하네스의 판단: 기능 구현이 끝난 뒤 한 번 리뷰(ADR-0016), 관점 코드 S, B, X, D, T, C, MEDIUM과 LOW 상한, 명세 리뷰와 같은 재리뷰 규칙, 세팅 제외
