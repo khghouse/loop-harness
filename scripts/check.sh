@@ -49,7 +49,8 @@ else
 fi
 
 step "백엔드 테스트와 빌드"
-(cd backend && DATABASE_URL="$TEST_DATABASE_URL" go test ./... && go build ./...)
+# 테스트 캐시는 DB 상태와 마이그레이션 변경을 감지하지 못하므로 끈다.
+(cd backend && DATABASE_URL="$TEST_DATABASE_URL" go test -count=1 ./... && go build ./...)
 
 step "프론트엔드 린트와 타입 검사"
 # PageProps 등 라우트 타입은 .next/에 생성되므로 타입 검사 전에 만든다.
