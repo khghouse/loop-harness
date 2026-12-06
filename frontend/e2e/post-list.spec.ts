@@ -7,7 +7,9 @@ test.beforeEach(() => {
 });
 
 const pager = (page: Page) => page.getByRole("navigation", { name: "페이지 이동" });
-const dataRows = (page: Page) => page.getByRole("table", { name: "게시글 목록" }).locator("tbody tr");
+// 머리글 행(columnheader)을 뺀 데이터 행.
+const dataRows = (page: Page) =>
+  page.getByRole("table", { name: "게시글 목록" }).getByRole("row").filter({ has: page.getByRole("cell") });
 
 test("첫 화면에 최신 게시글 20개가 보인다", async ({ page }) => {
   seedPosts(45);
@@ -38,7 +40,7 @@ test("3페이지를 고르면 41~45번째 게시글이 보인다", async ({ page
 
   await expect(page).toHaveURL(/\/\?page=3$/);
   await expect(dataRows(page)).toHaveCount(5);
-  const numbers = await dataRows(page).locator("td:first-child").allTextContents();
+  const numbers = await Promise.all((await dataRows(page).all()).map((row) => row.getByRole("cell").first().textContent()));
   expect(numbers).toEqual(["5", "4", "3", "2", "1"]);
   await expect(pager(page).getByRole("link", { name: "3페이지, 현재 페이지" })).toHaveAttribute("aria-current", "page");
 });
@@ -85,7 +87,7 @@ test("마지막 페이지를 넘으면 안내와 첫 페이지 링크가 보인�
   for (const n of [1, 2, 3]) {
     await expect(pager(page).getByRole("link", { name: `${n}페이지`, exact: true })).toBeVisible();
   }
-  await expect(pager(page).locator("[aria-current]")).toHaveCount(0);
+  await expect(pager(page).getByRole("link", { name: /현재 페이지/ })).toHaveCount(0);
   await expect(pager(page).getByRole("button", { name: "이전 5페이지" })).toBeDisabled();
   await expect(pager(page).getByRole("button", { name: "다음 5페이지" })).toBeDisabled();
 });
