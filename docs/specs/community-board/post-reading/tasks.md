@@ -12,21 +12,21 @@
 
 ## 1단계: 준비
 
-- [ ] T001 마이그레이션으로 `members`, `posts`, `comments` 테이블을 만든다. 필수, 고유, 기본값, 참조와 길이·범위 CHECK 제약을 data-model.md의 Member.id~createdAt, Post.id~deletedAt, Comment.id~deletedAt 그대로 건다. 값은 data-model.md에서 읽는다. 목록 정렬용 인덱스(삭제되지 않은 게시글의 `created_at DESC, id DESC`)와 댓글 수 집계용 `comments(post_id)` 인덱스를 둔다. 검증: 개발 DB와 테스트 DB에 `goose up` 뒤 `goose down`, 다시 `up`이 성공한다. `backend/db/migrations/00001_create_members_posts_comments.sql`
+- [X] T001 마이그레이션으로 `members`, `posts`, `comments` 테이블을 만든다. 필수, 고유, 기본값, 참조와 길이·범위 CHECK 제약을 data-model.md의 Member.id~createdAt, Post.id~deletedAt, Comment.id~deletedAt 그대로 건다. 값은 data-model.md에서 읽는다. 목록 정렬용 인덱스(삭제되지 않은 게시글의 `created_at DESC, id DESC`)와 댓글 수 집계용 `comments(post_id)` 인덱스를 둔다. 검증: 개발 DB와 테스트 DB에 `goose up` 뒤 `goose down`, 다시 `up`이 성공한다. `backend/db/migrations/00001_create_members_posts_comments.sql`
   - 구현 시 확인: 길이 CHECK는 바이트가 아니라 글자 수(`char_length`)로 건다.
-- [ ] T002 계약 진입 파일의 `posts.yaml` 모델 생성을 연결한다. `go:generate` 줄과 `server.cfg.yaml`의 `import-mapping`을 각 파일의 주석대로 더하고, 백엔드와 프론트엔드 코드를 생성한다. 생성 코드가 `github.com/oapi-codegen/runtime`을 import하면 `go mod tidy`로 `go.mod`에 들인다. 검증: `go vet ./...` 통과, `frontend/lib/api/schema.gen.ts`에 `/posts`, `/posts/{postId}`가 있다. `backend/internal/api/generate.go`, `backend/internal/api/server.cfg.yaml`, `backend/internal/api/*.gen.go`, `backend/go.mod`, `backend/go.sum`, `frontend/lib/api/schema.gen.ts`
+- [X] T002 계약 진입 파일의 `posts.yaml` 모델 생성을 연결한다. `go:generate` 줄과 `server.cfg.yaml`의 `import-mapping`을 각 파일의 주석대로 더하고, 백엔드와 프론트엔드 코드를 생성한다. 생성 코드가 `github.com/oapi-codegen/runtime`을 import하면 `go mod tidy`로 `go.mod`에 들인다. 검증: `go vet ./...` 통과, `frontend/lib/api/schema.gen.ts`에 `/posts`, `/posts/{postId}`가 있다. `backend/internal/api/generate.go`, `backend/internal/api/server.cfg.yaml`, `backend/internal/api/*.gen.go`, `backend/go.mod`, `backend/go.sum`, `frontend/lib/api/schema.gen.ts`
   - 구현 시 확인: 진입 파일의 `$ref`에서 `{postId}`를 담은 JSON 포인터(`~1posts~1{postId}`)를 oapi-codegen이 읽는지. openapi-typescript 7.13.0은 읽는다(PM이 scratchpad에서 생성해 확인). 안 되면 `%7BpostId%7D`로 인코딩해 본다.
 
 ## 2단계: 기반
 
-- [ ] T003 테스트 DB 도우미 패키지를 만든다. `DATABASE_URL`로 연결하고, 세 테이블을 `TRUNCATE ... RESTART IDENTITY CASCADE`로 비우는 함수와 회원, 게시글, 댓글을 SQL로 넣는 함수를 둔다(docs ADR-0007). 테스트 파일에서만 쓴다. `backend/internal/testdb/testdb.go`
+- [X] T003 테스트 DB 도우미 패키지를 만든다. `DATABASE_URL`로 연결하고, 세 테이블을 `TRUNCATE ... RESTART IDENTITY CASCADE`로 비우는 함수와 회원, 게시글, 댓글을 SQL로 넣는 함수를 둔다(docs ADR-0007). 테스트 파일에서만 쓴다. `backend/internal/testdb/testdb.go`
   - 구현 시 확인: `go test ./...`는 패키지를 병렬로 돌린다. 테스트 DB를 쓰는 패키지가 둘 이상이 되면 서로 데이터를 지운다. 이 기능에서는 `internal/server` 하나만 DB를 쓰게 한다.
-- [ ] T004 `api.StrictServerInterface`를 구현하는 서버 구조체를 만들고 pgx 풀을 받게 한다. sqlc `Queries`는 첫 쿼리를 생성하는 T010에서 더한다(쿼리 파일이 없으면 sqlc가 생성을 건너뛰어 `Queries` 타입이 없다). `main.go`에서 생성된 핸들러를 기존 ServeMux에 등록한다. 핸들러 본문은 아직 501을 준다. 생성 코드의 요청 파라미터 오류 처리기(strict 핸들러 옵션)를 지정해, 바인딩에 실패하면 400과 계약의 `Error` JSON을 준다. 검증: `go build ./...` 통과, 서버를 띄워 `curl localhost:8080/posts`가 404가 아닌 응답을 준다. `backend/internal/server/server.go`, `backend/internal/server/posts.go`, `backend/cmd/server/main.go`
+- [X] T004 `api.StrictServerInterface`를 구현하는 서버 구조체를 만들고 pgx 풀을 받게 한다. sqlc `Queries`는 첫 쿼리를 생성하는 T010에서 더한다(쿼리 파일이 없으면 sqlc가 생성을 건너뛰어 `Queries` 타입이 없다). `main.go`에서 생성된 핸들러를 기존 ServeMux에 등록한다. 핸들러 본문은 아직 501을 준다. 생성 코드의 요청 파라미터 오류 처리기(strict 핸들러 옵션)를 지정해, 바인딩에 실패하면 400과 계약의 `Error` JSON을 준다. 검증: `go build ./...` 통과, 서버를 띄워 `curl localhost:8080/posts`가 404가 아닌 응답을 준다. `backend/internal/server/server.go`, `backend/internal/server/posts.go`, `backend/cmd/server/main.go`
   - 구현 시 확인: 라우트를 등록한 뒤에도 스모크 테스트 "/api 요청이 Go 서버로 넘어간다"가 기본 404 본문을 받는지(T024).
   - 구현 시 확인: strict-server 생성 코드에서 파라미터 바인딩이 실패할 때의 기본 상태 코드와 본문 형식.
   - 구현 시 확인: 계약의 `servers: /api`를 생성된 핸들러가 경로 접두어로 쓰지 않는지. Go 서버는 `/posts`로 받아야 한다(`next.config.ts` rewrite가 `/api`를 떼고 넘긴다).
-- [ ] T005 [P] 서버에서 Go API를 부르는 openapi-fetch 클라이언트를 만든다. 기준 주소는 `API_ORIGIN`(기본 `http://localhost:8080`). `frontend/lib/api/client.ts`
-- [ ] T006 [P] 디자인 토큰과 루트 레이아웃을 만든다. `Tokens.dc.html`의 색, 글꼴, 간격 등 토큰을 `globals.css`의 `@theme`로 옮기고, 쓰지 않는 `create-next-app` 기본 스타일과 Geist 글꼴을 지운다. Noto Sans KR을 `next/font/google`로 불러와 기본 글꼴로 둔다. 레이아웃은 `lang="ko"`, 문서 제목 "COMMUNITY", 시안(`Main.dc.html`)의 머리글 "COMMUNITY"를 첫 화면 링크로 둔다. 머리글의 로그인, 회원가입 버튼 자리는 비워 둔다(plan.md 1절). 검증: `npm run build` 통과, 첫 화면에서 머리글이 Noto Sans KR로 보인다. `frontend/app/globals.css`, `frontend/app/layout.tsx`
+- [X] T005 [P] 서버에서 Go API를 부르는 openapi-fetch 클라이언트를 만든다. 기준 주소는 `API_ORIGIN`(기본 `http://localhost:8080`). `frontend/lib/api/client.ts`
+- [X] T006 [P] 디자인 토큰과 루트 레이아웃을 만든다. `Tokens.dc.html`의 색, 글꼴, 간격 등 토큰을 `globals.css`의 `@theme`로 옮기고, 쓰지 않는 `create-next-app` 기본 스타일과 Geist 글꼴을 지운다. Noto Sans KR을 `next/font/google`로 불러와 기본 글꼴로 둔다. 레이아웃은 `lang="ko"`, 문서 제목 "COMMUNITY", 시안(`Main.dc.html`)의 머리글 "COMMUNITY"를 첫 화면 링크로 둔다. 머리글의 로그인, 회원가입 버튼 자리는 비워 둔다(plan.md 1절). 검증: `npm run build` 통과, 첫 화면에서 머리글이 Noto Sans KR로 보인다. `frontend/app/globals.css`, `frontend/app/layout.tsx`
 
 **체크포인트**: 기반이 준비되어 시나리오 구현을 시작할 수 있다. `scripts/check.sh` exit 0.
 

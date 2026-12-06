@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"community-board/backend/internal/server"
 )
 
 func main() {
@@ -38,11 +40,11 @@ func run() error {
 	}
 
 	// 경로는 계약(docs/specs/community-board/contracts/)에서 생성한 코드로 등록한다.
-	mux := http.NewServeMux()
+	handler := server.Handler(server.New(pool), http.NewServeMux())
 
 	srv := &http.Server{
 		Addr:              ":" + port,
-		Handler:           mux,
+		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	log.Printf("listening on %s", srv.Addr)

@@ -3,10 +3,90 @@
  * Do not make direct changes to the file.
  */
 
-export type paths = Record<string, never>;
+export interface paths {
+    "/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 게시글 목록 (최신순, 한 페이지 20개)
+         * @description 삭제된 게시글은 빠진다. 마지막 페이지를 넘는 page는 빈 items를 준다.
+         */
+        get: operations["listPosts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/posts/{postId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 게시글 상세. 조회수를 1 올리고 올린 값을 준다 */
+        get: operations["getPost"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+}
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: never;
+    schemas: {
+        PostSummary: {
+            /**
+             * Format: int64
+             * @description Post.id. 목록의 번호
+             */
+            id: number;
+            title: string;
+            /** @description Member.nickname */
+            authorNickname: string;
+            /** Format: date-time */
+            createdAt: string;
+            viewCount: number;
+            /** @description 삭제되지 않은 댓글 수 */
+            commentCount: number;
+        };
+        PostPage: {
+            items: components["schemas"]["PostSummary"][];
+            /** @description 요청한 페이지 */
+            page: number;
+            /** @description 전체 페이지 수. 게시글이 없으면 0 */
+            totalPages: number;
+        };
+        Error: {
+            message: string;
+        };
+        PostDetail: {
+            /** Format: int64 */
+            id: number;
+            title: string;
+            body: string;
+            authorNickname: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description 이번 조회로 1 오른 뒤의 값 */
+            viewCount: number;
+            /**
+             * Format: date-time
+             * @description Post.updatedAt. 수정된 적이 없으면 없다
+             */
+            updatedAt?: string;
+        };
+    };
     responses: never;
     parameters: never;
     requestBodies: never;
@@ -14,4 +94,76 @@ export interface components {
     pathItems: never;
 }
 export type $defs = Record<string, never>;
-export type operations = Record<string, never>;
+export interface operations {
+    listPosts: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 게시글 목록 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostPage"];
+                };
+            };
+            /** @description page가 1보다 작거나 정수가 아니다 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getPost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 게시글 상세 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostDetail"];
+                };
+            };
+            /** @description postId가 정수가 아니다 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description 없거나 삭제된 게시글 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+}

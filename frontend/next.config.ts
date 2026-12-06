@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   turbopack: {
     rules: {
       "*.css": {
+        // next/font가 만드는 CSS(Next.js 내부)는 Tailwind 로더를 거치면 글꼴 url이 깨진다.
+        condition: { not: "foreign" },
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },

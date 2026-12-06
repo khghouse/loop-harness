@@ -8,3 +8,4 @@ package api
 // 모델은 리소스 파일마다 같은 패키지에 만든다. 진입 파일에서는 다른 파일의 스키마 타입이 생성되지 않는다.
 // 리소스 파일을 더할 때 아래 형태로 한 줄을 더하고, server.cfg.yaml의 import-mapping에도 더한다.
 // //go:generate go tool -modfile=../../tools.mod oapi-codegen -config models.cfg.yaml -o <resource>.gen.go ../../../docs/specs/community-board/contracts/<resource>.yaml
+//go:generate go tool -modfile=../../tools.mod oapi-codegen -config models.cfg.yaml -o posts.gen.go ../../../docs/specs/community-board/contracts/posts.yaml

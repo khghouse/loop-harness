@@ -1,26 +1,45 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* 디자인 토큰. 원본은 docs/references/design/community-board/Tokens.dc.html이다. */
+@theme {
+  --color-canvas: #F6F7F9;
+  --color-surface: #FFFFFF;
+  --color-line: #E5E7EB;
+  --color-line-strong: #C9CED6;
+  --color-field: #8A919E;
+  --color-ink: #1A1D23;
+  --color-ink-muted: #4B5260;
+  --color-ink-subtle: #6B7280;
+  --color-primary: #2F5BEA;
+  --color-primary-hover: #2448C2;
+  --color-primary-soft: #EEF2FE;
+  --color-danger: #B42318;
+  --color-danger-soft: #FDECEA;
+  --color-notice: #8A5A00;
+  --color-notice-soft: #FFF7E6;
+
+  --text-xs: 0.8125rem;  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.875rem;   --text-sm--line-height: 1.375rem;
+  --text-md: 0.9375rem;  --text-md--line-height: 1.5rem;
+  --text-base: 1rem;     --text-base--line-height: 1.8;
+  --text-lg: 1.125rem;   --text-lg--line-height: 1.75rem;
+  --text-2xl: 1.5rem;    --text-2xl--line-height: 1.4;
+
+  --spacing: 0.25rem;          /* 4px 단위: p-3 = 12px, gap-5 = 20px */
+  --radius-sm: 0.25rem;        /* 4px  배지 */
+  --radius-md: 0.5rem;         /* 8px  버튼, 입력창 */
+  --radius-lg: 0.75rem;        /* 12px 카드, 팝업 */
+  --container-content: 75rem;  /* 1200px 목록 */
+  --container-reading: 65rem;  /* 1040px 상세, 작성 */
+  --shadow-dialog: 0 20px 48px rgb(17 20 26 / 0.24);
 }
 
+/* 글꼴은 layout.tsx에서 next/font로 불러온 변수를 쓴다. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-noto-sans-kr), "Pretendard", system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* 포커스: 모든 대화형 요소 */
+@layer base {
+  :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 }
