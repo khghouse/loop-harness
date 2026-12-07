@@ -129,5 +129,5 @@
 - [X] docs ADR-0006: `oapi-codegen/runtime`을 import하는 파일이 `*.gen.go`뿐이고, `backend/go.mod`의 직접 의존성 중 `docs/tech-stack.md`에 없는 것이 없다(T022)
 - [X] docs ADR-0007: 애플리케이션 코드에서 SQL 문자열을 직접 실행하는 곳이 없다(T023)
 - [X] 코드 리뷰의 발견 사항을 처리하고 progress.md에 남겼다
-- [ ] QA가 통과를 보고했다
-- [ ] 사용자가 완료를 확인했다
+- [X] QA가 통과를 보고했다
+- [X] 사용자가 완료를 확인했다
