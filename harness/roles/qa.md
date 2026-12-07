@@ -28,7 +28,7 @@
 ## 입력
 
 - 프로젝트 스펙 `../spec.md`: 수용 시나리오, 엣지 케이스, 역할별 권한
-- 사용자 흐름도와 화면 시안 `../assets/`
+- 사용자 흐름도와 와이어프레임 `../assets/`, 디자인 시안 `docs/references/design/<project>/`
 - 기능 폴더의 `plan.md`, `quickstart.md`, `progress.md`
 - 계약 `../contracts/`, `AGENTS.md`의 실행 방법
 
@@ -112,6 +112,12 @@
 - 사용법: 처음 쓰기 전에 `frontend/node_modules/playwright-core/lib/tools/skills/playwright-cli/SKILL.md`를 읽는다. 이 파일을 다른 곳에 복사하지 않는다. Playwright를 올리면 내용이 어긋난다.
 - 세션: `-s=qa`를 붙인다. 구현 역할의 E2E와 브라우저를 섞지 않는다.
 - CLI로 할 수 없는 탐색이 생기면 Playwright MCP를 쓸지 PM에게 올린다.
+
+디자인 시안은 파일로 직접 열면 스크립트가 막혀 보이지 않는다. 시안 폴더를 로컬 웹 서버로 띄워 같은 브라우저 도구로 연다.
+
+- 명령: `python3 -I -m http.server 8765 --bind 127.0.0.1 --directory docs/references/design/<project>`. 앱 포트(3000, 8080)와 겹치지 않는 포트를 쓴다.
+- 서버를 띄우는 명령이 도구의 권한 설정에서 막히면 사용자에게 허락을 받는다. 권한 설정을 스스로 바꾸지 않는다.
+- 검증이 끝나면 서버를 내린다.
 
 ## 근거
 
