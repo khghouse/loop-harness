@@ -23,11 +23,12 @@
 - 구현 역할은 완료 보고 전에 완료 정의를 체크한다(`roles/dev.md`).
 - QA는 디자인 시안을 로컬 웹 서버로 연다(`roles/qa.md`).
 - 새 세션에 한국어 설정이 적용된다(`.claude/settings.json`의 `language`). 설정 전에 시작한 PM 세션은 영어로 보고했다.
+- 기능이 완료되면 PM이 역할 표의 모든 행을 "종료"로 바꾼다(`roles/pm.md` 완료 기준). 첫 기능에서는 담당이 없어 빠졌다.
 
 ## 남은 작업
 
-- 첫 기능 정리: `docs/specs/community-board/post-reading/progress.md` 역할 표에서 QA와 구현을 "종료"로 바꾼다.
-- 다음 기능 선택: P1 중 남은 시나리오는 CB-US-3(회원가입), CB-US-4(로그인), CB-US-5(글 작성)다.
+- 두 번째 기능 `member-auth`(CB-US-3 회원가입, CB-US-4 로그인): 사용자가 범위를 정했다(2026-12-09). PM 세션을 열어 시작한다. 로그인 시나리오 4번은 글 작성 화면(CB-US-5)이 있어야 확인할 수 있어 PM이 다룰 방법을 사용자에게 올리는지 본다.
+- 그 다음 기능: CB-US-5(글 작성)로 P1이 끝난다.
 - 통합 검증: P1 기능이 모두 끝나면 처음 한다(`roles/qa.md` "통합 검증").
 - 루트 `README.md` 갱신: 세팅, 구현, QA, 코드 리뷰, 컨벤션, 아키텍처 문서, ADR-0011~0016을 반영한다.
 - 조사 자료 이동: `reports/`, `research_notes/`를 `docs/references/research/`로 옮긴다(ADR-0004).
