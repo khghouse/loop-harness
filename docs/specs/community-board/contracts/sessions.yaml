@@ -1,0 +1,65 @@
+# 세션 리소스(로그인). 필드 제약의 원본은 기능 폴더의 data-model.md다(member-auth: Session, LoginAttempt).
+openapi: 3.1.0
+info:
+  title: 커뮤니티 게시판 API - 세션
+  version: 0.1.0
+paths:
+  /sessions:
+    post:
+      operationId: logIn
+      summary: 로그인. 이메일과 비밀번호가 맞으면 세션을 만든다
+      description: |
+        요청의 Origin 헤더가 앱 출처(APP_ORIGIN)와 다르거나 없으면 403이다(docs ADR-0003).
+        실패 횟수와 잠금은 이메일 단위로 센다(data-model.md LoginAttempt).
+      parameters:
+        - $ref: "./common.yaml#/components/parameters/SessionCookie"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LogInRequest"
+      responses:
+        "201":
+          description: 로그인하고 세션을 만들었다
+          headers:
+            Set-Cookie:
+              $ref: "./common.yaml#/components/headers/SetSessionCookie"
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Me"
+        "400":
+          description: 이메일이나 비밀번호가 비어 있다. 실패 횟수에 세지 않는다
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+        "401":
+          description: 이메일이나 비밀번호가 틀렸다. remainingAttempts를 준다. 어느 쪽이 틀렸는지 밝히지 않는다
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+        "403":
+          description: 이미 로그인했거나 Origin이 맞지 않는다
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+        "429":
+          description: 잠긴 이메일이다. 이번 실패로 잠긴 경우도 포함한다. lockedUntil을 준다. 비밀번호가 맞아도 같다
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+components:
+  schemas:
+    LogInRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string

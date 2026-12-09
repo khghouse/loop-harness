@@ -1,0 +1,33 @@
+# 진행 기록: 회원 인증
+
+<!-- 역할 표는 바뀌면 고친다. 로그는 덧붙이기만 하고, 이미 쓴 항목은 고치지 않는다. 규칙은 harness/roles/README.md. -->
+
+## 역할
+
+| 역할 | 세션 이름 | 세션 ID | 시작일 | 상태 |
+|---|---|---|---|---|
+| PM | PM member-auth | local_97b6debe-bc9e-46fd-ace0-cf4506767e8f | 2026-12-09 | 진행 중 |
+
+## 로그
+
+<!--
+형식: - <YYYY-MM-DD> [종류] 내용
+종류: 리뷰 처리, 이슈, 에스컬레이션, 결정, 상태 변경
+- 리뷰 처리: 출처 / 지적 / 판단(수용, 반려, 에스컬레이션)과 근거 / 반영(커밋 또는 파일) / 처리한 역할
+- 결정: 결정한 사람 / 내용 요약 / 기록 위치(문서와 ID)
+-->
+
+- 2026-12-09 [결정] 사용자 / 기능 범위를 프로젝트 스펙의 CB-US-3(회원가입), CB-US-4(로그인)로 정함 / 이 파일
+- 2026-12-09 [상태 변경] 기능 명세 작성 시작 / PM
+- 2026-12-09 [결정] 사용자 / 비밀번호 해시는 Argon2id(`golang.org/x/crypto`) / docs ADR-0008
+- 2026-12-09 [결정] 사용자 / 로그인 세션은 만든 뒤 24시간 절대 만료 / docs ADR-0009
+- 2026-12-09 [결정] 사용자 / CB-US-4 수용 시나리오 4는 CB-US-5 기능에서 검증하고, 이 기능은 로그인 뒤 돌아가는 장치(`next`)를 만든다 / spec.md CB-D-017, plan.md 1절
+- 2026-12-09 [결정] 사용자 / 비밀번호 "영문과 숫자 조합"은 영문 1자 이상과 숫자 1자 이상을 포함한다는 뜻이고 다른 문자도 허용 / spec.md CB-D-018, data-model.md "입력값 규칙"
+- 2026-12-09 [결정] 사용자 / 로그인과 회원가입 시안의 제안 문구를 모두 채택(남은 횟수, 잠금 해제 시각, 남은 시간 포함) / plan.md 3절 "시안의 제안 문구"
+- 2026-12-09 [결정] PM / 스펙과 결정이 정하지 않은 동작: 이메일은 앞뒤 공백 제거와 소문자로 정규화, 닉네임은 앞뒤 공백 제거, 가입되지 않은 이메일도 실패 횟수를 세고 같은 응답, 로그인 성공과 잠금 해제 시 횟수 0, 잠긴 동안의 시도는 횟수와 해제 시각을 바꾸지 않음, 로그인한 회원의 가입과 로그인은 화면은 `/`로 보내고 API는 403, `Error`를 `common.yaml`로 옮겨 선택 필드 추가, CSRF용 `APP_ORIGIN` 환경 변수 / plan.md 3절, data-model.md
+- 2026-12-09 [상태 변경] 기능 명세 초안 작성(plan.md, data-model.md, quickstart.md, tasks.md, contracts/common.yaml, members.yaml, sessions.yaml, posts.yaml의 Error 참조, openapi.yaml 경로 등록). oapi-codegen 2.9와 openapi-typescript 7.13으로 scratchpad에서 생성해 `go vet` 통과 확인. `common.yaml`은 `skip-prune`이 있어야 모델이 생성된다 / PM
+- 2026-12-09 [결정] 사용자 / 이메일은 대소문자를 구분하지 않는다(대소문자만 다른 이메일은 중복) / spec.md CB-D-019, data-model.md Member.email
+- 2026-12-09 [결정] 사용자 / 이메일 최대 길이는 현실적인 값으로 두라는 지시에 따라 PM이 100자로 정함(리뷰 Q1의 254자 대신) / data-model.md Member.email, tasks.md T001
+- 2026-12-09 [리뷰 처리] 명세 리뷰 1회차 / HIGH 1, MEDIUM 5, LOW 2, Q 3 / 모두 수용. E1(필드 인용 누락): T011, T017, T018에 Session, LoginAttempt 필드 인용, Session.expiresAt은 T010의 SQL에서만 계산. C1(`next`의 탭, 줄바꿈 우회): 제어 문자와 `\` 거절, 앱 출처 기준 URL 해석의 출처 비교로 바꾸고 T015에 경우 추가. C2(처리하지 않는 응답): 403은 `/`로, 5xx와 네트워크 오류는 화면 정의가 없어 범위 밖(plan.md 3절 "예상하지 못한 응답"). C3: T016에 `page.clock`으로 잠금 해제 화면 확인. C4: T008에 동시 가입. E2: 완료 정의에 ADR-0009. A1: 머리글 `next`는 T012만. F1: auth 패키지를 T003, 테스트 DB 도우미를 T004로 바꿈. Q1: 이메일 대소문자는 사용자 결정(CB-D-019), 형식은 시안 근거, 길이는 사용자 지시로 100자, 닉네임은 글자 그대로 비교. Q2: E2E 회원은 미리 계산한 Argon2id 해시로 DB에 직접 넣음(`frontend/AGENTS.md`). Q3: Origin 확인을 GET, HEAD, OPTIONS 밖의 모든 메서드로 넓히고 GET 상세는 제외(plan.md 3절 "CSRF"). "구현 시 확인" 중 Origin 전달과 localhost 쿠키는 T005 메모로, Set-Cookie 순서는 quickstart 문구로 반영. 가입되지 않은 이메일의 응답 시간 차이는 가입 화면 중복 안내가 이미 가입 여부를 알려 맞추지 않음 / spec.md, plan.md, data-model.md, quickstart.md, tasks.md / PM
+- 2026-12-09 [리뷰 처리] 명세 리뷰 2회차(새 리뷰어) / CRITICAL 0, HIGH 0, MEDIUM 1, LOW 2, Q 2. 종료 조건 충족으로 리뷰 종료 / B1(공백만 있는 이메일) 수용: 정규화 뒤 값으로 비어 있는지 보고 400, 횟수에 세지 않음(data-model.md LoginAttempt 메모, T015, T018). F1 수용: `Error.fields` 설명을 400과 409에 맞춤. E1 수용: T010에 Member.role은 DB 기본값. Q1(이메일 100자의 기록 위치): 사용자 지시에 따른 제약이라 프로젝트 스펙 CB-D-020으로 기록. Q2(GET 상세의 Origin 제외): 1회차 처리 방안을 사용자가 "권장대로"로 승인했다. plan.md 3절 "CSRF"에 사용자 확인으로 적음. "구현 시 확인" 3건(`Set-Cookie` 전달, Server Component의 쿠키 전달, `page.clock`과 서버 시각)을 T012, T013, T016 메모로 옮김 / spec.md, plan.md, data-model.md, tasks.md, contracts/common.yaml / PM
+- 2026-12-09 [상태 변경] 기능 명세 초안 완료, 사용자 확정 대기 / PM

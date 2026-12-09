@@ -29,7 +29,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "./common.yaml#/components/schemas/Error"
   /posts/{postId}:
     get:
       operationId: getPost
@@ -53,13 +53,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "./common.yaml#/components/schemas/Error"
         "404":
           description: 없거나 삭제된 게시글
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "./common.yaml#/components/schemas/Error"
 components:
   schemas:
     PostSummary:
@@ -120,9 +120,3 @@ components:
           type: string
           format: date-time
           description: Post.updatedAt. 수정된 적이 없으면 없다
-    Error:
-      type: object
-      required: [message]
-      properties:
-        message:
-          type: string

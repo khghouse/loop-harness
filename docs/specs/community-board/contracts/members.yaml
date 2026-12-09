@@ -1,0 +1,83 @@
+# 회원 리소스. 필드 제약의 원본은 기능 폴더의 data-model.md다(member-auth: Member, Session).
+openapi: 3.1.0
+info:
+  title: 커뮤니티 게시판 API - 회원
+  version: 0.1.0
+paths:
+  /members:
+    post:
+      operationId: signUp
+      summary: 회원가입. 가입하면 바로 로그인 상태가 된다
+      description: |
+        요청의 Origin 헤더가 앱 출처(APP_ORIGIN)와 다르거나 없으면 403이다(docs ADR-0003).
+        입력값 검사를 먼저 하고, 모두 맞을 때만 중복을 확인한다.
+      parameters:
+        - $ref: "./common.yaml#/components/parameters/SessionCookie"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignUpRequest"
+      responses:
+        "201":
+          description: 가입하고 세션을 만들었다
+          headers:
+            Set-Cookie:
+              $ref: "./common.yaml#/components/headers/SetSessionCookie"
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Me"
+        "400":
+          description: 입력값 오류. fields에 잘못된 입력창을 모두 담는다(reason invalid, mismatch)
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+        "403":
+          description: 이미 로그인했거나 Origin이 맞지 않는다
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+        "409":
+          description: 이메일이나 닉네임이 이미 쓰인다. fields에 중복된 입력창을 모두 담는다(reason duplicate)
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+  /members/me:
+    get:
+      operationId: getMe
+      summary: 로그인한 회원
+      parameters:
+        - $ref: "./common.yaml#/components/parameters/SessionCookie"
+      responses:
+        "200":
+          description: 로그인한 회원
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Me"
+        "401":
+          description: 로그인하지 않았다(세션 쿠키가 없거나, 없는 세션이거나, 만료되었다)
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+components:
+  schemas:
+    SignUpRequest:
+      type: object
+      description: 값의 규칙은 data-model.md Member.email, Member.nickname, "입력값 규칙"
+      required: [email, nickname, password, passwordConfirm]
+      properties:
+        email:
+          type: string
+        nickname:
+          type: string
+        password:
+          type: string
+        passwordConfirm:
+          type: string

@@ -1,0 +1,64 @@
+# 여러 리소스가 함께 쓰는 스키마. 경로는 두지 않는다.
+openapi: 3.1.0
+info:
+  title: 커뮤니티 게시판 API - 공통
+  version: 0.1.0
+paths: {}
+components:
+  schemas:
+    Error:
+      type: object
+      description: 모든 오류 응답의 본문. message 밖의 필드는 해당하는 오류에서만 준다.
+      required: [message]
+      properties:
+        message:
+          type: string
+          description: 개발용 설명. 화면에 그대로 보이지 않는다
+        fields:
+          type: array
+          description: 회원가입의 입력창별 오류. 400(형식, 규칙, 확인 불일치)과 409(중복)에서 준다. 입력창마다 하나씩 준다
+          items:
+            $ref: "#/components/schemas/FieldError"
+        remainingAttempts:
+          type: integer
+          description: 로그인 실패 뒤 잠기기 전까지 남은 횟수(1~4)
+        lockedUntil:
+          type: string
+          format: date-time
+          description: 로그인 잠금이 풀리는 시각
+    FieldError:
+      type: object
+      required: [field, reason]
+      properties:
+        field:
+          type: string
+          enum: [email, nickname, password, passwordConfirm]
+        reason:
+          type: string
+          enum: [invalid, duplicate, mismatch]
+          description: invalid는 형식, 길이, 규칙 위반. duplicate는 이미 쓰이는 값. mismatch는 비밀번호 확인 불일치
+    Me:
+      type: object
+      description: 로그인한 회원
+      required: [id, nickname]
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Member.id
+        nickname:
+          type: string
+          description: Member.nickname
+  parameters:
+    SessionCookie:
+      name: __Host-session
+      in: cookie
+      required: false
+      description: 세션 ID (docs ADR-0003). 없거나 만료되었으면 로그인하지 않은 것이다
+      schema:
+        type: string
+  headers:
+    SetSessionCookie:
+      description: 새 세션 쿠키. `__Host-session=<세션 ID>; Path=/; Max-Age=86400; Secure; HttpOnly; SameSite=Lax`
+      schema:
+        type: string
