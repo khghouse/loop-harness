@@ -41,6 +41,65 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 회원가입. 가입하면 바로 로그인 상태가 된다
+         * @description 요청의 Origin 헤더가 앱 출처(APP_ORIGIN)와 다르거나 없으면 403이다(docs ADR-0003).
+         *     입력값 검사를 먼저 하고, 모두 맞을 때만 중복을 확인한다.
+         */
+        post: operations["signUp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/members/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 로그인한 회원 */
+        get: operations["getMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 로그인. 이메일과 비밀번호가 맞으면 세션을 만든다
+         * @description 요청의 Origin 헤더가 앱 출처(APP_ORIGIN)와 다르거나 없으면 403이다(docs ADR-0003).
+         *     실패 횟수와 잠금은 이메일 단위로 센다(data-model.md LoginAttempt).
+         */
+        post: operations["logIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -67,8 +126,28 @@ export interface components {
             /** @description 전체 페이지 수. 게시글이 없으면 0 */
             totalPages: number;
         };
+        FieldError: {
+            /** @enum {string} */
+            field: "email" | "nickname" | "password" | "passwordConfirm";
+            /**
+             * @description invalid는 형식, 길이, 규칙 위반. duplicate는 이미 쓰이는 값. mismatch는 비밀번호 확인 불일치
+             * @enum {string}
+             */
+            reason: "invalid" | "duplicate" | "mismatch";
+        };
+        /** @description 모든 오류 응답의 본문. message 밖의 필드는 해당하는 오류에서만 준다. */
         Error: {
+            /** @description 개발용 설명. 화면에 그대로 보이지 않는다 */
             message: string;
+            /** @description 회원가입의 입력창별 오류. 400(형식, 규칙, 확인 불일치)과 409(중복)에서 준다. 입력창마다 하나씩 준다 */
+            fields?: components["schemas"]["FieldError"][];
+            /** @description 로그인 실패 뒤 잠기기 전까지 남은 횟수(1~4) */
+            remainingAttempts?: number;
+            /**
+             * Format: date-time
+             * @description 로그인 잠금이 풀리는 시각
+             */
+            lockedUntil?: string;
         };
         PostDetail: {
             /** Format: int64 */
@@ -86,11 +165,38 @@ export interface components {
              */
             updatedAt?: string;
         };
+        /** @description 값의 규칙은 data-model.md Member.email, Member.nickname, "입력값 규칙" */
+        SignUpRequest: {
+            email: string;
+            nickname: string;
+            password: string;
+            passwordConfirm: string;
+        };
+        /** @description 로그인한 회원 */
+        Me: {
+            /**
+             * Format: int64
+             * @description Member.id
+             */
+            id: number;
+            /** @description Member.nickname */
+            nickname: string;
+        };
+        LogInRequest: {
+            email: string;
+            password: string;
+        };
     };
     responses: never;
-    parameters: never;
+    parameters: {
+        /** @description 세션 ID (docs ADR-0003). 없거나 만료되었으면 로그인하지 않은 것이다 */
+        SessionCookie: string;
+    };
     requestBodies: never;
-    headers: never;
+    headers: {
+        /** @description 새 세션 쿠키. `__Host-session=<세션 ID>; Path=/; Max-Age=86400; Secure; HttpOnly; SameSite=Lax` */
+        SetSessionCookie: string;
+    };
     pathItems: never;
 }
 export type $defs = Record<string, never>;
@@ -157,6 +263,157 @@ export interface operations {
             };
             /** @description 없거나 삭제된 게시글 */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    signUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                /** @description 세션 ID (docs ADR-0003). 없거나 만료되었으면 로그인하지 않은 것이다 */
+                "__Host-session"?: components["parameters"]["SessionCookie"];
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignUpRequest"];
+            };
+        };
+        responses: {
+            /** @description 가입하고 세션을 만들었다 */
+            201: {
+                headers: {
+                    "Set-Cookie": components["headers"]["SetSessionCookie"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description 입력값 오류. fields에 잘못된 입력창을 모두 담는다(reason invalid, mismatch) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description 이미 로그인했거나 Origin이 맞지 않는다 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description 이메일이나 닉네임이 이미 쓰인다. fields에 중복된 입력창을 모두 담는다(reason duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                /** @description 세션 ID (docs ADR-0003). 없거나 만료되었으면 로그인하지 않은 것이다 */
+                "__Host-session"?: components["parameters"]["SessionCookie"];
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 로그인한 회원 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description 로그인하지 않았다(세션 쿠키가 없거나, 없는 세션이거나, 만료되었다) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    logIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                /** @description 세션 ID (docs ADR-0003). 없거나 만료되었으면 로그인하지 않은 것이다 */
+                "__Host-session"?: components["parameters"]["SessionCookie"];
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LogInRequest"];
+            };
+        };
+        responses: {
+            /** @description 로그인하고 세션을 만들었다 */
+            201: {
+                headers: {
+                    "Set-Cookie": components["headers"]["SetSessionCookie"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description 이메일이나 비밀번호가 비어 있다. 실패 횟수에 세지 않는다 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description 이메일이나 비밀번호가 틀렸다. remainingAttempts를 준다. 어느 쪽이 틀렸는지 밝히지 않는다 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description 이미 로그인했거나 Origin이 맞지 않는다 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description 잠긴 이메일이다. 이번 실패로 잠긴 경우도 포함한다. lockedUntil을 준다. 비밀번호가 맞아도 같다 */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

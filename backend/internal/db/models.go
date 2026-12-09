@@ -17,6 +17,12 @@ type Comment struct {
 	DeletedAt pgtype.Timestamptz
 }
 
+type LoginAttempt struct {
+	Email       string
+	FailedCount int32
+	LockedUntil pgtype.Timestamptz
+}
+
 type Member struct {
 	ID           int64
 	Email        string
@@ -35,4 +41,11 @@ type Post struct {
 	CreatedAt pgtype.Timestamptz
 	UpdatedAt pgtype.Timestamptz
 	DeletedAt pgtype.Timestamptz
+}
+
+type Session struct {
+	TokenHash []byte
+	MemberID  int64
+	CreatedAt pgtype.Timestamptz
+	ExpiresAt pgtype.Timestamptz
 }

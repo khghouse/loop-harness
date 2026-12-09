@@ -20,7 +20,27 @@ export function sql(query: string): string {
 }
 
 export function resetDb() {
-  sql("TRUNCATE comments, posts, members RESTART IDENTITY CASCADE;");
+  sql("TRUNCATE sessions, login_attempts, comments, posts, members RESTART IDENTITY CASCADE;");
+}
+
+// memberPassword의 Argon2id PHC 해시. backend/internal/auth.HashPassword("hiking2026")로 미리 계산했다.
+export const memberPassword = "hiking2026";
+const memberPasswordHash =
+  "$argon2id$v=19$m=19456,t=2,p=1$W7gZbi+H4dImyIOkg5P/UA$yMamSxDOepMRZAtmJmp8OlpEflvzv2NcJFZTDPApoIo";
+
+// memberPassword로 로그인할 수 있는 회원을 넣고 ID를 돌려준다. email, nickname은 정규화된 값으로 넘긴다.
+export function insertMember(email: string, nickname: string): number {
+  // psql은 RETURNING 값 다음 줄에 명령 태그(INSERT 0 1)를 찍으므로 첫 줄만 읽는다.
+  const out = sql(`
+    INSERT INTO members (email, nickname, password_hash)
+      VALUES ('${email}', '${nickname}', '${memberPasswordHash}') RETURNING id;
+  `);
+  return Number(out.trim().split("\n")[0]);
+}
+
+// 잠긴 이메일의 잠금 시간을 지나게 한다(lockedUntil을 과거로).
+export function expireLock(email: string) {
+  sql(`UPDATE login_attempts SET locked_until = now() - interval '1 second' WHERE email = '${email}';`);
 }
 
 // 회원 "작성자1"과 게시글 count개를 넣는다. n번째 글(ID n): 제목 "게시글 n", 본문 "본문 n", 조회수 n.

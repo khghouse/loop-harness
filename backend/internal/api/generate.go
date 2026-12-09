@@ -9,3 +9,8 @@ package api
 // 리소스 파일을 더할 때 아래 형태로 한 줄을 더하고, server.cfg.yaml의 import-mapping에도 더한다.
 // //go:generate go tool -modfile=../../tools.mod oapi-codegen -config models.cfg.yaml -o <resource>.gen.go ../../../docs/specs/community-board/contracts/<resource>.yaml
 //go:generate go tool -modfile=../../tools.mod oapi-codegen -config models.cfg.yaml -o posts.gen.go ../../../docs/specs/community-board/contracts/posts.yaml
+//go:generate go tool -modfile=../../tools.mod oapi-codegen -config models.cfg.yaml -o members.gen.go ../../../docs/specs/community-board/contracts/members.yaml
+//go:generate go tool -modfile=../../tools.mod oapi-codegen -config models.cfg.yaml -o sessions.gen.go ../../../docs/specs/community-board/contracts/sessions.yaml
+
+// common.yaml은 경로가 없어 skip-prune을 둔 설정으로 만든다.
+//go:generate go tool -modfile=../../tools.mod oapi-codegen -config common.cfg.yaml -o common.gen.go ../../../docs/specs/community-board/contracts/common.yaml

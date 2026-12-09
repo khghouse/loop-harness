@@ -2,3 +2,6 @@
 package: api
 generate:
   models: true
+# 리소스 파일이 참조하는 공통 스키마는 같은 패키지의 common.gen.go에 있다.
+import-mapping:
+  ./common.yaml: "-"

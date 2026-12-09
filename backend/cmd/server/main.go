@@ -28,6 +28,7 @@ func run() error {
 		return errors.New("DATABASE_URL is not set")
 	}
 	port := cmp.Or(os.Getenv("PORT"), "8080")
+	appOrigin := cmp.Or(os.Getenv("APP_ORIGIN"), "http://localhost:3000")
 
 	ctx := context.Background()
 	pool, err := pgxpool.New(ctx, dbURL)
@@ -40,7 +41,7 @@ func run() error {
 	}
 
 	// 경로는 계약(docs/specs/community-board/contracts/)에서 생성한 코드로 등록한다.
-	handler := server.Handler(server.New(pool), http.NewServeMux())
+	handler := server.Handler(server.New(pool, appOrigin), http.NewServeMux())
 
 	srv := &http.Server{
 		Addr:              ":" + port,

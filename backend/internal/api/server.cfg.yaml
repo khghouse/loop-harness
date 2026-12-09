@@ -7,3 +7,6 @@ generate:
 output: server.gen.go
 import-mapping:
   ./posts.yaml: "-"
+  ./common.yaml: "-"
+  ./members.yaml: "-"
+  ./sessions.yaml: "-"

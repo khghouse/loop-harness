@@ -21,7 +21,7 @@ export default defineConfig({
       cwd: "../backend",
       // 라우트가 없으면 모든 경로가 404라 url 대신 포트로 기동을 확인한다.
       port: apiPort,
-      env: { DATABASE_URL: databaseURL, PORT: String(apiPort) },
+      env: { DATABASE_URL: databaseURL, PORT: String(apiPort), APP_ORIGIN: `http://localhost:${webPort}` },
     },
     {
       command: `npm run dev -- --port ${webPort}`,

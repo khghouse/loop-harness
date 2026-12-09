@@ -1,0 +1,6 @@
+# 경로가 없는 공통 파일(common.yaml)의 모델을 생성한다. 경로가 없으면 기본 설정은 쓰이지 않는 스키마로 보고 지우므로 skip-prune을 둔다.
+package: api
+generate:
+  models: true
+output-options:
+  skip-prune: true

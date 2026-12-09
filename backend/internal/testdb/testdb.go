@@ -9,9 +9,11 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"community-board/backend/internal/auth"
 )
 
-// Open은 DATABASE_URL로 연결하고 세 테이블을 비운 풀을 돌려준다. 풀은 테스트가 끝나면 닫힌다.
+// Open은 DATABASE_URL로 연결하고 모든 테이블을 비운 풀을 돌려준다. 풀은 테스트가 끝나면 닫힌다.
 func Open(t *testing.T) *pgxpool.Pool {
 	t.Helper()
 	url := os.Getenv("DATABASE_URL")
@@ -27,10 +29,10 @@ func Open(t *testing.T) *pgxpool.Pool {
 	return pool
 }
 
-// Reset은 세 테이블을 비우고 ID를 처음부터 다시 매긴다.
+// Reset은 모든 테이블을 비우고 ID를 처음부터 다시 매긴다.
 func Reset(t *testing.T, pool *pgxpool.Pool) {
 	t.Helper()
-	exec(t, pool, "TRUNCATE comments, posts, members RESTART IDENTITY CASCADE")
+	exec(t, pool, "TRUNCATE sessions, login_attempts, comments, posts, members RESTART IDENTITY CASCADE")
 }
 
 // InsertMember는 회원을 넣고 ID를 돌려준다.
@@ -39,6 +41,32 @@ func InsertMember(t *testing.T, pool *pgxpool.Pool, nickname string) int64 {
 	return insert(t, pool,
 		"INSERT INTO members (email, nickname, password_hash) VALUES ($1, $2, 'x') RETURNING id",
 		nickname+"@example.com", nickname)
+}
+
+// InsertMemberWithPassword는 password로 로그인할 수 있는 회원을 넣고 ID를 돌려준다.
+// email과 nickname은 정규화된 값으로 넘긴다.
+func InsertMemberWithPassword(t *testing.T, pool *pgxpool.Pool, email, nickname, password string) int64 {
+	t.Helper()
+	hash, err := auth.HashPassword(password)
+	if err != nil {
+		t.Fatalf("auth.HashPassword: %v", err)
+	}
+	return insert(t, pool,
+		"INSERT INTO members (email, nickname, password_hash) VALUES ($1, $2, $3) RETURNING id",
+		email, nickname, hash)
+}
+
+// InsertSession은 회원의 세션을 expiresAt에 끝나게 넣고, 쿠키에 실을 세션 ID를 돌려준다.
+func InsertSession(t *testing.T, pool *pgxpool.Pool, memberID int64, expiresAt time.Time) string {
+	t.Helper()
+	id, err := auth.NewSessionID()
+	if err != nil {
+		t.Fatalf("auth.NewSessionID: %v", err)
+	}
+	exec(t, pool,
+		"INSERT INTO sessions (token_hash, member_id, expires_at) VALUES ($1, $2, $3)",
+		auth.HashSessionID(id), memberID, expiresAt)
+	return id
 }
 
 // Post는 InsertPost로 넣을 게시글이다. 비어 있는 시각은 NULL(CreatedAt은 기본값)로 넣는다.

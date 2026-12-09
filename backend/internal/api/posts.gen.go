@@ -7,11 +7,6 @@ import (
 	"time"
 )
 
-// Error defines model for Error.
-type Error struct {
-	Message string `json:"message"`
-}
-
 // PostDetail defines model for PostDetail.
 type PostDetail struct {
 	AuthorNickname string    `json:"authorNickname"`

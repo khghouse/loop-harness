@@ -17,11 +17,14 @@ import (
 
 var baseTime = time.Date(2026, 11, 1, 9, 0, 0, 0, time.UTC)
 
+// testOrigin은 테스트 서버의 앱 출처(APP_ORIGIN)다. 상태를 바꾸는 요청에 Origin 헤더로 단다.
+const testOrigin = "http://localhost:3000"
+
 // newTestServer는 테스트 DB를 비우고, 생성된 핸들러를 띄운 httptest 서버를 돌려준다.
 func newTestServer(t *testing.T) (*httptest.Server, *pgxpool.Pool) {
 	t.Helper()
 	pool := testdb.Open(t)
-	ts := httptest.NewServer(server.Handler(server.New(pool), http.NewServeMux()))
+	ts := httptest.NewServer(server.Handler(server.New(pool, testOrigin), http.NewServeMux()))
 	t.Cleanup(ts.Close)
 	return ts, pool
 }
