@@ -9,6 +9,22 @@ import (
 	"context"
 )
 
+const createSession = `-- name: CreateSession :exec
+INSERT INTO sessions (token_hash, member_id, expires_at)
+VALUES ($1, $2, now() + interval '24 hours')
+`
+
+type CreateSessionParams struct {
+	TokenHash []byte
+	MemberID  int64
+}
+
+// 세션을 넣는다. 만료 시각은 여기서만 계산한다(docs ADR-0009).
+func (q *Queries) CreateSession(ctx context.Context, arg CreateSessionParams) error {
+	_, err := q.db.Exec(ctx, createSession, arg.TokenHash, arg.MemberID)
+	return err
+}
+
 const getSessionMember = `-- name: GetSessionMember :one
 SELECT m.id, m.nickname
 FROM sessions s

@@ -63,9 +63,10 @@ func requireSameOrigin(appOrigin string, next http.Handler) http.Handler {
 	})
 }
 
+// sessionCookieName은 세션 쿠키의 이름이다(docs ADR-0003).
+const sessionCookieName = "__Host-session"
+
 // currentMember는 세션 쿠키 값이 유효한 세션이면 그 회원을 돌려준다. 아니면 ok가 거짓이다.
-//
-//nolint:unused // 임시: SignUp, GetMe(T011)에서 쓰기 시작하면 지운다.
 func (s *Server) currentMember(ctx context.Context, sessionID *string) (member db.GetSessionMemberRow, ok bool, err error) {
 	if sessionID == nil || *sessionID == "" {
 		return db.GetSessionMemberRow{}, false, nil
