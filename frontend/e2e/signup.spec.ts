@@ -146,7 +146,9 @@ test("로그인한 상태로 가입 화면을 열면 목록으로 간다", async
   await fillAndSubmit(page, valid);
   await expect(page).toHaveURL(/\/$/);
 
-  await page.goto("/signup");
+  // 렌더링 전에 HTTP로 보내야 한다. 스트리밍 중 redirect()는 클라이언트 이동이 되어 머리글이 빈 채로 남는다.
+  const response = await page.goto("/signup");
+  expect(response?.request().redirectedFrom()?.url()).toMatch(/\/signup$/);
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("banner")).toContainText("푸른고래 님");
 });

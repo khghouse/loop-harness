@@ -102,12 +102,12 @@
 
 ## 5단계: 마무리
 
-- [ ] T022 quickstart.md의 시나리오와 자동 검증을 실행하고 결과를 `progress.md`에 남긴다.
-- [ ] T023 docs ADR-0008의 확인 방법을 실행한다: 가입한 회원의 `password_hash`가 `$argon2id$`로 시작하고, `golang.org/x/crypto`를 import하는 손으로 쓴 코드는 `backend/internal/auth/`뿐이다.
-- [ ] T024 docs ADR-0006의 확인 방법을 다시 실행한다: `oapi-codegen/runtime`을 import하는 파일은 `*.gen.go`뿐이다.
-- [ ] T025 docs ADR-0007의 확인 방법을 실행한다: 테스트 파일과 `backend/internal/testdb/` 밖의 `backend/` 코드에서 SQL 문자열을 직접 실행하는 곳이 없다.
-- [ ] T026 인증 정보 확인: 프론트엔드 코드가 세션 ID를 읽거나 브라우저 저장소(`localStorage`, `sessionStorage`, `document.cookie`)에 두지 않는다(`docs/tech-stack.md` 기술 제약).
-- [ ] T027 문서를 갱신한다. `docs/tech-stack.md` 스택 표에 `golang.org/x/crypto`(버전은 `backend/go.mod`, 용도 Argon2id 비밀번호 해시, 근거 docs ADR-0008)를 더한다. `docs/architecture.md` 환경 변수 표에 `APP_ORIGIN`(Go 서버, 앱 출처, CSRF용 Origin 확인, 기본 `http://localhost:3000`)을 더한다. 루트 레이아웃 머리글의 "로그인 기능에서 채운다" 주석을 지운다. `docs/tech-stack.md`, `docs/architecture.md`, `frontend/app/layout.tsx`
+- [X] T022 quickstart.md의 시나리오와 자동 검증을 실행하고 결과를 `progress.md`에 남긴다.
+- [X] T023 docs ADR-0008의 확인 방법을 실행한다: 가입한 회원의 `password_hash`가 `$argon2id$`로 시작하고, `golang.org/x/crypto`를 import하는 손으로 쓴 코드는 `backend/internal/auth/`뿐이다.
+- [X] T024 docs ADR-0006의 확인 방법을 다시 실행한다: `oapi-codegen/runtime`을 import하는 파일은 `*.gen.go`뿐이다.
+- [X] T025 docs ADR-0007의 확인 방법을 실행한다: 테스트 파일과 `backend/internal/testdb/` 밖의 `backend/` 코드에서 SQL 문자열을 직접 실행하는 곳이 없다.
+- [X] T026 인증 정보 확인: 프론트엔드 코드가 세션 ID를 읽거나 브라우저 저장소(`localStorage`, `sessionStorage`, `document.cookie`)에 두지 않는다(`docs/tech-stack.md` 기술 제약).
+- [X] T027 문서를 갱신한다. `docs/tech-stack.md` 스택 표에 `golang.org/x/crypto`(버전은 `backend/go.mod`, 용도 Argon2id 비밀번호 해시, 근거 docs ADR-0008)를 더한다. `docs/architecture.md` 환경 변수 표에 `APP_ORIGIN`(Go 서버, 앱 출처, CSRF용 Origin 확인, 기본 `http://localhost:3000`)을 더한다. 루트 레이아웃 머리글의 "로그인 기능에서 채운다" 주석을 지운다. `docs/tech-stack.md`, `docs/architecture.md`, `frontend/app/layout.tsx`
 
 ## 의존성과 실행 순서
 

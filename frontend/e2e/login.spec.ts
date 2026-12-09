@@ -106,7 +106,9 @@ test("로그인한 상태로 로그인 화면을 열면 목록으로 간다", as
   await submit(page, { email, password: memberPassword });
   await expect(page).toHaveURL(/\/$/);
 
-  await page.goto("/login");
+  // 렌더링 전에 HTTP로 보내야 한다. 스트리밍 중 redirect()는 클라이언트 이동이 되어 머리글이 빈 채로 남는다.
+  const response = await page.goto("/login");
+  expect(response?.request().redirectedFrom()?.url()).toMatch(/\/login$/);
   await expect(page).toHaveURL(/\/$/);
   await expectLoggedIn(page);
 });

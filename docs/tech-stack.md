@@ -1,6 +1,6 @@
 # 기술 스택
 
-- 최종 갱신: 2026-11-30
+- 최종 갱신: 2026-12-10
 - 정확한 버전의 원본: `backend/go.mod`(Go와 런타임 의존성), `backend/tools.mod`(Go 개발 도구), `frontend/package.json`과 `frontend/package-lock.json`(프론트엔드), `compose.yaml`(PostgreSQL 이미지)
 - Node.js 버전의 원본: `.node-version`
 
@@ -27,6 +27,7 @@ Go API 서버(`backend/`)와 Next.js 웹 앱(`frontend/`)을 한 저장소에 �
 | API 계약 | OpenAPI | 3.1 | 백엔드와 프론트엔드의 계약 | docs ADR-0004 |
 | API 호출 | openapi-fetch | 0.17 | 타입이 안전한 API 호출 | docs ADR-0004 |
 | 생성 코드 런타임 | `github.com/oapi-codegen/runtime` | 1.10 | oapi-codegen 생성 코드의 파라미터 바인딩. 생성 코드에서만 쓴다 | docs ADR-0006 |
+| 비밀번호 해시 | `golang.org/x/crypto` | 0.60 | Argon2id 비밀번호 해시 | docs ADR-0008 |
 
 ## 개발 도구
 

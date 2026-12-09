@@ -1,6 +1,6 @@
 # 아키텍처: 커뮤니티 게시판
 
-- 최종 갱신: 2026-12-05
+- 최종 갱신: 2026-12-10
 - 작성 규칙: `harness/architecture/README.md`
 
 ## 개요
@@ -40,6 +40,7 @@
 |---|---|---|---|
 | `DATABASE_URL` | Go 서버, `go test` | 접속할 PostgreSQL 주소 | 없음. 없으면 서버가 시작하지 않는다 |
 | `PORT` | Go 서버 | 서버 포트 | `8080` |
+| `APP_ORIGIN` | Go 서버 | 앱 출처. 상태를 바꾸는 요청의 `Origin`과 비교한다(CSRF) | `http://localhost:3000` |
 | `API_ORIGIN` | Next.js | Go 서버 주소. `/api` 전달과 Server Component의 API 호출에 쓴다 | `http://localhost:8080` |
 | `DEV_DATABASE_URL`, `TEST_DATABASE_URL`, `E2E_DATABASE_URL` | `scripts/check.sh`, Playwright | 검증할 때 쓰는 DB 세 개의 주소 | 로컬 Docker Compose의 세 DB |
 | `CI` | Playwright | CI에서 실행 중임을 알린다 | 없음 |
