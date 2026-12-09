@@ -109,7 +109,7 @@
 - [X] T026 인증 정보 확인: 프론트엔드 코드가 세션 ID를 읽거나 브라우저 저장소(`localStorage`, `sessionStorage`, `document.cookie`)에 두지 않는다(`docs/tech-stack.md` 기술 제약).
 - [X] T027 문서를 갱신한다. `docs/tech-stack.md` 스택 표에 `golang.org/x/crypto`(버전은 `backend/go.mod`, 용도 Argon2id 비밀번호 해시, 근거 docs ADR-0008)를 더한다. `docs/architecture.md` 환경 변수 표에 `APP_ORIGIN`(Go 서버, 앱 출처, CSRF용 Origin 확인, 기본 `http://localhost:3000`)을 더한다. 루트 레이아웃 머리글의 "로그인 기능에서 채운다" 주석을 지운다. `docs/tech-stack.md`, `docs/architecture.md`, `frontend/app/layout.tsx`
 
-- [ ] T028 `app/login/page.tsx`, `app/signup/page.tsx`의 `getMe()` 확인과 `redirect()`를 지운다. 같은 확인을 `frontend/proxy.ts`가 렌더링 전에 하고, proxy는 세션 쿠키가 있을 때만 돌며 페이지 확인도 쿠키가 있어야 참이라 빠지는 경우가 없다(PM 결정 2026-12-10). 검증: 로그인한 상태로 `/login`, `/signup`을 열면 HTTP 리다이렉트로 `/`에 가는 기존 E2E 통과, `scripts/check.sh` exit 0. `frontend/app/login/page.tsx`, `frontend/app/signup/page.tsx`
+- [X] T028 `app/login/page.tsx`, `app/signup/page.tsx`의 `getMe()` 확인과 `redirect()`를 지운다. 같은 확인을 `frontend/proxy.ts`가 렌더링 전에 하고, proxy는 세션 쿠키가 있을 때만 돌며 페이지 확인도 쿠키가 있어야 참이라 빠지는 경우가 없다(PM 결정 2026-12-10). 검증: 로그인한 상태로 `/login`, `/signup`을 열면 HTTP 리다이렉트로 `/`에 가는 기존 E2E 통과, `scripts/check.sh` exit 0. `frontend/app/login/page.tsx`, `frontend/app/signup/page.tsx`
 
 ## 의존성과 실행 순서
 
