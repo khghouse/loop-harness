@@ -61,7 +61,7 @@
 - [X] T012 [CB-US-3] 머리글 오른쪽을 만든다. 서버에서 요청 쿠키로 `GET /members/me`를 부르고, 로그인했으면 "<닉네임> 님"(`ListMember.dc.html`), 아니면 "로그인"과 "회원가입" 링크(`Main.dc.html`)를 보인다. "로그인" 링크의 `next`는 plan.md 3절 "로그인 뒤 돌아가기"(로그인 화면은 T020에서 만든다). `frontend/app/layout.tsx`, `frontend/app/header-account.tsx`
   - 구현 시 확인: Server Component가 요청의 `Cookie` 헤더를 Go 서버로 넘길 때 `__Host-session`이 빠지지 않는지.
   - 구현 시 확인: `cacheComponents: true`에서 쿠키를 읽는 머리글에 필요한 `Suspense` 경계와, 지금 경로를 읽는 방법(레이아웃은 경로를 받지 않는다. `usePathname`, `useSearchParams`를 쓰는 가장 작은 Client Component).
-- [X] T013 [CB-US-3] 회원가입 화면을 만든다. `page.tsx`는 로그인했으면 `/`로 보내고 아니면 폼을 그린다. 폼(Client Component)은 `Signup.dc.html`대로 이메일, 닉네임, 비밀번호, 비밀번호 확인 칸과 "가입하기", "이미 회원이신가요? 로그인"(`/login`)을 두고, `noValidate`로 브라우저 검사를 끈다. 브라우저용 클라이언트로 `POST /members`를 부르고, 201이면 `/`로 가며 머리글을 새로 그린다. 400, 409면 `fields`의 칸 아래에 plan.md 3절 "시안의 제안 문구"의 문구를 보인다(plan.md 3절 "입력창 오류 표시"). 403이면 `/`로 간다(plan.md 3절 "예상하지 못한 응답"). 문서 제목과 `label`, `autocomplete`, `aria-*`는 시안을 따른다. `frontend/app/signup/page.tsx`, `frontend/app/signup/signup-form.tsx`
+- [X] T013 [CB-US-3] 회원가입 화면을 만든다. 로그인했으면 렌더링 전에 `/`로 보낸다(plan.md 3절 "로그인한 회원의 가입, 로그인", `frontend/proxy.ts`). `page.tsx`는 폼을 그린다. 폼(Client Component)은 `Signup.dc.html`대로 이메일, 닉네임, 비밀번호, 비밀번호 확인 칸과 "가입하기", "이미 회원이신가요? 로그인"(`/login`)을 두고, `noValidate`로 브라우저 검사를 끈다. 브라우저용 클라이언트로 `POST /members`를 부르고, 201이면 `/`로 가며 머리글을 새로 그린다. 400, 409면 `fields`의 칸 아래에 plan.md 3절 "시안의 제안 문구"의 문구를 보인다(plan.md 3절 "입력창 오류 표시"). 403이면 `/`로 간다(plan.md 3절 "예상하지 못한 응답"). 문서 제목과 `label`, `autocomplete`, `aria-*`는 시안을 따른다. `frontend/app/signup/page.tsx`, `frontend/app/signup/signup-form.tsx`
   - 구현 시 확인: 가입 뒤 머리글까지 새로 그리는 방법(`router.push` 뒤 `router.refresh()` 또는 전체 이동).
   - 구현 시 확인: Next.js의 `/api` 전달이 Go 서버의 `Set-Cookie`를 바꾸지 않고 브라우저까지 전하는지. 바뀌면 가입 뒤에도 로그인 상태가 되지 않는다.
 - [X] T014 [CB-US-3] T009 E2E를 통과시키고 `scripts/check.sh`를 실행한다.
@@ -95,7 +95,7 @@
   - 구현 시 확인: 실패 기록 문이 `INSERT ... ON CONFLICT DO UPDATE ... RETURNING`으로 동시 요청에서 횟수를 빠뜨리지 않는지(T015 동시 요청 경우).
 - [X] T018 [CB-US-4] `LogIn` 핸들러를 구현한다. 유효한 세션이면 403. 이메일 정규화(Member.email) 뒤 이메일이나 비밀번호가 비어 있으면 400(data-model.md LoginAttempt 아래 메모) → 잠겼으면 429 `lockedUntil`. 회원이 없거나 비밀번호가 틀리면 실패 기록 뒤 401 `remainingAttempts`, 이번 실패로 잠겼으면 429 `lockedUntil`. 맞으면 횟수(LoginAttempt.failedCount)를 0으로 되돌리고 세션(Session.tokenHash, Session.expiresAt, T011과 같은 방식)을 만들어 201과 `Set-Cookie`. 검증: T015 백엔드 통과. `backend/internal/server/sessions.go`
 - [X] T019 [P] [CB-US-4] 로그인 뒤 돌아갈 경로 검사(`safeNextPath`)와 잠금 표시 함수(`HH:mm`, "M분 S초")를 구현한다. 검증: T015 단위 테스트 통과. `frontend/lib/next-path.ts`, `frontend/lib/format.ts`
-- [X] T020 [CB-US-4] 로그인 화면을 만든다. `page.tsx`는 로그인했으면 `/`로 보내고 아니면 `searchParams.next`를 폼에 넘긴다. 폼(Client Component)은 `Login.dc.html`대로 이메일, 비밀번호(`required`)와 "로그인", "아직 회원이 아니신가요? 회원가입"(`/signup`)을 둔다. 브라우저용 클라이언트로 `POST /sessions`를 부르고, 201이면 `safeNextPath(next)`로 가며 머리글을 새로 그린다. 401이면 `LoginError.dc.html`, 429면 `LoginLocked.dc.html`대로 `role="alert"` 안내를 보인다(문구는 plan.md 3절 "시안의 제안 문구", 동작은 "로그인 잠금 화면"). 403이면 `/`로 간다(plan.md 3절 "예상하지 못한 응답"). `frontend/app/login/page.tsx`, `frontend/app/login/login-form.tsx`
+- [X] T020 [CB-US-4] 로그인 화면을 만든다. 로그인했으면 렌더링 전에 `/`로 보낸다(T013과 같은 proxy). `page.tsx`는 `searchParams.next`를 폼에 넘긴다. 폼(Client Component)은 `Login.dc.html`대로 이메일, 비밀번호(`required`)와 "로그인", "아직 회원이 아니신가요? 회원가입"(`/signup`)을 둔다. 브라우저용 클라이언트로 `POST /sessions`를 부르고, 201이면 `safeNextPath(next)`로 가며 머리글을 새로 그린다. 401이면 `LoginError.dc.html`, 429면 `LoginLocked.dc.html`대로 `role="alert"` 안내를 보인다(문구는 plan.md 3절 "시안의 제안 문구", 동작은 "로그인 잠금 화면"). 403이면 `/`로 간다(plan.md 3절 "예상하지 못한 응답"). `frontend/app/login/page.tsx`, `frontend/app/login/login-form.tsx`
 - [X] T021 [CB-US-4] T016 E2E를 통과시키고 `scripts/check.sh`를 실행한다.
 
 **체크포인트**: CB-US-4의 수용 시나리오 1~3이 "완료 정의 > 시나리오"를 모두 충족한다. 시나리오 4는 CB-US-5에서 검증한다(CB-D-017).
@@ -108,6 +108,8 @@
 - [X] T025 docs ADR-0007의 확인 방법을 실행한다: 테스트 파일과 `backend/internal/testdb/` 밖의 `backend/` 코드에서 SQL 문자열을 직접 실행하는 곳이 없다.
 - [X] T026 인증 정보 확인: 프론트엔드 코드가 세션 ID를 읽거나 브라우저 저장소(`localStorage`, `sessionStorage`, `document.cookie`)에 두지 않는다(`docs/tech-stack.md` 기술 제약).
 - [X] T027 문서를 갱신한다. `docs/tech-stack.md` 스택 표에 `golang.org/x/crypto`(버전은 `backend/go.mod`, 용도 Argon2id 비밀번호 해시, 근거 docs ADR-0008)를 더한다. `docs/architecture.md` 환경 변수 표에 `APP_ORIGIN`(Go 서버, 앱 출처, CSRF용 Origin 확인, 기본 `http://localhost:3000`)을 더한다. 루트 레이아웃 머리글의 "로그인 기능에서 채운다" 주석을 지운다. `docs/tech-stack.md`, `docs/architecture.md`, `frontend/app/layout.tsx`
+
+- [ ] T028 `app/login/page.tsx`, `app/signup/page.tsx`의 `getMe()` 확인과 `redirect()`를 지운다. 같은 확인을 `frontend/proxy.ts`가 렌더링 전에 하고, proxy는 세션 쿠키가 있을 때만 돌며 페이지 확인도 쿠키가 있어야 참이라 빠지는 경우가 없다(PM 결정 2026-12-10). 검증: 로그인한 상태로 `/login`, `/signup`을 열면 HTTP 리다이렉트로 `/`에 가는 기존 E2E 통과, `scripts/check.sh` exit 0. `frontend/app/login/page.tsx`, `frontend/app/signup/page.tsx`
 
 ## 의존성과 실행 순서
 

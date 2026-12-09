@@ -6,7 +6,7 @@
 ## 개요
 
 브라우저 → Next.js(Server Component) → Go API → PostgreSQL.
-브라우저가 부르는 `/api`는 Next.js가 Go 서버로 넘긴다. Server Component는 Go 서버를 직접 부른다.
+브라우저가 부르는 `/api`는 Next.js가 Go 서버로 넘긴다. Server Component는 Go 서버를 직접 부른다. 렌더링 전에 요청을 돌려보내야 할 때는 Next.js proxy(`frontend/proxy.ts`)가 Go 서버를 부른다.
 기술 선택과 그 이유는 `docs/tech-stack.md`와 `docs/decisions/`에 있다.
 
 ## 코드 지도
