@@ -122,20 +122,20 @@
 
 ### 시나리오
 
-- [ ] 수용 시나리오마다 검증하는 테스트가 있고, 모두 통과한다(CB-US-4 시나리오 4는 CB-D-017에 따라 제외)
-- [ ] 이 시나리오 단계의 작업이 모두 체크되어 있다
-- [ ] quickstart.md의 해당 시나리오를 실행해 기대 결과를 확인했다
+- [X] 수용 시나리오마다 검증하는 테스트가 있고, 모두 통과한다(CB-US-4 시나리오 4는 CB-D-017에 따라 제외)
+- [X] 이 시나리오 단계의 작업이 모두 체크되어 있다
+- [X] quickstart.md의 해당 시나리오를 실행해 기대 결과를 확인했다
 
 ### 기능
 
-- [ ] 모든 시나리오가 "완료 정의 > 시나리오"를 충족한다
-- [ ] quickstart.md의 자동 검증 명령 `scripts/check.sh`가 exit code 0으로 끝난다
-- [ ] docs ADR-0004: `scripts/check.sh`의 "생성 코드가 원본(계약, SQL)과 맞는지 확인" 단계가 통과한다(다시 생성해도 변경 없음)
-- [ ] docs ADR-0006: `oapi-codegen/runtime`을 import하는 파일이 `*.gen.go`뿐이다(T024)
-- [ ] docs ADR-0007: 애플리케이션 코드에서 SQL 문자열을 직접 실행하는 곳이 없다(T025)
-- [ ] docs ADR-0008: 비밀번호 해시가 Argon2id이고, `backend/go.mod`의 직접 의존성 중 `docs/tech-stack.md`에 없는 것이 없다(T023, T027)
-- [ ] docs ADR-0009: 만료된 세션 쿠키로 `GET /members/me`가 401이다(T008 `TestGetMe`)
-- [ ] docs ADR-0003, `docs/tech-stack.md`: 인증 정보가 `HttpOnly` 쿠키로만 오가고 화면이 세션 ID를 다루지 않는다(T026)
-- [ ] 코드 리뷰의 발견 사항을 처리하고 progress.md에 남겼다
+- [X] 모든 시나리오가 "완료 정의 > 시나리오"를 충족한다
+- [X] quickstart.md의 자동 검증 명령 `scripts/check.sh`가 exit code 0으로 끝난다
+- [X] docs ADR-0004: `scripts/check.sh`의 "생성 코드가 원본(계약, SQL)과 맞는지 확인" 단계가 통과한다(다시 생성해도 변경 없음)
+- [X] docs ADR-0006: `oapi-codegen/runtime`을 import하는 파일이 `*.gen.go`뿐이다(T024)
+- [X] docs ADR-0007: 애플리케이션 코드에서 SQL 문자열을 직접 실행하는 곳이 없다(T025)
+- [X] docs ADR-0008: 비밀번호 해시가 Argon2id이고, `backend/go.mod`의 직접 의존성 중 `docs/tech-stack.md`에 없는 것이 없다(T023, T027)
+- [X] docs ADR-0009: 만료된 세션 쿠키로 `GET /members/me`가 401이다(T008 `TestGetMe`)
+- [X] docs ADR-0003, `docs/tech-stack.md`: 인증 정보가 `HttpOnly` 쿠키로만 오가고 화면이 세션 ID를 다루지 않는다(T026)
+- [X] 코드 리뷰의 발견 사항을 처리하고 progress.md에 남겼다
 - [ ] QA가 통과를 보고했다
 - [ ] 사용자가 완료를 확인했다
