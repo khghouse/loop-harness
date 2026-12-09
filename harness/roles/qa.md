@@ -37,7 +37,7 @@
 | 시점 | 시작 신호 | 하는 일 |
 |---|---|---|
 | 1. 명세 확정 직후 | PM의 안내로 사용자가 이 세션을 연다 | 테스트 케이스 작성. 구현과 동시에 진행해도 된다 |
-| 2. 구현 완료 뒤 | 구현 역할의 완료 보고 | 기능 검증 |
+| 2. 구현 완료 뒤 | 구현 역할의 완료 보고(남은 결정이 없는 보고) | 기능 검증 |
 | 3. 결함 수정 뒤 | 구현 역할의 재보고 | 재검증 |
 
 기능 여러 개를 가로지르는 통합 검증은 기능에 속하지 않으므로 별도 QA 세션이 맡는다("통합 검증" 절).
@@ -58,11 +58,18 @@
 
 ## 검증 루프
 
-1. `scripts/check.sh`를 실행해 출발 상태를 확인한다. 실패하면 검증하지 않고 구현 역할에 돌려보낸다.
-2. 데이터를 준비하고 앱을 띄운다. 방법은 `quickstart.md`와 AGENTS.md를 따른다.
+1. 구현 역할의 완료 보고에서 검증 대상 커밋과 그 커밋의 `scripts/check.sh` 결과(exit 0)를 확인한다. 없거나 실패면 검증하지 않고 구현 역할에 돌려보낸다. QA는 `scripts/check.sh`를 다시 돌리지 않는다. E2E 포트와 E2E DB를 구현 역할과 함께 써서, 동시에 돌리면 서로 깨진다.
+2. 검증 대상 커밋으로 검증용 worktree를 만들고 앱을 띄운다. 구현 역할의 작업과 섞이지 않게 폴더, 포트, DB를 모두 따로 쓴다.
+   - worktree: `git worktree add --detach .claude/worktrees/qa-<feature> <커밋>`. 다시 검증할 때는 `git -C .claude/worktrees/qa-<feature> checkout --detach <새 커밋>`.
+   - 의존성: worktree의 `frontend`에서 `npm ci`.
+   - DB: `community_board_qa`. 없으면 `docker compose exec -T db createdb -U community_board community_board_qa`로 만들고, worktree의 `backend`에서 `go tool -modfile=tools.mod goose -dir db/migrations postgres <QA DB URL> up`. 데이터 준비는 `quickstart.md`를 따르되 DB만 QA DB로 바꾼다.
+   - 포트: 백엔드 8180(`DATABASE_URL=<QA DB URL> PORT=8180 APP_ORIGIN=http://localhost:3100 go run ./cmd/server`), 프론트엔드 3100(`API_ORIGIN=http://localhost:8180 npm run dev -- --port 3100`). 포트를 바꾸면 `APP_ORIGIN`도 바꾼다. 다르면 POST가 403이 된다.
 3. 브라우저 도구로 케이스를 하나씩 실행한다. 케이스마다 통과, 실패, 미확인을 적고, 실패에는 스크린샷이나 응답을 붙인다.
 4. 케이스 밖으로 탐색한다. 경계값, 뒤로 가기, 새로고침, 주소 직접 입력, 빈 상태를 본다.
-5. 결과를 `qa-cases.md`의 결과 표와 `progress.md` 로그에 남기고, 구현 역할과 PM에게 알린다.
+5. 결과를 `qa-cases.md`의 결과 표와 `progress.md` 로그에 남기고, 구현 역할과 PM에게 알린다. 결과에 검증한 커밋 해시를 적는다.
+
+- `qa-cases.md`와 `progress.md`는 worktree가 아니라 원래 체크아웃에서 고치고 커밋한다.
+- 검증을 마치면 띄운 서버를 내린다. 기능이 완료되면 `git worktree remove .claude/worktrees/qa-<feature>`로 지운다.
 
 ## 판정
 
@@ -100,7 +107,7 @@
 
 ## 멈추는 조건
 
-- 출발 상태(`scripts/check.sh`)가 깨져 있을 때
+- 완료 보고에 검증 대상 커밋이나 그 커밋의 `scripts/check.sh` 통과 증거가 없을 때
 - 같은 결함이 세 번 고쳐도 남을 때
 - 스펙으로 기대 결과를 정할 수 없을 때
 
@@ -115,7 +122,7 @@
 
 디자인 시안은 파일로 직접 열면 스크립트가 막혀 보이지 않는다. 시안 폴더를 로컬 웹 서버로 띄워 같은 브라우저 도구로 연다.
 
-- 명령: `python3 -I -m http.server 8765 --bind 127.0.0.1 --directory docs/references/design/<project>`. 앱 포트(3000, 8080)와 겹치지 않는 포트를 쓴다.
+- 명령: `python3 -I -m http.server 8765 --bind 127.0.0.1 --directory docs/references/design/<project>`. 앱 포트(개발 3000, 8080, QA 3100, 8180, E2E 13000, 18080)와 겹치지 않는 포트를 쓴다.
 - 서버를 띄우는 명령이 도구의 권한 설정에서 막히면 사용자에게 허락을 받는다. 권한 설정을 스스로 바꾸지 않는다.
 - 검증이 끝나면 서버를 내린다.
 
@@ -126,4 +133,7 @@
 - [Playwright MCP](https://github.com/microsoft/playwright-mcp), [Playwright CLI](https://github.com/microsoft/playwright-cli): 코딩 에이전트에는 토큰을 덜 쓰는 CLI를 권하고, MCP는 상태를 오래 유지하는 특수 루프에 남김
 - [Google eng-practices](https://google.github.io/eng-practices/review/reviewer/looking-for.html): 테스트가 깨진 코드에서 실제로 실패하는가
 - [Cursor, Scaling agents](https://cursor.com/blog/scaling-agents): 모든 것을 중계하는 역할은 병목이 된다. QA와 구현이 결함을 직접 주고받는 근거
-- 이 하네스의 판단: 기능마다 QA 세션 하나, 케이스를 명세 확정 직후에 씀, 기능 검증은 기능 단위로 한 번, 차단 결함 기준, 결함을 재현 테스트로 남김, 세 번 넘으면 PM, 통합 검증의 시점(우선순위 묶음 완료와 릴리스 전)과 위치
+- [Vercel, Ephemeral environments](https://vercel.com/i/ephemeral-environments): 승인은 커밋에 고정된 빌드로 받는다. 진행 중인 변경 둘이 한 환경을 같이 쓰면 서로의 버그를 가리거나 일으킨다
+- [Claude Code, Worktrees](https://code.claude.com/docs/en/worktrees): worktree는 파일만 나누고 실행 자원은 나누지 않는다. worktree마다 의존성을 설치한다
+- [Next.js, isolatedDevBuild](https://nextjs.org/docs/app/api-reference/config/next-config-js/isolatedDevBuild), [Next.js 16.2](https://nextjs.org/blog/next-16-2-ai): `next dev`는 폴더마다 잠금 파일을 두어 같은 폴더에 두 번째 개발 서버를 띄우지 못한다
+- 이 하네스의 판단: QA 포트(3100, 8180)와 QA DB, QA가 `scripts/check.sh`를 다시 돌리지 않는 것, 기능마다 QA 세션 하나, 케이스를 명세 확정 직후에 씀, 기능 검증은 기능 단위로 한 번, 차단 결함 기준, 결함을 재현 테스트로 남김, 세 번 넘으면 PM, 통합 검증의 시점(우선순위 묶음 완료와 릴리스 전)과 위치

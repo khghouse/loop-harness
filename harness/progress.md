@@ -28,6 +28,7 @@
 - 역할 세션은 커밋 직후 컨텍스트 사용량을 확인하고, 60%를 넘으면 인계 내용을 담은 `/compact` 명령을 사용자에게 요청한다(`roles/README.md` 컨텍스트 관리). 임계치 60%가 적당한지, `CLAUDE.md`의 `# Compact instructions`가 `@AGENTS.md`와 함께 인식되고 인자 없는 수동 `/compact`에도 적용되는지 본다. member-auth PM은 명세 작성과 리뷰만으로 73%(400K 중 294K)를 썼다.
 - 역할 세션은 등록 전에 세션 이름을 `<역할> <기능 폴더 이름>`으로 바꾼다(`roles/README.md` 진행 기록). member-auth에서 QA와 구현 세션 이름이 같아 구분할 수 없었다.
 - 사용자에게 보이는 글은 존댓말(합니다체)로, 저장소 문서는 한다체로 쓴다(AGENTS.md). member-auth 구현 세션은 중간 진행 메시지를 한다체로 써서 문체가 섞였다.
+- 구현은 남은 결정이 없을 때만 커밋 해시와 함께 완료를 보고하고, QA는 그 커밋으로 만든 worktree에서 다른 포트(3100, 8180)와 QA DB로 검증한다(`roles/dev.md` 완료 보고, `roles/qa.md` 검증 루프). member-auth에서는 PM 결정이 남은 완료 보고로 QA가 검증을 시작했고, QA의 `next dev`가 구현의 E2E를 막았다.
 
 ## 남은 작업
 
