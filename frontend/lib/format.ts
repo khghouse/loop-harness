@@ -25,3 +25,15 @@ export function formatDateTime(iso: string): string {
   const p = seoulParts(iso);
   return `${p.year}.${p.month}.${p.day} ${p.hour}:${p.minute}`;
 }
+
+// formatTime은 로그인 잠금 해제 시각(HH:mm)이다.
+export function formatTime(iso: string): string {
+  const p = seoulParts(iso);
+  return `${p.hour}:${p.minute}`;
+}
+
+// formatRemaining은 로그인 잠금의 남은 시간(M분 S초)이다. 초 미만은 올려, 0이 되기 전까지 0초로 보이지 않는다.
+export function formatRemaining(ms: number): string {
+  const seconds = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(seconds / 60)}분 ${seconds % 60}초`;
+}

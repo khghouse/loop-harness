@@ -9,3 +9,7 @@ SELECT
 INSERT INTO members (email, nickname, password_hash)
 VALUES (sqlc.arg('email'), sqlc.arg('nickname'), sqlc.arg('password_hash'))
 RETURNING id, nickname;
+
+-- name: GetMemberByEmail :one
+-- 정규화한 이메일로 로그인할 회원을 읽는다.
+SELECT id, nickname, password_hash FROM members WHERE email = sqlc.arg('email');

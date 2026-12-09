@@ -57,3 +57,21 @@ func (q *Queries) CreateMember(ctx context.Context, arg CreateMemberParams) (Cre
 	err := row.Scan(&i.ID, &i.Nickname)
 	return i, err
 }
+
+const getMemberByEmail = `-- name: GetMemberByEmail :one
+SELECT id, nickname, password_hash FROM members WHERE email = $1
+`
+
+type GetMemberByEmailRow struct {
+	ID           int64
+	Nickname     string
+	PasswordHash string
+}
+
+// 정규화한 이메일로 로그인할 회원을 읽는다.
+func (q *Queries) GetMemberByEmail(ctx context.Context, email string) (GetMemberByEmailRow, error) {
+	row := q.db.QueryRow(ctx, getMemberByEmail, email)
+	var i GetMemberByEmailRow
+	err := row.Scan(&i.ID, &i.Nickname, &i.PasswordHash)
+	return i, err
+}
