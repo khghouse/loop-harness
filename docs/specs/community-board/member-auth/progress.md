@@ -7,8 +7,8 @@
 | 역할 | 세션 이름 | 세션 ID | 시작일 | 상태 |
 |---|---|---|---|---|
 | PM | PM member-auth | local_97b6debe-bc9e-46fd-ace0-cf4506767e8f | 2026-12-09 | 진행 중 |
-| QA | Community board member auth | local_94dfa0f9-d645-4b04-8dc6-1bc11699177e | 2026-12-09 | 진행 중 |
-| 구현 | Community board member auth | local_edbd4d7f-2ffa-4ca7-8e50-de474231687f | 2026-12-09 | 진행 중 |
+| QA | QA member-auth | local_94dfa0f9-d645-4b04-8dc6-1bc11699177e | 2026-12-09 | 진행 중 |
+| 구현 | 구현 member-auth | local_edbd4d7f-2ffa-4ca7-8e50-de474231687f | 2026-12-09 | 진행 중 |
 
 ## 로그
 
