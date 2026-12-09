@@ -32,6 +32,13 @@
 - 세션 간 메시지를 쓸 수 없는 도구에서는 `progress.md`의 로그로 대신 전달한다.
 - 완료를 보고할 때는 실행한 명령과 출력(또는 그 요약과 exit code)을 붙인다. 받는 쪽은 증거가 없는 완료 보고를 완료로 보지 않는다.
 
+## 컨텍스트 관리
+
+- **임계치를 넘으면 압축을 요청한다.** 커밋한 직후 컨텍스트 사용량을 확인한다. 60%를 넘었으면 인계 내용을 담은 `/compact` 명령을 만들어 사용자에게 실행을 요청한다. 인계 내용: 역할과 기능 폴더, 다음 할 일, 문서에 아직 없는 판단. 사용량을 확인할 수 없는 도구에서는 사용자에게 묻는다.
+- **필요한 부분만 읽는다.** 프로젝트 스펙은 맡은 시나리오 ID, 결정(CB-D), 관련 요구사항만 찾아 읽는다. 다른 기능 폴더는 서식 예시가 필요할 때만 읽는다.
+- **긴 출력은 줄여서 본다.** 검증 명령, 코드 생성, 테스트 출력은 실패 부분만 `tail`, `grep`으로 본다.
+- **상태만 알리는 메시지는 보내지 않는다.** 세션 간 메시지는 받는 세션의 전체 컨텍스트를 다시 처리하게 한다. 상태는 `progress.md`에 남기고, 메시지는 상대가 행동해야 할 때만 보낸다.
+
 ## 에스컬레이션 기준
 
 - **스스로 처리한다:** 기능 명세, 프로젝트 스펙, ADR로 판단할 수 있는 것. 예: 리뷰 지적이 명세에 비추어 타당하면 고친다. 타당하지 않으면 근거를 들어 회신한다.
@@ -48,4 +55,7 @@
 - [Claude Code subagents](https://code.claude.com/docs/en/sub-agents): 읽기 전용 리뷰어
 - [Cursor, Scaling agents](https://cursor.com/blog/scaling-agents): 모든 것을 중계하는 역할은 병목이 된다
 - 카카오페이 「AI Agent, 넌 누구냐 2」: 역할 수를 줄인 사례 (`reports/` 조사 보고서 참고)
+- [Claude Code, Manage costs effectively](https://code.claude.com/docs/en/costs): `/compact`와 압축 지시, 긴 출력 줄이기, 세션 간 메시지와 캐시 만료가 전체 컨텍스트를 다시 처리하게 함
+- [Anthropic, Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents): 압축, 필요할 때 찾아 읽기(just-in-time)
+- 이 하네스의 판단: 압축 임계치 60%와 확인 시점(커밋 직후)
 - 이 하네스의 판단: 기능 단위 역할, 세션 간 메시지와 저장소 기록의 병행, 에스컬레이션 기준
