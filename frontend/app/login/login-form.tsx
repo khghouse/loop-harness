@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { browserApi } from "@/lib/api/client";
@@ -15,7 +14,6 @@ const inputClass =
 
 // 로그인 폼(Login.dc.html). 실패하면 LoginError.dc.html, 잠기면 LoginLocked.dc.html대로 안내한다.
 export function LoginForm({ next }: { next?: string }) {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [failure, setFailure] = useState<Failure | null>(null);
@@ -41,8 +39,9 @@ export function LoginForm({ next }: { next?: string }) {
       const { error, response } = await browserApi.POST("/sessions", { body: { email, password } });
       // 403은 다른 탭에서 이미 로그인한 경우다(plan.md 3절 "예상하지 못한 응답").
       if (response.status === 201 || response.status === 403) {
-        router.push(response.status === 201 ? safeNextPath(next) : "/");
-        router.refresh();
+        // 머리글(루트 레이아웃)까지 새로 그리면서 돌아갈 화면을 한 번만 부르려고 전체 이동한다.
+        // router.push와 refresh를 함께 쓰면 상세를 두 번 불러 조회수가 2 오른다(QC-013).
+        window.location.assign(response.status === 201 ? safeNextPath(next) : "/");
         return;
       }
       if (response.status === 401 && error?.remainingAttempts !== undefined) {

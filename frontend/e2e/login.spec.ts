@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { expireLock, insertMember, memberPassword, resetDb, seedPosts } from "./db";
+import { expireLock, insertMember, memberPassword, resetDb, seedPosts, viewCount } from "./db";
 
 const email = "minji@example.com";
 const nickname = "푸른고래";
@@ -25,8 +25,9 @@ async function expectLoggedOut(page: Page) {
 }
 
 test("로그인하면 보던 상세 화면으로 돌아간다", async ({ page }) => {
-  seedPosts(1);
+  seedPosts(1); // 1번 글의 조회수는 1
   await page.goto("/posts/1");
+  await expect(page.getByRole("article")).toContainText("조회 2");
   await page.getByRole("banner").getByRole("link", { name: "로그인" }).click();
   await expect(page).toHaveURL(/\/login\?next=%2Fposts%2F1$/);
   await expect(page).toHaveTitle(/로그인/);
@@ -35,6 +36,9 @@ test("로그인하면 보던 상세 화면으로 돌아간다", async ({ page })
 
   await expect(page).toHaveURL(/\/posts\/1$/);
   await expectLoggedIn(page);
+  // 돌아온 것은 새 진입이라 조회수가 1만 오른다(plan.md 3절 "상세로 돌아갈 때의 조회수", QC-013).
+  await page.waitForLoadState("networkidle");
+  expect(viewCount(1)).toBe(3);
 });
 
 test("틀린 비밀번호는 오류 문구가 보이고 로그인되지 않는다", async ({ page }) => {
