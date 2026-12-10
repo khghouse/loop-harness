@@ -6,54 +6,54 @@
 
 `- [ ] T001 [P] 설명과 파일 경로`
 
-- `[P]`: 다른 파일을 다루고 앞선 작업에 의존하지 않아 병렬로 할 수 있다.
-- 도구를 하나 설정할 때마다 실제로 실행해 확인하고, 명령과 결과를 progress.md 로그에 남긴다.
+- `[P]`: 다른 파일을 다루고 앞선 작업에 의존하지 않아 병렬로 할 수 있습니다.
+- 도구를 하나 설정할 때마다 실제로 실행해 확인하고, 명령과 결과를 progress.md 로그에 남깁니다.
 
 ## 1단계: 확인
 
-- [X] T001 계약을 하나로 모으는 방법(plan.md "확인할 결정" 1)을 저장소 밖에서 예시 계약으로 실행해 확인한다. oapi-codegen과 openapi-typescript가 모두 생성에 성공해야 한다
+- [X] T001 계약을 하나로 모으는 방법(plan.md "확인할 결정" 1)을 저장소 밖에서 예시 계약으로 실행해 확인합니다. oapi-codegen과 openapi-typescript가 모두 생성에 성공해야 합니다
 
 ## 2단계: 루트와 DB
 
-- [X] T002 PostgreSQL 18 컨테이너와 테스트 DB 생성 스크립트를 만든다 `compose.yaml`, `scripts/db-init/`. `docker compose up -d --wait` 뒤 두 DB에 접속되는지 확인한다
+- [X] T002 PostgreSQL 18 컨테이너와 테스트 DB 생성 스크립트를 만듭니다 `compose.yaml`, `scripts/db-init/`. `docker compose up -d --wait` 뒤 두 DB에 접속되는지 확인합니다
 
 ## 3단계: 백엔드
 
-- [X] T003 Go 모듈과 런타임 의존성(pgx)을 만든다 `backend/go.mod`
-- [X] T004 개발 도구 네 개를 등록한다 `backend/tools.mod`. 도구마다 `go tool -modfile=tools.mod <도구> version`(또는 동등한 명령)이 성공하는지 확인한다
-- [X] T005 빈 서버를 만든다 `backend/cmd/server/main.go`. DB에 연결하지 못하면 시작하지 않고, 연결되면 8080에서 모든 요청에 404를 준다
-- [X] T006 goose 마이그레이션 폴더를 만들고 테스트 DB에 `goose up`이 성공하는지 확인한다 `backend/db/migrations/`
-- [X] T007 sqlc 설정과 생성 지시어를 만든다 `backend/sqlc.yaml`, `backend/internal/db/generate.go`
-- [X] T008 계약 진입 파일과 oapi-codegen 생성 설정을 만든다 `docs/specs/community-board/contracts/openapi.yaml`, `backend/internal/api/`. 경로는 비워 둔다
-- [X] T009 golangci-lint 설정을 만들고 빈 코드에서 통과하는지 확인한다 `backend/.golangci.yml`
+- [X] T003 Go 모듈과 런타임 의존성(pgx)을 만듭니다 `backend/go.mod`
+- [X] T004 개발 도구 네 개를 등록합니다 `backend/tools.mod`. 도구마다 `go tool -modfile=tools.mod <도구> version`(또는 동등한 명령)이 성공하는지 확인합니다
+- [X] T005 빈 서버를 만듭니다 `backend/cmd/server/main.go`. DB에 연결하지 못하면 시작하지 않고, 연결되면 8080에서 모든 요청에 404를 줍니다
+- [X] T006 goose 마이그레이션 폴더를 만들고 테스트 DB에 `goose up`이 성공하는지 확인합니다 `backend/db/migrations/`
+- [X] T007 sqlc 설정과 생성 지시어를 만듭니다 `backend/sqlc.yaml`, `backend/internal/db/generate.go`
+- [X] T008 계약 진입 파일과 oapi-codegen 생성 설정을 만듭니다 `docs/specs/community-board/contracts/openapi.yaml`, `backend/internal/api/`. 경로는 비워 둡니다
+- [X] T009 golangci-lint 설정을 만들고 빈 코드에서 통과하는지 확인합니다 `backend/.golangci.yml`
 
 ## 4단계: 프론트엔드
 
-- [X] T010 `create-next-app` 권장 기본값으로 앱을 만들고, 예시 페이지를 빈 `<main>`으로 줄인다 `frontend/`
-- [X] T011 생성된 지시 파일을 루트 AGENTS.md와 충돌하지 않게 정리한다 `frontend/AGENTS.md`, `frontend/CLAUDE.md`
-- [X] T012 `/api` rewrites를 설정한다 `frontend/next.config.ts`
-- [X] T013 openapi-fetch와 openapi-typescript를 설치하고 타입 생성 스크립트를 만든다 `frontend/package.json`, `frontend/lib/api/schema.gen.ts`
-- [X] T014 Vitest와 React Testing Library를 설정한다 `frontend/vitest.config.mts`
-- [X] T015 Playwright와 스모크 테스트를 만든다 `frontend/playwright.config.ts`, `frontend/e2e/smoke.spec.ts`. 테스트를 먼저 쓰고, 백엔드 없이 실행하면 `/api` 확인이 실패하는 것을 본다
+- [X] T010 `create-next-app` 권장 기본값으로 앱을 만들고, 예시 페이지를 빈 `<main>`으로 줄입니다 `frontend/`
+- [X] T011 생성된 지시 파일을 루트 AGENTS.md와 충돌하지 않게 정리합니다 `frontend/AGENTS.md`, `frontend/CLAUDE.md`
+- [X] T012 `/api` rewrites를 설정합니다 `frontend/next.config.ts`
+- [X] T013 openapi-fetch와 openapi-typescript를 설치하고 타입 생성 스크립트를 만듭니다 `frontend/package.json`, `frontend/lib/api/schema.gen.ts`
+- [X] T014 Vitest와 React Testing Library를 설정합니다 `frontend/vitest.config.mts`
+- [X] T015 Playwright와 스모크 테스트를 만듭니다 `frontend/playwright.config.ts`, `frontend/e2e/smoke.spec.ts`. 테스트를 먼저 쓰고, 백엔드 없이 실행하면 `/api` 확인이 실패하는 것을 봅니다
 
 ## 5단계: 검증 명령과 문서
 
-- [X] T016 검증 명령을 만든다 `scripts/check.sh`. 빈 상태에서 exit code 0으로 끝나는지 확인한다
-- [X] T017 검증 명령과 실행 방법을 AGENTS.md에 적는다
-- [X] T018 `docs/tech-stack.md`의 "뼈대 생성 시 확정" 버전을 실제 버전으로 바꾸고, 버전의 원본을 의존성 파일로 바꾼다. `harness/tech-stack/README.md`를 따른다
+- [X] T016 검증 명령을 만듭니다 `scripts/check.sh`. 빈 상태에서 exit code 0으로 끝나는지 확인합니다
+- [X] T017 검증 명령과 실행 방법을 AGENTS.md에 적습니다
+- [X] T018 `docs/tech-stack.md`의 "뼈대 생성 시 확정" 버전을 실제 버전으로 바꾸고, 버전의 원본을 의존성 파일로 바꿉니다. `harness/tech-stack/README.md`를 따릅니다
 
 ## 의존성과 실행 순서
 
 - 확인 → 루트와 DB → 백엔드 → 프론트엔드 → 검증 명령과 문서
-- T008은 T001의 결과를 따른다. T013은 T008의 계약 진입 파일을 쓴다. T015는 T005의 빈 서버를 쓴다.
-- 백엔드와 프론트엔드는 T008 이후로는 서로 다른 파일을 다루지만, `scripts/check.sh`에서 한데 검증하므로 차례로 한다.
+- T008은 T001의 결과를 따릅니다. T013은 T008의 계약 진입 파일을 씁니다. T015는 T005의 빈 서버를 씁니다.
+- 백엔드와 프론트엔드는 T008 이후로는 서로 다른 파일을 다루지만, `scripts/check.sh`에서 한데 검증하므로 차례로 합니다.
 
 ## 완료 정의
 
-<!-- 각 항목은 실행한 명령과 출력(또는 그 요약과 exit code)을 증거로 남긴다. -->
+<!-- 각 항목은 실행한 명령과 출력(또는 그 요약과 exit code)을 증거로 남깁니다. -->
 
-- [X] 빈 상태에서 `scripts/check.sh`가 exit code 0으로 끝난다
-- [X] 검증 명령을 AGENTS.md에 적었다
-- [X] `docs/tech-stack.md`의 "뼈대 생성 시 확정" 버전을 실제 버전으로 바꾸고, 버전의 원본을 의존성 파일로 바꿨다
-- [X] 위 항목마다 실행한 명령과 출력을 증거로 남겼다
-- [X] 사용자가 확인했다
+- [X] 빈 상태에서 `scripts/check.sh`가 exit code 0으로 끝납니다
+- [X] 검증 명령을 AGENTS.md에 적었습니다
+- [X] `docs/tech-stack.md`의 "뼈대 생성 시 확정" 버전을 실제 버전으로 바꾸고, 버전의 원본을 의존성 파일로 바꿨습니다
+- [X] 위 항목마다 실행한 명령과 출력을 증거로 남겼습니다
+- [X] 사용자가 확인했습니다

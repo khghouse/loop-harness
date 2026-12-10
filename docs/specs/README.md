@@ -1,6 +1,6 @@
 # 프로젝트 스펙 인덱스
 
-작성 규칙은 `harness/specs/project/README.md`를 따른다.
+작성 규칙은 `harness/specs/project/README.md`를 따릅니다.
 
 | 프로젝트 | 접두어 | 도메인 | 상태 | 출처 원본 |
 |---|---|---|---|---|
