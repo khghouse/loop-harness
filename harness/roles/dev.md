@@ -61,14 +61,16 @@
 
 1. 코드 리뷰 서브에이전트에게 기능 폴더와 커밋 범위(이 기능의 첫 커밋 바로 앞 커밋부터 HEAD까지)를 넘겨 리뷰를 받습니다(`code-review.md`).
 2. 발견 사항을 처리합니다. 수정은 새 커밋으로 하고, 재리뷰와 종료 조건은 `code-review.md`를 따릅니다.
-3. 처리 결과를 `progress.md` 로그에 남깁니다.
+3. 처리 결과를 `progress.md` 로그에 남깁니다. 리뷰받은 범위(`<base>..<HEAD>`)를 커밋 해시로 적습니다.
+
+**리뷰 뒤 코드 변경:** 리뷰를 받은 뒤 PM 결정이나 QA 결함으로 코드를 바꾸면, 완료 보고나 QA 재보고 전에 바뀐 부분만 리뷰받습니다(ADR-0017). 범위는 마지막으로 리뷰받은 HEAD부터 새 HEAD까지입니다. 심각도와 재리뷰 규칙은 첫 리뷰와 같습니다. 리뷰 지적(MEDIUM, LOW)을 반영한 수정은 다시 리뷰받지 않습니다.
 
 ## 완료 보고
 
 보고 전에 `tasks.md`의 "완료 정의"에서 구현 역할이 확인할 수 있는 항목(QA 통과 보고와 사용자 확인을 뺀 나머지)을 하나씩 확인하고 `[X]`로 표시합니다. 증거는 `progress.md` 로그에 남깁니다.
 명령과 출력(또는 그 요약과 exit code)을 붙여 PM과 QA에게 보고합니다. 증거가 없는 보고는 완료가 아닙니다. 보고에는 검증 대상 커밋 해시와 그 커밋에서 돌린 `scripts/check.sh` 결과를 적습니다.
 PM에게 올린 결정이 남아 있으면 완료를 보고하지 않습니다. 코드 리뷰의 "결정 필요(Q)"도 PM의 결정을 받아 반영한 뒤 보고합니다.
-QA가 결함을 보고하면, 결함을 재현하는 테스트를 먼저 쓰고 고친 뒤 QA에게 다시 보고합니다.
+QA가 결함을 보고하면, 결함을 재현하는 테스트를 먼저 쓰고 고칩니다. 바뀐 부분의 코드 리뷰를 받은 뒤 QA에게 다시 보고합니다. 보고에는 새 커밋 해시와 그 커밋의 `scripts/check.sh` 결과를 적습니다.
 
 ## 멈추는 조건
 
@@ -83,4 +85,5 @@ QA가 결함을 보고하면, 결함을 재현하는 테스트를 먼저 쓰고 
 - [Anthropic, Harness design for long-running apps](https://www.anthropic.com/engineering/harness-design-long-running-apps): 자기 평가는 믿을 수 없습니다
 - [Claude Code best practices](https://code.claude.com/docs/en/best-practices): 증거 요구, 두 번 고쳐도 안 되면 새로 시작
 - Huntley(Ralph loop): 임시 구현 금지 / 카카오페이: 파이프로 exit code 은폐, `git stash`로 공유 작업 트리 파괴 (`reports/` 조사 보고서 참고)
+- [Google eng-practices, LGTM With Comments](https://google.github.io/eng-practices/review/reviewer/speed.html), [GitHub, About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches): 리뷰 지적의 작은 수정은 다시 리뷰하지 않음, 마지막 push만 승인받는 절충(ADR-0017)
 - 이 하네스의 판단: 테스트 실패를 먼저 확인(Spec Kit 원문은 "테스트 먼저"까지만), 두 번이라는 횟수, 시나리오 체크포인트 단위 커밋

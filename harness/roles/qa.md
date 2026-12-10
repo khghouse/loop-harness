@@ -68,6 +68,14 @@
 4. 케이스 밖으로 탐색합니다. 경계값, 뒤로 가기, 새로고침, 주소 직접 입력, 빈 상태를 봅니다.
 5. 결과를 `qa-cases.md`의 결과 표와 `progress.md` 로그에 남기고, 구현 역할과 PM에게 알립니다. 결과에 검증한 커밋 해시를 적습니다.
 
+**재검증:** 결함 수정 보고를 받으면 1, 2단계를 거친 뒤 3단계 대신 다음 순서로 검증합니다(ADR-0017).
+1. **확인 테스트:** 실패했던 케이스를 모두 다시 실행합니다.
+2. **영향 분석:** `git diff --stat <이전 검증 커밋>..<새 커밋>`으로 바뀐 파일을 보고, 그 파일이 관여하는 케이스를 고릅니다. 공통 부분(레이아웃, `proxy.ts`, API 클라이언트, 마이그레이션, 계약)이 바뀌었으면 모든 케이스를 고릅니다.
+3. **회귀 테스트:** 고른 케이스를 다시 실행합니다. 나머지는 이전 회차 결과를 쓰고, 결과 표의 회차에 그 결과를 얻은 회차와 커밋을 적습니다.
+4. 로그에 바뀐 파일, 다시 실행한 케이스, 이전 결과를 쓴 케이스를 남깁니다.
+
+자동화된 회귀(`scripts/check.sh`의 테스트와 E2E)는 구현 역할이 보고한 exit 0으로 확인합니다.
+
 - `qa-cases.md`와 `progress.md`는 worktree가 아니라 원래 체크아웃에서 고치고 커밋합니다.
 - 검증을 마치면 띄운 서버를 내립니다. 기능이 완료되면 `git worktree remove .claude/worktrees/qa-<feature>`로 지웁니다.
 
@@ -136,4 +144,5 @@
 - [Vercel, Ephemeral environments](https://vercel.com/i/ephemeral-environments): 승인은 커밋에 고정된 빌드로 받습니다. 진행 중인 변경 둘이 한 환경을 같이 쓰면 서로의 버그를 가리거나 일으킵니다
 - [Claude Code, Worktrees](https://code.claude.com/docs/en/worktrees): worktree는 파일만 나누고 실행 자원은 나누지 않습니다. worktree마다 의존성을 설치합니다
 - [Next.js, isolatedDevBuild](https://nextjs.org/docs/app/api-reference/config/next-config-js/isolatedDevBuild), [Next.js 16.2](https://nextjs.org/blog/next-16-2-ai): `next dev`는 폴더마다 잠금 파일을 두어 같은 폴더에 두 번째 개발 서버를 띄우지 못합니다
-- 이 하네스의 판단: QA 포트(3100, 8180)와 QA DB, QA가 `scripts/check.sh`를 다시 돌리지 않는 것, 기능마다 QA 세션 하나, 케이스를 명세 확정 직후에 씀, 기능 검증은 기능 단위로 한 번, 차단 결함 기준, 결함을 재현 테스트로 남김, 세 번 넘으면 PM, 통합 검증의 시점(우선순위 묶음 완료와 릴리스 전)과 위치
+- [ISTQB CTFL v4.0.1](https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf) 2.2.3절: 확인 테스트(실패했던 테스트 재실행)와 회귀 테스트, 회귀 범위는 영향 분석으로 정하고 회귀는 자동화해 CI에 넣음(ADR-0017)
+- 이 하네스의 판단: 재검증에서 공통 부분이 바뀌면 모든 케이스를 다시 실행하는 것과 그 목록, QA 포트(3100, 8180)와 QA DB, QA가 `scripts/check.sh`를 다시 돌리지 않는 것, 기능마다 QA 세션 하나, 케이스를 명세 확정 직후에 씀, 기능 검증은 기능 단위로 한 번, 차단 결함 기준, 결함을 재현 테스트로 남김, 세 번 넘으면 PM, 통합 검증의 시점(우선순위 묶음 완료와 릴리스 전)과 위치
