@@ -139,5 +139,5 @@
 - [X] docs ADR-0009: 만료된 세션 쿠키로 `GET /members/me`가 401이다(T008 `TestGetMe`)
 - [X] docs ADR-0003, `docs/tech-stack.md`: 인증 정보가 `HttpOnly` 쿠키로만 오가고 화면이 세션 ID를 다루지 않는다(T026)
 - [X] 코드 리뷰의 발견 사항을 처리하고 progress.md에 남겼다
-- [ ] QA가 통과를 보고했다
+- [X] QA가 통과를 보고했다
 - [ ] 사용자가 완료를 확인했다
