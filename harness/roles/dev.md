@@ -24,19 +24,21 @@
 - 빈 구현이나 임시 구현을 완료로 표시하지 않습니다.
 - 공유 작업 트리를 망가뜨리는 명령을 쓰지 않습니다: `git stash`, `git reset --hard`, `git clean -f`, `git checkout -- .`
 - 검증 명령의 출력을 파이프(`| tail`, `| head` 등)로 자르지 않습니다. exit code가 가려집니다.
-- 사용자의 확인 없이 push, 머지, 배포하지 않습니다.
+- 통합 방식(`harness/integration/README.md`)이 허용한 push만 합니다. 머지와 배포는 하지 않습니다.
 
 ## 입력
 
 - 기능 폴더의 `tasks.md`, `plan.md`, `data-model.md`, `quickstart.md`, `progress.md`
 - 프로젝트 계약 `../contracts/`, 프로젝트 스펙 `../spec.md`
 - `AGENTS.md`, `docs/tech-stack.md`, `docs/decisions/`
+- 통합 방식 `harness/integration/README.md`(PR 방식이면 `pr.md`도)
 
 ## 시작 절차
 
 1. `progress.md` 역할 표에 이 세션의 이름과 ID를 등록하고, 로그를 읽습니다.
 2. `git log`와 `tasks.md`의 체크 상태로 어디까지 진행했는지 파악합니다.
 3. AGENTS.md의 검증 명령을 실행해 출발 상태를 확인합니다. 이미 깨져 있으면 새 작업보다 먼저 고칩니다. 원인이 이 기능 밖에 있으면 PM에게 올립니다.
+4. 첫 구현 커밋 전이면 통합 방식의 "시작"을 따릅니다. 기본 방식인지 PR 방식인지는 AGENTS.md의 선언으로 정합니다(`harness/integration/README.md`).
 
 ## 작업 루프
 
@@ -59,7 +61,7 @@
 
 모든 작업(마무리 단계 포함)을 마친 뒤, 완료 보고 전에 한 번 받습니다.
 
-1. 코드 리뷰 서브에이전트에게 기능 폴더와 커밋 범위(이 기능의 첫 커밋 바로 앞 커밋부터 HEAD까지)를 넘겨 리뷰를 받습니다(`code-review.md`).
+1. 코드 리뷰 서브에이전트에게 기능 폴더와 커밋 범위(base는 통합 방식의 "리뷰 범위")를 넘겨 리뷰를 받습니다(`code-review.md`).
 2. 발견 사항을 처리합니다. 수정은 새 커밋으로 하고, 재리뷰와 종료 조건은 `code-review.md`를 따릅니다.
 3. 처리 결과를 `progress.md` 로그에 남깁니다. 리뷰받은 범위(`<base>..<HEAD>`)를 커밋 해시로 적습니다.
 
@@ -68,9 +70,9 @@
 ## 완료 보고
 
 보고 전에 `tasks.md`의 "완료 정의"에서 구현 역할이 확인할 수 있는 항목(QA 통과 보고와 사용자 확인을 뺀 나머지)을 하나씩 확인하고 `[X]`로 표시합니다. 증거는 `progress.md` 로그에 남깁니다.
-명령과 출력(또는 그 요약과 exit code)을 붙여 PM과 QA에게 보고합니다. 증거가 없는 보고는 완료가 아닙니다. 보고에는 검증 대상 커밋 해시와 그 커밋에서 돌린 `scripts/check.sh` 결과를 적습니다.
+명령과 출력(또는 그 요약과 exit code)을 붙여 PM과 QA에게 보고합니다. 증거가 없는 보고는 완료가 아닙니다. 보고에는 검증 대상 커밋 해시와 그 커밋에서 돌린 `scripts/check.sh` 결과를 적습니다. 보고 전에 통합 방식의 "검증 대상"을 따릅니다.
 PM에게 올린 결정이 남아 있으면 완료를 보고하지 않습니다. 코드 리뷰의 "결정 필요(Q)"도 PM의 결정을 받아 반영한 뒤 보고합니다.
-QA가 결함을 보고하면, 결함을 재현하는 테스트를 먼저 쓰고 고칩니다. 바뀐 부분의 코드 리뷰를 받은 뒤 QA에게 다시 보고합니다. 보고에는 새 커밋 해시와 그 커밋의 `scripts/check.sh` 결과를 적습니다.
+QA가 결함을 보고하면, 결함을 재현하는 테스트를 먼저 쓰고 고칩니다. 바뀐 부분의 코드 리뷰를 받은 뒤 통합 방식의 "검증 대상"을 따르고 QA에게 다시 보고합니다. 보고에는 새 커밋 해시와 그 커밋의 `scripts/check.sh` 결과를 적습니다.
 
 ## 멈추는 조건
 
@@ -86,4 +88,5 @@ QA가 결함을 보고하면, 결함을 재현하는 테스트를 먼저 쓰고 
 - [Claude Code best practices](https://code.claude.com/docs/en/best-practices): 증거 요구, 두 번 고쳐도 안 되면 새로 시작
 - Huntley(Ralph loop): 임시 구현 금지 / 카카오페이: 파이프로 exit code 은폐, `git stash`로 공유 작업 트리 파괴 (`reports/` 조사 보고서 참고)
 - [Google eng-practices, LGTM With Comments](https://google.github.io/eng-practices/review/reviewer/speed.html), [GitHub, About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches): 리뷰 지적의 작은 수정은 다시 리뷰하지 않음, 마지막 push만 승인받는 절충(ADR-0017)
+- 커밋 위치, push 범위, 리뷰 base는 통합 방식을 따릅니다(ADR-0018, `harness/integration/`)
 - 이 하네스의 판단: 테스트 실패를 먼저 확인(Spec Kit 원문은 "테스트 먼저"까지만), 두 번이라는 횟수, 시나리오 체크포인트 단위 커밋

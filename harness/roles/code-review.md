@@ -14,7 +14,7 @@
 
 ## 입력
 
-- 기능 폴더 경로, 커밋 범위 `<base>..HEAD`. base는 이 기능의 첫 커밋 바로 앞 커밋입니다. 리뷰 뒤 바뀐 코드를 리뷰할 때는 마지막으로 리뷰받은 HEAD가 base입니다(`dev.md` "리뷰 뒤 코드 변경").
+- 기능 폴더 경로, 커밋 범위 `<base>..HEAD`. base는 구현 역할이 통합 방식의 "리뷰 범위"(`harness/integration/README.md`)로 정해 넘깁니다. 기본 방식은 기능 base, PR 방식은 기준 브랜치와의 merge-base입니다. 리뷰 뒤 바뀐 코드를 리뷰할 때는 마지막으로 리뷰받은 HEAD가 base입니다(`dev.md` "리뷰 뒤 코드 변경").
 - 범위의 diff와, 바뀐 파일의 전체 내용(주변 맥락)
 - 기능 폴더의 `tasks.md`, `plan.md`, `data-model.md`
 - 프로젝트 계약 `../contracts/`, 프로젝트 스펙 `../spec.md`
