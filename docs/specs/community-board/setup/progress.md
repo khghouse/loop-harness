@@ -7,6 +7,7 @@
 | 역할 | 세션 이름 | 세션 ID | 시작일 | 상태 |
 |---|---|---|---|---|
 | 구현 | Community board setup docs | local_401722de-667d-498e-a806-6d5018611be1 | 2026-11-29 | 종료 |
+| 구현 | 구현 setup | local_985a362a-c381-4b5c-ab96-9d88be0f6bc8 | 2026-12-14 | 진행 중 |
 
 ## 로그
 
@@ -40,3 +41,4 @@
 - 2026-11-30 [상태 변경] 세팅 추가 수정 시작 / 구현
 - 2026-11-30 [상태 변경] 구현 / E2E DB 추가 확인: 기존 볼륨(DB `community_board`, `community_board_test`만 있음)에서 `scripts/check.sh` exit 0, 마이그레이션 단계는 세 DB 대상, Playwright 2 passed. 실행 뒤 `pg_database`에 `community_board_e2e`가 생겼습니다. `npx playwright test` 실행 중 `pg_stat_activity`의 client backend 연결은 `community_board_e2e|1`뿐이었습니다(playwright exit 0). tasks.md T007, T013 경로 정정. 볼륨은 지우지 않았습니다
 - 2026-11-30 [상태 변경] 세팅 추가 수정 완료, 구현 역할 종료 / 구현
+- 2026-12-14 [상태 변경] CI 추가 시작. 방식: PR(AGENTS.md 선언), 기준 브랜치 `main`, 세팅 브랜치 `setup/ci`. plan.md "CI 추가", tasks.md 6단계 작성, 사용자 확인 대기 / 구현

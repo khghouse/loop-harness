@@ -42,9 +42,18 @@
 - [X] T017 검증 명령과 실행 방법을 AGENTS.md에 적습니다
 - [X] T018 `docs/tech-stack.md`의 "뼈대 생성 시 확정" 버전을 실제 버전으로 바꾸고, 버전의 원본을 의존성 파일로 바꿉니다. `harness/tech-stack/README.md`를 따릅니다
 
+## 6단계: CI (2026-12-14 추가)
+
+- [ ] T019 CI에서 Playwright가 HTML 보고서를 남기게 합니다 `frontend/playwright.config.ts`. `CI=1`로 실행하면 `frontend/playwright-report/`가 생기는지 확인합니다
+- [ ] T020 CI 워크플로를 만듭니다 `.github/workflows/check.yml`. draft PR에서 `check`가 통과하는지 확인합니다
+- [ ] T021 임시 실패 커밋으로 `check` 실패와 `playwright-report` artifact 업로드를 확인하고, 되돌리는 커밋을 push합니다
+- [ ] T022 AGENTS.md 검증 명령에 CI 줄을 더합니다
+- [ ] T023 첫 CI에서 `check`가 걸린 시간을 `harness/progress.md`에 적습니다
+
 ## 의존성과 실행 순서
 
-- 확인 → 루트와 DB → 백엔드 → 프론트엔드 → 검증 명령과 문서
+- 확인 → 루트와 DB → 백엔드 → 프론트엔드 → 검증 명령과 문서 → CI
+- T020은 T019의 보고서 경로를 씁니다. T021은 T020의 워크플로를 씁니다.
 - T008은 T001의 결과를 따릅니다. T013은 T008의 계약 진입 파일을 씁니다. T015는 T005의 빈 서버를 씁니다.
 - 백엔드와 프론트엔드는 T008 이후로는 서로 다른 파일을 다루지만, `scripts/check.sh`에서 한데 검증하므로 차례로 합니다.
 
@@ -57,3 +66,11 @@
 - [X] `docs/tech-stack.md`의 "뼈대 생성 시 확정" 버전을 실제 버전으로 바꾸고, 버전의 원본을 의존성 파일로 바꿨습니다
 - [X] 위 항목마다 실행한 명령과 출력을 증거로 남겼습니다
 - [X] 사용자가 확인했습니다
+
+CI 추가 (2026-12-14):
+
+- [ ] draft PR에서 `check`가 통과합니다
+- [ ] `check`가 실패하면 `playwright-report` artifact가 올라갑니다
+- [ ] AGENTS.md 검증 명령에 CI 줄을 더했습니다
+- [ ] 위 항목마다 실행한 명령과 출력을 증거로 남겼습니다
+- [ ] 사용자가 확인했습니다
