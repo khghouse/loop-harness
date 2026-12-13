@@ -38,7 +38,7 @@
 1. `progress.md` 역할 표에 이 세션의 이름과 ID를 등록하고, 로그를 읽습니다.
 2. `git log`와 `tasks.md`의 체크 상태로 어디까지 진행했는지 파악합니다.
 3. AGENTS.md의 검증 명령을 실행해 출발 상태를 확인합니다. 이미 깨져 있으면 새 작업보다 먼저 고칩니다. 원인이 이 기능 밖에 있으면 PM에게 올립니다.
-4. 첫 구현 커밋 전이면 통합 방식의 "시작"을 따릅니다. 기본 방식인지 PR 방식인지는 AGENTS.md의 선언으로 정합니다(`harness/integration/README.md`).
+4. 첫 구현 커밋 전이면 통합 방식의 "구현 시작"을 따릅니다. 기본 방식인지 PR 방식인지는 AGENTS.md의 선언으로 정합니다(`harness/integration/README.md`).
 
 ## 작업 루프
 
@@ -64,6 +64,7 @@
 1. 코드 리뷰 서브에이전트에게 기능 폴더와 커밋 범위(base는 통합 방식의 "리뷰 범위")를 넘겨 리뷰를 받습니다(`code-review.md`).
 2. 발견 사항을 처리합니다. 수정은 새 커밋으로 하고, 재리뷰와 종료 조건은 `code-review.md`를 따릅니다.
 3. 처리 결과를 `progress.md` 로그에 남깁니다. 리뷰받은 범위(`<base>..<HEAD>`)를 커밋 해시로 적습니다.
+4. 통합 방식의 "리뷰 범위"가 리뷰 뒤 할 일을 정하면 따릅니다.
 
 **리뷰 뒤 코드 변경:** 리뷰를 받은 뒤 PM 결정이나 QA 결함으로 코드를 바꾸면, 완료 보고나 QA 재보고 전에 바뀐 부분만 리뷰받습니다(ADR-0017). 범위는 마지막으로 리뷰받은 HEAD부터 새 HEAD까지입니다. 심각도와 재리뷰 규칙은 첫 리뷰와 같습니다. 리뷰 지적(MEDIUM, LOW)을 반영한 수정은 다시 리뷰받지 않습니다.
 
@@ -88,5 +89,5 @@ QA가 결함을 보고하면, 결함을 재현하는 테스트를 먼저 쓰고 
 - [Claude Code best practices](https://code.claude.com/docs/en/best-practices): 증거 요구, 두 번 고쳐도 안 되면 새로 시작
 - Huntley(Ralph loop): 임시 구현 금지 / 카카오페이: 파이프로 exit code 은폐, `git stash`로 공유 작업 트리 파괴 (`reports/` 조사 보고서 참고)
 - [Google eng-practices, LGTM With Comments](https://google.github.io/eng-practices/review/reviewer/speed.html), [GitHub, About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches): 리뷰 지적의 작은 수정은 다시 리뷰하지 않음, 마지막 push만 승인받는 절충(ADR-0017)
-- 커밋 위치, push 범위, 리뷰 base는 통합 방식을 따릅니다(ADR-0018, `harness/integration/`)
+- 커밋 위치, push 범위, 리뷰 base, CI 확인은 통합 방식을 따릅니다(ADR-0019, `harness/integration/`)
 - 이 하네스의 판단: 테스트 실패를 먼저 확인(Spec Kit 원문은 "테스트 먼저"까지만), 두 번이라는 횟수, 시나리오 체크포인트 단위 커밋
