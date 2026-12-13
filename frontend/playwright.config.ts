@@ -12,7 +12,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   // 기능 E2E가 같은 E2E DB를 비우고 채우므로 직렬로 실행한다.
   workers: 1,
-  reporter: "list",
+  // CI는 실패하면 playwright-report를 artifact로 올린다 (harness ADR-0019).
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: { baseURL: `http://localhost:${webPort}` },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: [

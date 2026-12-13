@@ -43,3 +43,6 @@
 - 2026-11-30 [상태 변경] 세팅 추가 수정 완료, 구현 역할 종료 / 구현
 - 2026-12-14 [상태 변경] CI 추가 시작. 방식: PR(AGENTS.md 선언), 기준 브랜치 `main`, 세팅 브랜치 `setup/ci`. plan.md "CI 추가", tasks.md 6단계 작성, 사용자 확인 대기 / 구현
 - 2026-12-14 [상태 변경] draft PR https://github.com/khghouse/loop-harness/pull/3 / 구현
+- 2026-12-14 [결정] 사용자 / plan.md "CI 추가" 계획을 승인. 판단 네 가지(CI에서만 html 보고서, Go와 npm 기본 캐시, 타임아웃 30분, 임시 실패 커밋으로 실패 경로 확인) 포함 / plan.md "CI 추가"
+- 2026-12-14 [상태 변경] 구현 / 출발 상태: Docker 데몬이 꺼져 있어 Docker Desktop을 켠 뒤 `scripts/check.sh` exit 0(41초, vitest 49 passed, Playwright 24 passed)
+- 2026-12-14 [상태 변경] 구현 / T019 `CI=1 npx playwright test` exit 0, `frontend/playwright-report/index.html` 생성. `CI` 없이 실행하면 exit 0, `playwright-report` 없음. `npm run lint`, `tsc --noEmit` exit 0. T020 action 네 개의 고정 SHA에서 `action.yml` 입력 이름(go-version-file, cache-dependency-path, node-version-file, cache, name, path, retention-days)을 확인

@@ -44,7 +44,7 @@
 
 ## 6단계: CI (2026-12-14 추가)
 
-- [ ] T019 CI에서 Playwright가 HTML 보고서를 남기게 합니다 `frontend/playwright.config.ts`. `CI=1`로 실행하면 `frontend/playwright-report/`가 생기는지 확인합니다
+- [X] T019 CI에서 Playwright가 HTML 보고서를 남기게 합니다 `frontend/playwright.config.ts`. `CI=1`로 실행하면 `frontend/playwright-report/`가 생기는지 확인합니다
 - [ ] T020 CI 워크플로를 만듭니다 `.github/workflows/check.yml`. draft PR에서 `check`가 통과하는지 확인합니다
 - [ ] T021 임시 실패 커밋으로 `check` 실패와 `playwright-report` artifact 업로드를 확인하고, 되돌리는 커밋을 push합니다
 - [ ] T022 AGENTS.md 검증 명령에 CI 줄을 더합니다
