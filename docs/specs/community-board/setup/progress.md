@@ -46,3 +46,4 @@
 - 2026-12-14 [결정] 사용자 / plan.md "CI 추가" 계획을 승인. 판단 네 가지(CI에서만 html 보고서, Go와 npm 기본 캐시, 타임아웃 30분, 임시 실패 커밋으로 실패 경로 확인) 포함 / plan.md "CI 추가"
 - 2026-12-14 [상태 변경] 구현 / 출발 상태: Docker 데몬이 꺼져 있어 Docker Desktop을 켠 뒤 `scripts/check.sh` exit 0(41초, vitest 49 passed, Playwright 24 passed)
 - 2026-12-14 [상태 변경] 구현 / T019 `CI=1 npx playwright test` exit 0, `frontend/playwright-report/index.html` 생성. `CI` 없이 실행하면 exit 0, `playwright-report` 없음. `npm run lint`, `tsc --noEmit` exit 0. T020 action 네 개의 고정 SHA에서 `action.yml` 입력 이름(go-version-file, cache-dependency-path, node-version-file, cache, name, path, retention-days)을 확인
+- 2026-12-14 [상태 변경] 구현 / T020 PR #3 커밋 `79fc0d4` CI run 49178066711 `check` success(4m2s, `scripts/check.sh` 단계 3m8s). 로컬 `gh run watch`는 네트워크 오류("no route to host")로 한 번 끊겨 다시 실행했습니다
