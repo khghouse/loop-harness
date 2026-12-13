@@ -13,6 +13,7 @@
 ## 검증 명령
 
 - 전체 검증: `scripts/check.sh`. 모든 검증을 차례로 실행하고, exit code 0이면 통과입니다. 완료 판정은 이 명령의 exit code로 합니다.
+- CI: `.github/workflows/check.yml`이 main으로 가는 PR과 main push에서 `scripts/check.sh`를 실행합니다(job `check`). 실패하면 Playwright 보고서가 artifact `playwright-report`로 올라갑니다.
 - 필요한 것: Docker 데몬, Go(`backend/go.mod`), Node.js(`.node-version`, fnm), Playwright 브라우저(`cd frontend && npx playwright install chromium`).
 - DB: `docker compose up -d --wait`. 개발 DB `community_board`, 테스트 DB `community_board_test`(`go test`), E2E DB `community_board_e2e`(Playwright). 이미 있는 볼륨에 없는 DB는 `scripts/check.sh`가 만듭니다.
 - 코드 생성: `cd backend && go generate ./...`, `cd frontend && npm run generate:api`. 생성된 코드는 고치지 않고 원본(계약, SQL)을 고친 뒤 다시 생성해 커밋합니다.
