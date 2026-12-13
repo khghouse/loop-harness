@@ -42,3 +42,4 @@
 - 2026-11-30 [상태 변경] 구현 / E2E DB 추가 확인: 기존 볼륨(DB `community_board`, `community_board_test`만 있음)에서 `scripts/check.sh` exit 0, 마이그레이션 단계는 세 DB 대상, Playwright 2 passed. 실행 뒤 `pg_database`에 `community_board_e2e`가 생겼습니다. `npx playwright test` 실행 중 `pg_stat_activity`의 client backend 연결은 `community_board_e2e|1`뿐이었습니다(playwright exit 0). tasks.md T007, T013 경로 정정. 볼륨은 지우지 않았습니다
 - 2026-11-30 [상태 변경] 세팅 추가 수정 완료, 구현 역할 종료 / 구현
 - 2026-12-14 [상태 변경] CI 추가 시작. 방식: PR(AGENTS.md 선언), 기준 브랜치 `main`, 세팅 브랜치 `setup/ci`. plan.md "CI 추가", tasks.md 6단계 작성, 사용자 확인 대기 / 구현
+- 2026-12-14 [상태 변경] draft PR https://github.com/khghouse/loop-harness/pull/3 / 구현
