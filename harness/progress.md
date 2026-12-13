@@ -13,7 +13,8 @@
 - 첫 기능 `post-reading`(CB-US-1, CB-US-2)이 기능 사이클(명세 → QA 케이스 → 구현 → 코드 리뷰 → QA 검증 → 사용자 확인)을 한 바퀴 돌았습니다. 2026-12-08 완료.
 - 두 번째 기능 `member-auth`(CB-US-3, CB-US-4)가 2026-12-10에 완료됐습니다(0fd1763, 검증 대상 9ac25da). QA는 1회차(ccf7ffd)에서 차단 결함 QC-013을 찾았고, 수정 뒤 2회차(9ac25da)에서 QC-001~QC-031을 모두 통과시켰습니다. 시안 차이(QC-029, QC-030)는 사용자 결정 CB-D-021로 정했습니다. 역할 표는 PM이 종료로 바꿨고, QA worktree는 정리됐습니다.
 - 하네스 ADR은 0019까지 있습니다.
-- main은 PR로만 받습니다(ADR-0019). 적용 순서: 1) 이 변경의 하네스 PR 머지, 2) 사용자가 main ruleset 켜기(필수 상태 검사 없이), 3) 구현 역할의 CI 워크플로 PR, 4) 사용자가 `check`를 필수 상태 검사로 추가, 5) CB-US-5 시작.
+- main은 PR로만 받습니다(ADR-0019). 적용 순서: 1) 하네스 PR 머지(khghouse/loop-harness#1, 2026-12-14 완료), 2) 사용자가 main ruleset 켜기(필수 상태 검사 없이), 3) 구현 역할의 CI 워크플로 PR(`setup/ci`, `harness/integration/pr.md` "세팅 작업"), 4) 사용자가 `check`를 필수 상태 검사로 추가, 5) CB-US-5 시작.
+- ruleset은 사용자가 미뤘습니다(2026-12-14). 켜기 전까지 GitHub가 main push를 막지 않으므로, 에이전트는 `AGENTS.md`의 "main은 PR로만 받습니다"를 지켜야 합니다. 3번은 ruleset 없이 먼저 진행합니다.
 
 ## 다음 기능에서 확인할 것
 

@@ -10,7 +10,7 @@
 
 ## 누가 하는가
 
-구현 역할(`harness/roles/dev.md`)이 계획을 쓰고, 사용자의 확인을 받은 뒤 실행합니다.
+구현 역할(`harness/roles/dev.md`)이 계획을 쓰고, 사용자의 확인을 받은 뒤 실행합니다. 브랜치와 반영은 통합 방식의 "세팅 작업"(`harness/integration/README.md`)을 따릅니다.
 
 ## 위치
 

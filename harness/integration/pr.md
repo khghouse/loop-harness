@@ -46,6 +46,17 @@
 
 사용자가 머지를 알리면 PM이 `git switch <기준 브랜치>`, `git pull --ff-only`, `git branch -d feature/<기능 폴더 이름>`을 실행합니다. 원격 브랜치는 사용자가 지웁니다.
 
+## 세팅 작업
+
+기능이 아닌 세팅 작업(`harness/specs/setup/README.md`)은 명세 PR 없이 PR 하나로 올립니다. PM이 없으므로 기능에서 PM이 하던 일은 구현 역할이 합니다.
+
+1. 구현 역할이 `git switch <기준 브랜치>`, `git pull --ff-only`를 실행하고 `git switch -c setup/<주제>`로 세팅 브랜치를 만듭니다. 공유 체크아웃에 커밋되지 않은 변경이 있거나 다른 브랜치가 진행 중이면 만들지 않고 사용자에게 올립니다.
+2. 세팅 계획(`plan.md`, `tasks.md`)을 고쳐 커밋하고, `git push -u origin setup/<주제>`와 `gh pr create --draft --base <기준 브랜치>`로 draft PR을 엽니다. PR URL을 세팅 폴더의 `progress.md` 로그에 적습니다.
+3. 사용자에게 계획을 대화로 확인받은 뒤 구현합니다.
+4. 리뷰 범위와 검증 대상은 기능과 같습니다. QA 역할은 없습니다.
+5. 완료 정의를 모두 확인하면 완료 기록을 커밋하고 push한 뒤, CI가 통과한 것을 확인하고 사용자에게 머지를 요청합니다. 사용자가 머지하면 세팅이 완료됩니다.
+6. 사용자가 머지를 알리면 구현 역할이 "정리"와 같은 명령으로 `setup/<주제>`를 지웁니다.
+
 ## CI
 
 - CI는 기준 브랜치로 가는 PR과 기준 브랜치 push에서 `scripts/check.sh`를 실행합니다. 로컬 검증과 같은 명령입니다.
@@ -66,5 +77,5 @@
 - [Software Engineering at Google, 10장](https://abseil.io/resources/swe-book/html/ch10.html): 승인된 설계 문서로 작업을 시작합니다
 - [DORA, Trunk-based development](https://dora.dev/capabilities/trunk-based-development/): 짧게 사는 브랜치
 - [claude-code-action, security.md](https://github.com/anthropics/claude-code-action/blob/main/docs/security.md): 외부 기여자 입력은 처리하기 전에 원문을 검토합니다
-- 이 하네스의 판단: 브랜치 이름 `spec/<기능 폴더 이름>`과 `feature/<기능 폴더 이름>`, PM이 기능 브랜치와 draft PR을 만드는 것, 명세 PR을 열 때 상태를 `확정`으로 바꾸는 것, 공유 체크아웃을 기능 브랜치로 바꾸는 것, 완료 처리를 PR 안에서 하는 것, PM이 로컬 정리를 맡는 것, 개인 프로젝트에서 PR 코멘트를 남기지 않는 것
+- 이 하네스의 판단: 브랜치 이름 `spec/<기능 폴더 이름>`, `feature/<기능 폴더 이름>`, `setup/<주제>`, 세팅 작업을 PR 하나로 올리고 PM 몫을 구현 역할이 맡는 것, PM이 기능 브랜치와 draft PR을 만드는 것, 명세 PR을 열 때 상태를 `확정`으로 바꾸는 것, 공유 체크아웃을 기능 브랜치로 바꾸는 것, 완료 처리를 PR 안에서 하는 것, PM이 로컬 정리를 맡는 것, 개인 프로젝트에서 PR 코멘트를 남기지 않는 것
 - 관련: ADR-0019(대체한 ADR-0018 포함)
