@@ -63,13 +63,32 @@ test("등록하면 새 글의 상세로 이동하고 목록 맨 위에 보인다
   await page.waitForLoadState("networkidle");
   expect(viewCount(4)).toBe(1);
 
-  // replace 이동이라 뒤로 가면 작성 화면이 아니라 목록이다.
+  // replace 이동이라 뒤로 가면 작성 화면이 아니라 목록이다. 새로고침 없이 돌아간 목록에도 새 글이 맨 위에 있다(QC-003).
   await page.goBack();
   await expect(page).toHaveURL(/:\d+\/$/);
+  await expect(page.getByRole("row").nth(1).getByRole("link")).toHaveText("북한산 둘레길 후기", { timeout: 1000 });
   expect(viewCount(4)).toBe(1);
+});
 
-  await page.goto("/");
-  await expect(page.getByRole("row").nth(1).getByRole("link")).toHaveText("북한산 둘레길 후기");
+test("등록한 뒤 머리글로 연 목록에 새 글이 바로 보인다", async ({ page }) => {
+  insertMember(email, nickname);
+  await logIn(page, email, nickname);
+  await expect(page.getByText("아직 게시글이 없어요")).toBeVisible();
+
+  await page.getByRole("link", { name: "글쓰기" }).click();
+  await expect(page).toHaveURL(/\/posts\/new$/);
+  await titleInput(page).fill("첫 글");
+  await bodyInput(page).fill("내용");
+  await submitButton(page).click();
+  await expect(page).toHaveURL(/\/posts\/1$/);
+  await expect(page.getByRole("article")).toContainText("조회 1");
+
+  await page.getByRole("link", { name: "COMMUNITY" }).click();
+  await expect(page).toHaveURL(/:\d+\/$/);
+  // 이전 목록이 잠깐 보였다가 바뀌지 않고 바로 새 글이 보인다(QC-003).
+  await expect(page.getByRole("row").nth(1).getByRole("link")).toHaveText("첫 글", { timeout: 1000 });
+  await page.waitForLoadState("networkidle");
+  expect(viewCount(1)).toBe(1);
 });
 
 test("제목이나 내용을 비우면 안내가 보이고 등록되지 않는다", async ({ page }) => {

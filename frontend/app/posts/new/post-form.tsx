@@ -41,7 +41,9 @@ export function PostForm() {
     try {
       const { data, error, response } = await browserApi.POST("/posts", { body: { title, body } });
       if (response.status === 201 && data) {
-        // 뒤로 가면 목록으로 가도록 기록을 바꾼다. 상세를 한 번만 부르도록 새로 고치지 않는다(plan.md 3절 "등록 성공").
+        // 남아 있는 목록에 새 글이 보이도록 이동 전에 클라이언트 캐시를 비운다(QC-003). 상세는 이동 뒤 새로 고치지 않아 한 번만 부른다.
+        router.refresh();
+        // 뒤로 가면 목록으로 가도록 기록을 바꾼다(plan.md 3절 "등록 성공").
         router.replace(`/posts/${data.id}`);
         return;
       }
