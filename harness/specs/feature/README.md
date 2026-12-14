@@ -48,7 +48,7 @@
 4. 설계 전 규칙 점검을 합니다. AGENTS.md와 수락된 ADR에 어긋나는 설계는 하지 않습니다.
 5. `data-model.md`를 씁니다. 엔티티는 프로젝트 스펙의 핵심 엔티티에서 가져오고, 필드 제약마다 근거 요구사항 ID를 적습니다.
 6. 외부 인터페이스가 있으면 프로젝트의 계약 파일 `docs/specs/<project>/contracts/<resource>.yaml`에 경로를 추가하거나 고칩니다. 파일이 없으면 만듭니다. 계약 폴더에 진입 파일이 있으면, 새 리소스 파일의 경로를 그 파일의 주석대로 거기에도 등록합니다. 추가하거나 고친 경로는 `plan.md`의 "API 계약" 표에 적습니다.
-7. `quickstart.md`를 씁니다. 다루는 시나리오마다 실행 방법과 기대 결과를 적습니다.
+7. `quickstart.md`를 씁니다. 다루는 시나리오마다 실행 방법과 기대 결과를 적습니다. 데이터 준비는 개발 DB를 비우지 않습니다. 검증 전용 DB(`<개발 DB 이름>_quickstart`)를 만들고 마이그레이션한 뒤 비워서 쓰고, 서버도 그 DB로 띄웁니다. 개발 DB에는 사용자가 쓰는 데이터가 있고, 비우는 명령은 권한 검사에 막힙니다.
 8. 설계 후 규칙 점검을 다시 합니다. 위반을 피할 수 없으면 복잡도 기록에 이유를 적습니다.
 9. `tasks.md`를 씁니다.
 10. 프로젝트 스펙과 다시 대조하고, "완료 전 점검"을 한 항목씩 실행합니다.
@@ -130,4 +130,4 @@
 - [Spec Kit plan 명령](https://raw.githubusercontent.com/github/spec-kit/main/templates/commands/plan.md): data-model, contracts, quickstart의 내용
 - [Spec Kit tasks 명령](https://raw.githubusercontent.com/github/spec-kit/main/templates/commands/tasks.md): 시나리오별 묶음, 파일 경로, `Entity.field` 인용
 - [OpenAPI best practices](https://learn.openapis.org/best-practices): 정보 중복 금지
-- 이 하네스의 판단: 기능 폴더에 `spec.md`를 두지 않음(ADR-0006), `research.md` 대신 `docs/decisions/` ADR(ADR-0001), Constitution Check 대신 AGENTS.md와 ADR로 점검, 테스트 필수(Spec Kit은 선택), 관련 화면 섹션, 데이터 모델의 근거 열
+- 이 하네스의 판단: 기능 폴더에 `spec.md`를 두지 않음(ADR-0006), `research.md` 대신 `docs/decisions/` ADR(ADR-0001), Constitution Check 대신 AGENTS.md와 ADR로 점검, 테스트 필수(Spec Kit은 선택), 관련 화면 섹션, 데이터 모델의 근거 열, quickstart가 개발 DB 대신 검증 전용 DB를 쓰는 것(post-writing에서 개발 DB `TRUNCATE`가 권한 검사에 막힘)

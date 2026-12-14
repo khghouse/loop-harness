@@ -66,7 +66,7 @@
 3. 처리 결과를 `progress.md` 로그에 남깁니다. 리뷰받은 범위(`<base>..<HEAD>`)를 커밋 해시로 적습니다.
 4. 통합 방식의 "리뷰 범위"가 리뷰 뒤 할 일을 정하면 따릅니다.
 
-**리뷰 뒤 코드 변경:** 리뷰를 받은 뒤 PM 결정이나 QA 결함으로 코드를 바꾸면, 완료 보고나 QA 재보고 전에 바뀐 부분만 리뷰받습니다(ADR-0017). 범위는 마지막으로 리뷰받은 HEAD부터 새 HEAD까지입니다. 심각도와 재리뷰 규칙은 첫 리뷰와 같습니다. 리뷰 지적(MEDIUM, LOW)을 반영한 수정은 다시 리뷰받지 않습니다.
+**리뷰 뒤 코드 변경:** 리뷰를 받은 뒤 코드(테스트 코드 포함)를 바꾸면, 이유(PM 결정, QA 결함, CI 실패 등)와 상관없이 완료 보고나 QA 재보고 전에 바뀐 부분만 리뷰받습니다(ADR-0021). 범위는 마지막으로 리뷰받은 HEAD부터 새 HEAD까지입니다. 심각도와 재리뷰 규칙은 첫 리뷰와 같습니다. 리뷰 지적(MEDIUM, LOW)을 반영한 수정과 문서만 바꾼 커밋은 다시 리뷰받지 않습니다.
 
 ## 완료 보고
 
@@ -88,6 +88,6 @@ QA가 결함을 보고하면, 결함을 재현하는 테스트를 먼저 쓰고 
 - [Anthropic, Harness design for long-running apps](https://www.anthropic.com/engineering/harness-design-long-running-apps): 자기 평가는 믿을 수 없습니다
 - [Claude Code best practices](https://code.claude.com/docs/en/best-practices): 증거 요구, 두 번 고쳐도 안 되면 새로 시작
 - Huntley(Ralph loop): 임시 구현 금지 / 카카오페이: 파이프로 exit code 은폐, `git stash`로 공유 작업 트리 파괴 (`reports/` 조사 보고서 참고)
-- [Google eng-practices, LGTM With Comments](https://google.github.io/eng-practices/review/reviewer/speed.html), [GitHub, About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches): 리뷰 지적의 작은 수정은 다시 리뷰하지 않음, 마지막 push만 승인받는 절충(ADR-0017)
+- [Google eng-practices, LGTM With Comments](https://google.github.io/eng-practices/review/reviewer/speed.html), [GitHub, About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches): 리뷰 지적의 작은 수정은 다시 리뷰하지 않음, 마지막 push만 승인받는 절충(ADR-0021)
 - 커밋 위치, push 범위, 리뷰 base, CI 확인은 통합 방식을 따릅니다(ADR-0020, `harness/integration/`)
 - 이 하네스의 판단: 테스트 실패를 먼저 확인(Spec Kit 원문은 "테스트 먼저"까지만), 두 번이라는 횟수, 시나리오 체크포인트 단위 커밋
