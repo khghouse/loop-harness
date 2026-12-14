@@ -65,9 +65,9 @@
 
 ## 9단계: frontend 테스트 규칙 (2026-12-15 추가)
 
-- [ ] T031 eslint-plugin-playwright, eslint-plugin-better-tailwindcss를 `frontend` devDependencies에 넣습니다. ADR-0010이 수락되면 인덱스와 `docs/tech-stack.md` "개발 도구" 표에 반영합니다
-- [ ] T032 `frontend/eslint.config.mjs`에 `playwright.configs["flat/recommended"]`를 `e2e/**`로 넣고, `npm run lint`가 오류와 경고 없이 통과하게 e2e를 고칩니다
-- [ ] T033 `post-write.spec.ts` `gotoForm`을 "글쓰기" 클릭 경로로 바꾸고, 조회수 확인 3곳(`post-write.spec.ts` 2곳, `login.spec.ts` 1곳)에 이유가 적힌 disable 주석을 둡니다. `--repeat-each 10`으로 확인합니다
+- [X] T031 eslint-plugin-playwright, eslint-plugin-better-tailwindcss를 `frontend` devDependencies에 넣습니다. ADR-0010이 수락되면 인덱스와 `docs/tech-stack.md` "개발 도구" 표에 반영합니다
+- [X] T032 `frontend/eslint.config.mjs`에 `playwright.configs["flat/recommended"]`를 `e2e/**`로 넣고, `npm run lint`가 오류와 경고 없이 통과하게 e2e를 고칩니다
+- [X] T033 `post-write.spec.ts` `gotoForm`을 "글쓰기" 클릭 경로로 바꾸고, 조회수 확인 3곳(`post-write.spec.ts` 2곳, `login.spec.ts` 1곳)에 이유가 적힌 disable 주석을 둡니다. `--repeat-each 10`으로 확인합니다
 - [ ] T034 `app/globals.css` `@theme`에 줄 높이 토큰을 더하고 `post-form.tsx`의 `leading-[1.7]`을 바꿉니다. `no-restricted-classes`로 임의 값을 막고, 일부러 넣은 임의 값과 괄호 형태로 실패를 확인한 뒤 되돌립니다. `frontend/AGENTS.md` 스타일 문장을 바꿉니다
 - [ ] T035 `follow-ups.md`의 세 항목 상태를 "처리함(<PR>)"으로 바꿉니다
 - [ ] T036 `scripts/check.sh` exit 0, draft PR에서 `check`가 통과하는지 확인합니다

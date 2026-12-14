@@ -41,6 +41,8 @@ Go API 서버(`backend/`)와 Next.js 웹 앱(`frontend/`)을 한 저장소에 �
 | 백엔드 포맷과 정적 분석 | `gofmt`, `go vet` | Go 표준 | docs ADR-0005 |
 | 백엔드 린트 | golangci-lint | 2.15 | docs ADR-0005 |
 | 프론트엔드 린트 | ESLint | 9.39 (`create-next-app` 기본값) | docs ADR-0005 |
+| E2E 린트 | eslint-plugin-playwright | 2.12 | docs ADR-0010 |
+| Tailwind 클래스 린트 | eslint-plugin-better-tailwindcss | 4.12 | docs ADR-0010 |
 | 로컬 DB 실행 | Docker Compose | — | docs ADR-0002 |
 | Node.js 버전 관리 | fnm | — | docs ADR-0001 |
 

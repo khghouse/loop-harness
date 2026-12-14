@@ -26,18 +26,18 @@ function submitButton(page: Page) {
   return page.getByRole("button", { name: "등록" });
 }
 
-// 작성 화면을 주소로 연다. 하이드레이션 전에 넣은 값은 React가 지우므로 스크립트 로드가 끝날 때까지 기다린다.
-async function gotoForm(page: Page) {
-  await page.goto("/posts/new");
-  await page.waitForLoadState("networkidle");
+// 목록의 글쓰기를 눌러 작성 화면을 연다.
+async function clickWrite(page: Page) {
+  await page.getByRole("link", { name: "글쓰기" }).click();
+  await expect(page).toHaveURL(/\/posts\/new$/);
   await expect(page.getByRole("heading", { level: 1, name: "글 작성" })).toBeVisible();
 }
 
-// 목록을 열지 않고 작성 화면으로 바로 간다.
+// 로그인한 뒤 도착한 목록에서 작성 화면을 연다.
 async function openForm(page: Page) {
   insertMember(email, nickname);
   await logIn(page, email, nickname);
-  await gotoForm(page);
+  await clickWrite(page);
 }
 
 test("등록하면 새 글의 상세로 이동하고 목록 맨 위에 보인다", async ({ page }) => {
@@ -57,9 +57,10 @@ test("등록하면 새 글의 상세로 이동하고 목록 맨 위에 보인다
   const article = page.getByRole("article");
   await expect(article.getByRole("heading", { level: 1, name: "북한산 둘레길 후기" })).toBeVisible();
   await expect(article).toContainText(nickname);
-  expect(await article.getByText("첫 줄").innerText()).toBe("첫 줄\n둘째 줄");
+  await expect(article.getByText("첫 줄")).toHaveText(/^첫 줄\n둘째 줄$/, { useInnerText: true });
   await expect(article).toContainText("조회 1");
   // 상세를 한 번만 불러 조회수가 1이다(plan.md 3절 "등록 성공").
+  // eslint-disable-next-line playwright/no-networkidle -- 두 번째 요청이 "없음"을 보려면 남은 요청이 끝나기를 기다려야 한다. 기다릴 화면 변화가 없다.
   await page.waitForLoadState("networkidle");
   expect(viewCount(4)).toBe(1);
 
@@ -87,6 +88,7 @@ test("등록한 뒤 머리글로 연 목록에 새 글이 바로 보인다", asy
   await expect(page).toHaveURL(/:\d+\/$/);
   // 이전 목록이 잠깐 보였다가 바뀌지 않고 바로 새 글이 보인다(QC-003).
   await expect(page.getByRole("row").nth(1).getByRole("link")).toHaveText("첫 글", { timeout: 1000 });
+  // eslint-disable-next-line playwright/no-networkidle -- 목록이 상세를 다시 부르지 않음(조회수 그대로)을 보려면 남은 요청이 끝나기를 기다려야 한다. 기다릴 화면 변화가 없다.
   await page.waitForLoadState("networkidle");
   expect(viewCount(1)).toBe(1);
 });
@@ -146,7 +148,8 @@ test("제목은 50자, 내용은 5,000자를 넘겨 입력할 수 없다", async
   await expect(page.getByRole("article").getByRole("heading", { level: 1 })).toHaveText("가".repeat(50));
 
   // 이모지 하나는 코드 포인트 하나라 1자로 센다.
-  await gotoForm(page);
+  await page.getByRole("link", { name: "목록으로" }).click();
+  await clickWrite(page);
   await titleInput(page).fill("🏔".repeat(51));
   await expect(titleInput(page)).toHaveValue("🏔".repeat(50));
   await expect(page.getByText("50 / 50", { exact: true })).toBeVisible();
