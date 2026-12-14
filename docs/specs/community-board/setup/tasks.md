@@ -63,9 +63,19 @@
 - [X] T029 AGENTS.md 검증 명령을 고칩니다
 - [X] T030 worktree에서 `scripts/check.sh`가 컨테이너를 다시 만들지 않고 통과하는지, 그동안 공유 체크아웃의 실행이 기다리는지 확인합니다. draft PR에서 `check`가 통과하는지 확인합니다
 
+## 9단계: frontend 테스트 규칙 (2026-12-15 추가)
+
+- [X] T031 eslint-plugin-playwright, eslint-plugin-better-tailwindcss를 `frontend` devDependencies에 넣습니다. ADR-0010이 수락되면 인덱스와 `docs/tech-stack.md` "개발 도구" 표에 반영합니다
+- [X] T032 `frontend/eslint.config.mjs`에 `playwright.configs["flat/recommended"]`를 `e2e/**`로 넣고, `npm run lint`가 오류와 경고 없이 통과하게 e2e를 고칩니다
+- [X] T033 `post-write.spec.ts` `gotoForm`을 "글쓰기" 클릭 경로로 바꾸고, 조회수 확인 3곳(`post-write.spec.ts` 2곳, `login.spec.ts` 1곳)에 이유가 적힌 disable 주석을 둡니다. `--repeat-each 10`으로 확인합니다
+- [X] T034 `app/globals.css` `@theme`에 줄 높이 토큰을 더하고 `post-form.tsx`의 `leading-[1.7]`을 바꿉니다. `no-restricted-classes`로 임의 값을 막고, 일부러 넣은 임의 값과 괄호 형태로 실패를 확인한 뒤 되돌립니다. `frontend/AGENTS.md` 스타일 문장을 바꿉니다
+- [X] T035 `follow-ups.md`의 세 항목 상태를 "처리함(<PR>)"으로 바꿉니다
+- [X] T036 `scripts/check.sh` exit 0, draft PR에서 `check`가 통과하는지 확인합니다
+
 ## 의존성과 실행 순서
 
-- 확인 → 루트와 DB → 백엔드 → 프론트엔드 → 검증 명령과 문서 → CI → CI 문서 전용 빠른 경로 → worktree 실행과 검증 잠금
+- 확인 → 루트와 DB → 백엔드 → 프론트엔드 → 검증 명령과 문서 → CI → CI 문서 전용 빠른 경로 → worktree 실행과 검증 잠금 → frontend 테스트 규칙
+- T032, T034는 T031의 플러그인을 씁니다. T032와 T034는 같은 `eslint.config.mjs`를 고치므로 차례로 합니다. T033은 T032의 린트로 확인합니다.
 - T030은 T027, T028을 씁니다.
 - T026은 T024의 워크플로를 씁니다.
 - T020은 T019의 보고서 경로를 씁니다. T021은 T020의 워크플로를 씁니다.
@@ -107,5 +117,15 @@ worktree 실행과 검증 잠금 (2026-12-15):
 - [X] worktree에서 `scripts/check.sh`가 컨테이너를 다시 만들지 않고 exit code 0으로 끝납니다
 - [X] draft PR에서 `check`가 통과합니다
 - [X] AGENTS.md 검증 명령을 고쳤습니다
+- [X] 위 항목마다 실행한 명령과 출력을 증거로 남겼습니다
+- [X] 사용자가 확인했습니다
+
+frontend 테스트 규칙 (2026-12-15):
+
+- [X] `scripts/check.sh`가 exit code 0으로 끝납니다
+- [X] `frontend/e2e`에 `networkidle`이 없거나, 남은 곳마다 이유가 적힌 disable 주석이 있습니다
+- [X] `frontend/app`에 임의 값 클래스가 없고, 일부러 넣은 임의 값이 린트에서 실패하는 것을 확인한 뒤 되돌렸습니다
+- [X] `frontend/AGENTS.md`가 200줄 이하입니다
+- [X] draft PR에서 `check`가 통과합니다
 - [X] 위 항목마다 실행한 명령과 출력을 증거로 남겼습니다
 - [X] 사용자가 확인했습니다

@@ -25,7 +25,7 @@ test("상세에 들어가면 항목이 보이고 조회수가 1 오른다", asyn
   await expect(article.getByText("2026.11.01 10:00", { exact: true })).toBeVisible();
   await expect(article).toContainText("조회 11");
   // 본문의 줄바꿈을 유지한다.
-  expect(await article.getByText("본문 첫 줄").innerText()).toBe("본문 첫 줄\n본문 둘째 줄");
+  await expect(article.getByText("본문 첫 줄")).toHaveText(/^본문 첫 줄\n본문 둘째 줄$/, { useInnerText: true });
   await expect(page.getByRole("link", { name: "목록으로" })).toHaveAttribute("href", "/");
   expect(viewCount(1)).toBe(11);
 });
