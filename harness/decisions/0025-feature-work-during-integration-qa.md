@@ -36,6 +36,7 @@ P1 통합 검증(`qa/p1`)을 시작하면서, 검증하는 동안 다음 기능(
 - **기능 개발:** 통합 검증 중에도 PM은 다음 기능의 명세를 시작하고, 기능 PR 흐름(ADR-0020)을 그대로 따릅니다. 기능 PR의 머지도 미루지 않습니다.
 - **결함 수정 브랜치:** 구현 역할이 `fix/<주제>`를 공유 체크아웃이 아니라 자기 worktree(`.claude/worktrees/fix-<주제>`)에서 `origin/main`으로 만듭니다. 이 worktree에서 고치고 `scripts/check.sh`를 돌립니다. ADR-0023의 "결함 수정" 중 브랜치를 만드는 곳만 바꿉니다.
 - **재검증:** ADR-0023 그대로 QA가 수정 머지 뒤 `origin/main`을 검증 브랜치에 합치고 그 main 커밋으로 재검증합니다. 그 사이 머지된 다른 기능의 코드도 함께 들어옵니다. 영향 분석(이전 검증 main 커밋과 새 main 커밋의 diff)이 그 변경을 잡아 재검증 범위를 넓힙니다. 통합 검증의 결과는 마지막으로 검증한 main 커밋의 상태입니다.
+- **적용 조건:** 이 결정은 릴리스 버전을 따로 관리하지 않는 프로젝트(배포가 없거나, main을 곧바로 배포)에 맞습니다. 정해진 버전을 내보내거나(앱 스토어, 설치형, 납품) 여러 버전을 함께 유지하는 프로젝트는 검증한 커밋에 다른 기능이 섞이면 안 되므로 릴리스 브랜치 방식(고정 커밋에서 브랜치를 떼고, 수정은 main에 넣은 뒤 cherry-pick)이 맞습니다. 그 절차는 그런 프로젝트에 이 하네스를 쓸 때 새 ADR로 정합니다. 그 전까지 그런 프로젝트에서는 통합 검증을 시작하기 전에 사용자에게 올립니다.
 - **통합 검증 QA의 실행 환경:** 기능 QA와 겹치지 않게 포트 3200(프론트엔드), 8280(백엔드)과 DB `community_board_qa_<묶음>`을 씁니다.
 
 세팅 작업으로 넣을 요구 사항:
@@ -51,6 +52,7 @@ P1 통합 검증(`qa/p1`)을 시작하면서, 검증하는 동안 다음 기능(
 - 좋은 점: 통합 검증 동안 기능 개발이 멈추지 않습니다.
 - 좋은 점: 재검증 절차가 ADR-0023 그대로입니다. 브랜치 종류도 늘지 않습니다.
 - 나쁜 점: 수정 전에 다른 기능이 main에 머지되면, 재검증 대상에 그 기능의 코드가 섞여 범위가 넓어집니다. 그 기능의 결함이 통합 검증에서 나올 수 있습니다. 그 결함도 같은 방식으로 `[이슈]`로 남기고, 원인 기능을 함께 적습니다.
+- 나쁜 점: 버전을 내보내는 프로젝트에는 그대로 쓸 수 없습니다. 릴리스 브랜치 절차는 아직 없습니다.
 - 나쁜 점: 수정 worktree는 의존성을 새로 설치해야 합니다(`scripts/check.sh`가 `node_modules`가 없으면 `npm ci`를 실행합니다).
 - 나쁜 점: 여러 세션이 `scripts/check.sh`를 돌리면 잠금 때문에 기다립니다.
 
@@ -83,7 +85,8 @@ P1 통합 검증(`qa/p1`)을 시작하면서, 검증하는 동안 다음 기능(
 - [Trunk-Based Development, Release from trunk](https://trunkbaseddevelopment.com/release-from-trunk/): 자주 릴리스하는 팀은 릴리스 브랜치 없이 trunk에서 고쳐 앞으로 나아감
 - [A successful Git branching model (nvie)](https://nvie.com/posts/a-successful-git-branching-model/): 릴리스 브랜치에는 새 기능을 넣지 않고, 다음 기능은 develop에서 이어 감
 - [Martin Fowler, Patterns for Managing Source Code Branches](https://martinfowler.com/articles/branching-patterns.html): Release Branch는 안정화가 필요할 때 둠. 통합을 미룰수록 위험이 커짐(Integration Frequency)
+- [GitLab Flow](https://about.gitlab.com/topics/version-control/what-is-gitlab-flow/): 공개 API가 있는 팀은 여러 버전을 유지해야 할 수 있음(적용 조건의 근거)
 - [Claude Code, Run parallel sessions with worktrees](https://code.claude.com/docs/en/worktrees): 병행 세션은 세션마다 worktree. worktree마다 개발 환경을 새로 준비해야 함
 - 확인하지 못한 것: Fowler 글은 Release Branch, Release-Ready Mainline 절을 원문 대신 요약으로만 읽었습니다
-- 이 하네스의 판단: 재검증을 최신 main으로 하는 것, 통합 검증 QA의 포트와 DB, `scripts/check.sh` 잠금 방식
+- 이 하네스의 판단: 재검증을 최신 main으로 하는 것, 적용 조건을 릴리스 버전 관리 여부로 나누는 것, 통합 검증 QA의 포트와 DB, `scripts/check.sh` 잠금 방식
 - 관련: ADR-0020(기능 PR), ADR-0021(재검증 범위), ADR-0023(이 ADR이 "결함 수정"의 브랜치 위치와 "통합 검증 중에는 새 기능을 시작하지 않습니다"를 바꿈), 가이드 `harness/integration/pr.md` "통합 검증", `harness/roles/qa.md` "통합 검증"
