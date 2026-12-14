@@ -70,7 +70,7 @@
 - [X] T033 `post-write.spec.ts` `gotoForm`을 "글쓰기" 클릭 경로로 바꾸고, 조회수 확인 3곳(`post-write.spec.ts` 2곳, `login.spec.ts` 1곳)에 이유가 적힌 disable 주석을 둡니다. `--repeat-each 10`으로 확인합니다
 - [X] T034 `app/globals.css` `@theme`에 줄 높이 토큰을 더하고 `post-form.tsx`의 `leading-[1.7]`을 바꿉니다. `no-restricted-classes`로 임의 값을 막고, 일부러 넣은 임의 값과 괄호 형태로 실패를 확인한 뒤 되돌립니다. `frontend/AGENTS.md` 스타일 문장을 바꿉니다
 - [X] T035 `follow-ups.md`의 세 항목 상태를 "처리함(<PR>)"으로 바꿉니다
-- [ ] T036 `scripts/check.sh` exit 0, draft PR에서 `check`가 통과하는지 확인합니다
+- [X] T036 `scripts/check.sh` exit 0, draft PR에서 `check`가 통과하는지 확인합니다
 
 ## 의존성과 실행 순서
 
@@ -122,10 +122,10 @@ worktree 실행과 검증 잠금 (2026-12-15):
 
 frontend 테스트 규칙 (2026-12-15):
 
-- [ ] `scripts/check.sh`가 exit code 0으로 끝납니다
-- [ ] `frontend/e2e`에 `networkidle`이 없거나, 남은 곳마다 이유가 적힌 disable 주석이 있습니다
-- [ ] `frontend/app`에 임의 값 클래스가 없고, 일부러 넣은 임의 값이 린트에서 실패하는 것을 확인한 뒤 되돌렸습니다
-- [ ] `frontend/AGENTS.md`가 200줄 이하입니다
-- [ ] draft PR에서 `check`가 통과합니다
-- [ ] 위 항목마다 실행한 명령과 출력을 증거로 남겼습니다
+- [X] `scripts/check.sh`가 exit code 0으로 끝납니다
+- [X] `frontend/e2e`에 `networkidle`이 없거나, 남은 곳마다 이유가 적힌 disable 주석이 있습니다
+- [X] `frontend/app`에 임의 값 클래스가 없고, 일부러 넣은 임의 값이 린트에서 실패하는 것을 확인한 뒤 되돌렸습니다
+- [X] `frontend/AGENTS.md`가 200줄 이하입니다
+- [X] draft PR에서 `check`가 통과합니다
+- [X] 위 항목마다 실행한 명령과 출력을 증거로 남겼습니다
 - [ ] 사용자가 확인했습니다
