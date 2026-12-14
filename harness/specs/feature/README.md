@@ -97,6 +97,7 @@
 
 - 완료는 `tasks.md`의 "완료 정의"로만 판정합니다. 시나리오 단위와 기능 단위 두 가지가 있습니다.
 - 프로젝트 스펙의 수용 시나리오마다 그것을 검증하는 테스트를 하나 이상 연결합니다. `tasks.md`의 "수용 시나리오와 테스트" 표에 빠진 시나리오가 없어야 합니다.
+- 연결한 테스트는 시나리오의 화면 이동(링크와 버튼 누르기, 뒤로 가기)을 사용자 조작 그대로 따릅니다. 주소를 직접 열어 화면을 새로 불러오는 것으로 대신하지 않습니다. 새로 불러오면 화면 사이에 남는 상태(캐시, 입력값)에서 나는 결함을 놓칩니다. 시나리오가 시작되기 전의 준비(로그인 상태, 데이터, 첫 화면 열기)는 지름길을 써도 됩니다(ADR-0026).
 - 완료를 보고할 때는 실행한 명령과 출력(또는 그 요약과 exit code)을 붙입니다. "통과했다"는 말만으로는 완료로 보지 않습니다.
 - 프로젝트 ADR이 요구하는 검증(예: 생성 코드 재생성 확인)은 기능 완료 정의에 구체적으로 적습니다.
 
@@ -129,5 +130,6 @@
 - [Spec Kit tasks-template](https://raw.githubusercontent.com/github/spec-kit/main/templates/tasks-template.md): 작업 형식, `[P]`와 시나리오 라벨, 단계와 체크포인트
 - [Spec Kit plan 명령](https://raw.githubusercontent.com/github/spec-kit/main/templates/commands/plan.md): data-model, contracts, quickstart의 내용
 - [Spec Kit tasks 명령](https://raw.githubusercontent.com/github/spec-kit/main/templates/commands/tasks.md): 시나리오별 묶음, 파일 경로, `Entity.field` 인용
+- [Testing Library, Guiding Principles](https://testing-library.com/docs/guiding-principles/), [Cypress, Best Practices](https://docs.cypress.io/app/core-concepts/best-practices): 테스트는 쓰는 방식과 닮게, 준비(로그인)는 지름길(ADR-0026)
 - [OpenAPI best practices](https://learn.openapis.org/best-practices): 정보 중복 금지
-- 이 하네스의 판단: 기능 폴더에 `spec.md`를 두지 않음(ADR-0006), `research.md` 대신 `docs/decisions/` ADR(ADR-0001), Constitution Check 대신 AGENTS.md와 ADR로 점검, 테스트 필수(Spec Kit은 선택), 관련 화면 섹션, 데이터 모델의 근거 열, quickstart가 개발 DB 대신 검증 전용 DB를 쓰는 것(post-writing에서 개발 DB `TRUNCATE`가 권한 검사에 막힘)
+- 이 하네스의 판단: 기능 폴더에 `spec.md`를 두지 않음(ADR-0006), `research.md` 대신 `docs/decisions/` ADR(ADR-0001), Constitution Check 대신 AGENTS.md와 ADR로 점검, 테스트 필수(Spec Kit은 선택), 관련 화면 섹션, 데이터 모델의 근거 열, quickstart가 개발 DB 대신 검증 전용 DB를 쓰는 것(post-writing에서 개발 DB `TRUNCATE`가 권한 검사에 막힘), 시나리오 테스트가 화면 이동을 사용자 조작으로 따르는 것(ADR-0026, post-writing QC-003)
