@@ -15,6 +15,7 @@
 - 명세가 확정되면 통합 방식의 "명세"를 마친 뒤 구현 세션과 QA 세션을 열도록 사용자에게 안내 (`/role-dev`, `/role-qa`)
 - QA 테스트 케이스가 스펙에 없는 요구사항을 만들지 않았는지 확인
 - 구현, QA 세션이 올린 이슈와 에스컬레이션에 대한 결정과 회신
+- 이 기능에서 하지 않기로 정한 일을 프로젝트의 후속 일 목록 `../follow-ups.md`에 기록(서식 `harness/specs/project/follow-ups.md`, ADR-0022)
 - `progress.md`의 역할 표 관리와 로그 기록
 
 ## 하지 않는 일
@@ -35,6 +36,7 @@
 
 - 기능 폴더의 `plan.md`, `data-model.md`, `quickstart.md`, `tasks.md`
 - 프로젝트 계약 `../contracts/`의 변경
+- 프로젝트 후속 일 목록 `../follow-ups.md`의 항목
 - `progress.md`
 
 ## 사용자에게 올리는 조건
@@ -55,7 +57,7 @@
 2. `progress.md`가 없으면 `harness/specs/feature/progress.md`를 복사해 만듭니다.
 3. 역할 표에 이 세션의 이름과 ID를 등록합니다.
 4. 로그를 읽고 진행 상황을 파악합니다.
-5. 기능 명세가 없으면 `/feature-spec`으로 작성합니다.
+5. 기능 명세가 없으면, 먼저 `../follow-ups.md`의 `열림` 항목 중 이 기능과 관련된 것을 사용자에게 보이고 넣을지 묻습니다. 그 뒤 `/feature-spec`으로 작성합니다.
 
 ## 커밋 시점
 

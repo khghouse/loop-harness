@@ -12,9 +12,10 @@
 - 처음 한 번만 하는 단계(프로젝트 스펙, 기술 스택과 ADR, 세팅, 디자인 시안, 아키텍처, 컨벤션)는 끝났습니다.
 - 첫 기능 `post-reading`(CB-US-1, CB-US-2)이 기능 사이클(명세 → QA 케이스 → 구현 → 코드 리뷰 → QA 검증 → 사용자 확인)을 한 바퀴 돌았습니다. 2026-12-08 완료.
 - 두 번째 기능 `member-auth`(CB-US-3, CB-US-4)가 2026-12-10에 완료됐습니다(0fd1763, 검증 대상 9ac25da). QA는 1회차(ccf7ffd)에서 차단 결함 QC-013을 찾았고, 수정 뒤 2회차(9ac25da)에서 QC-001~QC-031을 모두 통과시켰습니다. 시안 차이(QC-029, QC-030)는 사용자 결정 CB-D-021로 정했습니다. 역할 표는 PM이 종료로 바꿨고, QA worktree는 정리됐습니다.
-- 하네스 ADR은 0020까지 있습니다.
-- main은 PR로만 받습니다(ADR-0019). 적용 순서: 1) 하네스 PR 머지(khghouse/loop-harness#1, #2, 2026-12-14 완료), 2) 사용자가 main ruleset 켜기(보류), 3) CI 워크플로 PR(khghouse/loop-harness#3, 2026-12-14 완료), 4) 사용자가 `check`를 필수 상태 검사로 추가(ruleset과 함께 보류), 5) CB-US-5 시작(진행 중).
-- CB-US-5 명세 PR(khghouse/loop-harness#4)에서 CI가 실패했습니다. 계약 변경은 구현 없이 생성 코드와 컴파일이 맞지 않습니다. 그래서 명세와 구현을 기능 PR 하나에 담도록 바꿨습니다(ADR-0020). PR #4는 닫고, PM이 `feature/post-writing`으로 새 draft PR을 엽니다(ADR-0020 "진행 중인 CB-US-5 처리").
+- 세 번째 기능 `post-writing`(CB-US-5)이 2026-12-14에 사용자 확인으로 완료됐습니다(PR khghouse/loop-harness#6, 검증 대상 `b1c8d0b`). ADR-0020의 기능 PR 하나 방식을 처음 썼습니다. PR 하나, 명세 확정 커밋 `a452e3b`, 리뷰 범위 `a452e3b..81ded93`과 `81ded93..18be9a1`, 구현과 QA의 CI 확인, PR 안의 완료 처리가 모두 지켜졌습니다. PR 머지 뒤 main CI와 PM 정리는 아직 확인하지 않았습니다.
+- 하네스 ADR은 0022까지 있습니다.
+- main은 PR로만 받습니다(ADR-0019). 적용 순서: 1) 하네스 PR 머지(khghouse/loop-harness#1, #2, 2026-12-14 완료), 2) 사용자가 main ruleset 켜기(보류), 3) CI 워크플로 PR(khghouse/loop-harness#3, 2026-12-14 완료), 4) 사용자가 `check`를 필수 상태 검사로 추가(ruleset과 함께 보류), 5) CB-US-5(PR #6, 머지 대기).
+- CB-US-5 명세 PR(khghouse/loop-harness#4)에서 CI가 실패했습니다. 계약 변경은 구현 없이 생성 코드와 컴파일이 맞지 않습니다. 그래서 명세와 구현을 기능 PR 하나에 담도록 바꿨습니다(ADR-0020). PR #4는 닫았습니다.
 - ruleset은 사용자가 미뤘습니다(2026-12-14). 켜기 전까지 GitHub가 main push를 막지 않으므로, 에이전트는 `AGENTS.md`의 "main은 PR로만 받습니다"를 지켜야 합니다.
 
 ## 다음 기능에서 확인할 것
@@ -33,16 +34,19 @@
 - 역할 세션은 등록 전에 세션 이름을 `<역할> <기능 폴더 이름>`으로 바꿉니다(`roles/README.md` 진행 기록). member-auth에서 QA와 구현 세션 이름이 같아 구분할 수 없었습니다.
 - 한국어 글은 사용자에게 보이는 글과 저장소 문서 모두 존댓말(합니다체)로 씁니다(AGENTS.md). member-auth 구현 세션은 중간 진행 메시지를 한다체로 써서 문체가 섞였습니다. 2026-12-10에 기존 저장소 문서도 합니다체로 바꿨습니다(조사 자료, 인용한 원문, 커밋 메시지는 제외). 역할 세션이 새로 쓰는 명세, 로그, 보고가 합니다체인지 봅니다.
 - 구현은 남은 결정이 없을 때만 커밋 해시와 함께 완료를 보고하고, QA는 그 커밋으로 만든 worktree에서 다른 포트(3100, 8180)와 QA DB로 검증합니다(`roles/dev.md` 완료 보고, `roles/qa.md` 검증 루프). member-auth에서는 PM 결정이 남은 완료 보고로 QA가 검증을 시작했고, QA의 `next dev`가 구현의 E2E를 막았습니다.
-- 리뷰 뒤 PM 결정이나 QA 결함으로 바꾼 코드는 바뀐 부분만 리뷰받고, QA 재검증은 실패했던 케이스와 영향 분석으로 고른 케이스를 다시 실행합니다(ADR-0017, `roles/dev.md`, `roles/qa.md`). member-auth에서는 `ccf7ffd`, `9ac25da`가 리뷰 없이 지나갔고, QA 2회차는 범위를 고른 근거를 남기지 않았습니다.
+- 리뷰 뒤 바뀐 코드는 이유와 상관없이 바뀐 부분만 리뷰받고, QA 재검증은 실패했던 케이스와 영향 분석으로 고른 케이스를 다시 실행합니다(ADR-0021, `roles/dev.md`, `roles/qa.md`). post-writing에서 QA 재검증 근거는 남았지만, 리뷰 뒤 CI 실패를 고친 `5d8a460`은 ADR-0017의 조건 밖이라 리뷰 없이 보고됐습니다.
+- PM은 이 기능에서 하지 않기로 정한 일을 `docs/specs/<project>/follow-ups.md`에 남기고, 기능을 시작할 때 관련 항목을 사용자에게 보입니다(ADR-0022). post-writing의 QC-018 4단계와 리뷰 D1은 기능 로그에만 남았습니다.
+- quickstart는 개발 DB 대신 검증 전용 DB를 씁니다(`harness/specs/feature/README.md`). post-writing 구현 세션은 개발 DB `TRUNCATE`가 권한 검사에 막혀 기존 데이터 위에서 quickstart를 돌렸습니다. 이미 끝난 세 기능의 quickstart는 개발 DB를 비우는 그대로라, 다음 PM이 그것을 베끼지 않는지 봅니다.
 - 이 저장소는 PR 방식을 씁니다(ADR-0020, `harness/integration/pr.md`). PM이 명세 단계에 기능 브랜치와 draft PR을 만들고 명세 확정 커밋을 기록하는지, 리뷰 범위가 `<명세 확정 커밋>..HEAD`인지, 기능 PR 머지 뒤 main CI가 통과하는지, 구현과 QA가 CI 통과를 확인하는지, PM이 완료 처리를 PR 안에서 하는지 봅니다.
 
 ## 남은 작업
 
 - `member-auth` 회고: 리뷰 뒤 코드 변경의 리뷰와 QA 재검증 범위를 ADR-0017로 정했습니다. 다른 보완점이 있는지 더 봅니다.
 - CI 시간: 첫 CI(2026-12-14, khghouse/loop-harness#3 커밋 `79fc0d4`)는 `check` 4m2s, 그중 `scripts/check.sh` 3m8s. 문서 전용 빠른 경로가 필요한지 기능을 돌리며 봅니다(ADR-0019).
-- 그 다음 기능: CB-US-5(글 작성)로 P1이 끝납니다. 기능 PR 하나 방식(ADR-0020)과 ADR-0017을 처음 시험합니다.
-- 통합 검증: P1 기능이 모두 끝나면 처음 합니다(`roles/qa.md` "통합 검증").
-- 루트 `README.md` 갱신: 세팅, 구현, QA, 코드 리뷰, 컨벤션, 아키텍처 문서, 통합 방식(`harness/integration/`), CI, ADR-0011~0020을 반영합니다.
+- `post-writing` 회고 남은 항목: PR #6에서 CI가 12번 돌았고 대부분 문서만 바꾼 커밋이었습니다. `check.yml`에 `concurrency`가 없어 연속 push에서 이전 실행이 취소되지 않습니다. 코드 리뷰 2회차 기록은 E2E를 "프로덕션 빌드"라고 했지만 실제로는 `npm run dev`입니다(`frontend/playwright.config.ts`).
+- PR #6 머지 뒤: main CI 통과와 PM 정리(`integration/pr.md` "정리")를 확인합니다.
+- 통합 검증: CB-US-5로 P1 기능이 모두 끝나, PR #6 머지 뒤 처음 합니다(`roles/qa.md` "통합 검증").
+- 루트 `README.md` 갱신: 세팅, 구현, QA, 코드 리뷰, 컨벤션, 아키텍처 문서, 통합 방식(`harness/integration/`), CI, 후속 일 목록, ADR-0011~0022를 반영합니다.
 - 조사 자료 이동: `reports/`, `research_notes/`를 `docs/references/research/`로 옮깁니다(ADR-0004).
 - "레퍼런스 우선" 원칙을 AGENTS.md에 넣을지 정합니다.
 - 역할별 모델 표 아티팩트(https://claude.ai/artifact/5tri4THdvTXYTgYC5XG1kb)를 지금 QA 구조(세션 하나가 케이스 작성과 검증)에 맞게 고칩니다.

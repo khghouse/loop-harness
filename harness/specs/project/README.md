@@ -18,6 +18,7 @@
 | 서식 | `harness/specs/project/template.md` |
 | 스펙 | `docs/specs/<project>/spec.md` |
 | 스펙 이미지 | `docs/specs/<project>/assets/` |
+| 후속 일 목록 | `docs/specs/<project>/follow-ups.md`(서식 `harness/specs/project/follow-ups.md`, PM이 기록, harness ADR-0022) |
 | 스펙 인덱스 | `docs/specs/README.md` |
 
 - `<project>`는 영문 kebab-case로 짓고 접두어를 붙이지 않습니다. 예: `payment-renewal`

@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0021
 date: 2026-12-11
 decision-makers: 프로젝트 오너
 consulted: Claude (member-auth 회고, 레퍼런스 조사, 제안)

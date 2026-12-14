@@ -25,7 +25,7 @@
 
 - base는 `progress.md`의 명세 확정 커밋입니다. PR diff에는 명세 문서도 있으므로 `git merge-base`를 base로 쓰지 않습니다.
 - 코드 리뷰를 마치고 처리까지 끝나면 push하고, CI가 통과한 뒤 `gh pr ready`로 draft를 풉니다.
-- 리뷰 뒤 바뀐 코드는 ADR-0017에 따라 마지막으로 리뷰받은 HEAD가 base입니다.
+- 리뷰 뒤 바뀐 코드는 ADR-0021에 따라 마지막으로 리뷰받은 HEAD가 base입니다.
 
 ## 검증 대상
 
