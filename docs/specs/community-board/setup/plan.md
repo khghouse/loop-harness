@@ -249,7 +249,7 @@ docs/specs/community-board/contracts/
 3. **`networkidle` 4곳.** follow-ups에는 3곳이라고 적었지만 `login.spec.ts:40`도 있습니다.
    - `post-write.spec.ts:32` `gotoForm`(하이드레이션 대기): `page.goto("/posts/new")` 대신 목록의 "글쓰기" 링크를 눌러 들어갑니다. `openForm`은 로그인 뒤 목록에서 "글쓰기"를 누르고, "제목은 50자..." 테스트의 두 번째 진입은 상세에서 "목록으로", "글쓰기"를 차례로 누릅니다. 클라이언트 이동으로 들어가면 하이드레이션이 끝난 앱에서 화면이 그려지므로 대기가 필요 없습니다.
    - `post-write.spec.ts:63`, `:90`, `login.spec.ts:40`: 조회수가 "더 오르지 않는다"를 확인합니다. 아래 "판단"대로 `// eslint-disable-next-line playwright/no-networkidle -- <이유>`로 남깁니다.
-4. **E2E 이동 경로.** 규칙 문장은 `frontend/AGENTS.md`에 넣지 않습니다. 하네스 규칙(`harness/`)으로 올리기로 해 하네스 총괄 세션이 맡습니다(2026-12-15 사용자 결정, 총괄 세션 전달). 이 작업은 기존 E2E에서 원칙에 어긋나는 곳을 아래 "기존 E2E와 이동 경로 원칙"에 목록으로 둡니다. 원칙: 시나리오에 화면 이동이 있으면 E2E는 그 이동을 클릭과 뒤로 가기로 따르고, `page.goto`는 시작 화면과 주소를 직접 여는 것이 시나리오인 경우에만 씁니다.
+4. **E2E 이동 경로.** 규칙 문장은 `frontend/AGENTS.md`에 넣지 않습니다. 하네스 규칙(`harness/`)으로 올리기로 해 하네스 총괄 세션이 맡습니다(2026-12-15 사용자 결정, 총괄 세션 전달). 이 작업은 기존 E2E에서 원칙에 어긋나는 곳을 아래 "기존 E2E와 이동 경로 원칙"에 목록으로 둡니다. 원칙: 시나리오에 화면 이동이 있으면 E2E는 그 이동을 클릭과 뒤로 가기로 따르고, `page.goto`는 시작 화면과 주소를 직접 여는 것이 시나리오인 경우에만 씁니다. 2026-12-15 main에 머지된 harness ADR-0026(`harness/specs/feature/README.md` "완료 정의와 증거")이 기준입니다. 수용 시나리오에 연결한 테스트(각 기능 `tasks.md` "수용 시나리오와 테스트" 표)는 화면 이동을 사용자 조작으로 따르고, 시나리오 전 준비(로그인 상태, 데이터, 첫 화면 열기)는 지름길을 써도 됩니다.
 5. **줄 높이 토큰과 Tailwind 린트.**
    - `app/globals.css`의 `@theme`에 `--leading-<이름>: 1.7`을 더하고, `app/posts/new/post-form.tsx:120`의 `leading-[1.7]`을 `leading-<이름>`으로 바꿉니다. 이름은 "확인할 결정" 2.
    - `eslint.config.mjs`에 better-tailwindcss의 `no-restricted-classes`를 error로 켭니다. 패턴은 문서 예시 `\[([^\[\]]*?)\](?!:)`(임의 값은 막고 임의 variant는 허용). Tailwind v4 CSS 진입점(`app/globals.css`)은 플러그인 설정 문서(`docs/settings/settings.md`)대로 넣습니다.
@@ -281,7 +281,7 @@ docs/specs/community-board/contracts/
 | `post-list.spec.ts` "page가 안전한..." 반복, `/?page=10`, "표 머리글 정렬"의 다시 열기 | 주소 직접 열기, 데이터를 넣은 뒤 다시 열기 | 맞음(이동이 없는 시나리오) |
 | 나머지 첫 `page.goto` | 시작 화면 | 맞음 |
 
-어긋나는 것은 `gotoForm` 하나이고, 위 3에서 고칩니다. 경계에 있는 것(데이터를 넣은 뒤 다시 열기, 반복마다 시작 화면에서 다시 시작)은 맞는 것으로 봤습니다. 판정은 "확인할 결정" 5.
+harness ADR-0026 기준으로 다시 봐도 같습니다. 연결한 테스트 가운데 `page.goto`로 이동을 건너뛰는 것은 `gotoForm`을 쓰던 CB-US-5 시나리오 2, 3, 4의 테스트뿐입니다. `signup` "규칙에 맞지 않는 값"의 반복과 `post-detail` "수정됨"의 `page.goto`는 첫 화면 열기(준비)이고, `post-list` "page가 안전한...", "표 머리글 정렬"은 연결한 테스트가 아닙니다. 어긋나는 것은 `gotoForm` 하나이고, 위 3에서 고칩니다. 경계에 있는 것(데이터를 넣은 뒤 다시 열기, 반복마다 시작 화면에서 다시 시작)은 맞는 것으로 봤습니다. 판정은 "확인할 결정" 5.
 
 ### 확인할 결정
 
