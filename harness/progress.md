@@ -12,9 +12,9 @@
 - 처음 한 번만 하는 단계(프로젝트 스펙, 기술 스택과 ADR, 세팅, 디자인 시안, 아키텍처, 컨벤션)는 끝났습니다.
 - 첫 기능 `post-reading`(CB-US-1, CB-US-2)이 기능 사이클(명세 → QA 케이스 → 구현 → 코드 리뷰 → QA 검증 → 사용자 확인)을 한 바퀴 돌았습니다. 2026-12-08 완료.
 - 두 번째 기능 `member-auth`(CB-US-3, CB-US-4)가 2026-12-10에 완료됐습니다(0fd1763, 검증 대상 9ac25da). QA는 1회차(ccf7ffd)에서 차단 결함 QC-013을 찾았고, 수정 뒤 2회차(9ac25da)에서 QC-001~QC-031을 모두 통과시켰습니다. 시안 차이(QC-029, QC-030)는 사용자 결정 CB-D-021로 정했습니다. 역할 표는 PM이 종료로 바꿨고, QA worktree는 정리됐습니다.
-- 세 번째 기능 `post-writing`(CB-US-5)이 2026-12-14에 사용자 확인으로 완료됐습니다(PR khghouse/loop-harness#6, 검증 대상 `b1c8d0b`). ADR-0020의 기능 PR 하나 방식을 처음 썼습니다. PR 하나, 명세 확정 커밋 `a452e3b`, 리뷰 범위 `a452e3b..81ded93`과 `81ded93..18be9a1`, 구현과 QA의 CI 확인, PR 안의 완료 처리가 모두 지켜졌습니다. PR 머지 뒤 main CI와 PM 정리는 아직 확인하지 않았습니다.
-- 하네스 ADR은 0022까지 있습니다.
-- main은 PR로만 받습니다(ADR-0019). 적용 순서: 1) 하네스 PR 머지(khghouse/loop-harness#1, #2, 2026-12-14 완료), 2) 사용자가 main ruleset 켜기(보류), 3) CI 워크플로 PR(khghouse/loop-harness#3, 2026-12-14 완료), 4) 사용자가 `check`를 필수 상태 검사로 추가(ruleset과 함께 보류), 5) CB-US-5(PR #6, 머지 대기).
+- 세 번째 기능 `post-writing`(CB-US-5)이 2026-12-14에 사용자 확인으로 완료됐습니다(PR khghouse/loop-harness#6, 검증 대상 `b1c8d0b`). ADR-0020의 기능 PR 하나 방식을 처음 썼습니다. PR 하나, 명세 확정 커밋 `a452e3b`, 리뷰 범위 `a452e3b..81ded93`과 `81ded93..18be9a1`, 구현과 QA의 CI 확인, PR 안의 완료 처리가 모두 지켜졌습니다. PR #6 머지(34e3934) 뒤 main CI가 통과했고, PM과 QA가 브랜치와 worktree를 정리했습니다.
+- 하네스 ADR은 0023까지 있습니다.
+- main은 PR로만 받습니다(ADR-0019). 적용 순서: 1) 하네스 PR 머지(khghouse/loop-harness#1, #2, 2026-12-14 완료), 2) 사용자가 main ruleset 켜기(보류), 3) CI 워크플로 PR(khghouse/loop-harness#3, 2026-12-14 완료), 4) 사용자가 `check`를 필수 상태 검사로 추가(ruleset과 함께 보류), 5) CB-US-5(PR #6, 2026-12-14 머지).
 - CB-US-5 명세 PR(khghouse/loop-harness#4)에서 CI가 실패했습니다. 계약 변경은 구현 없이 생성 코드와 컴파일이 맞지 않습니다. 그래서 명세와 구현을 기능 PR 하나에 담도록 바꿨습니다(ADR-0020). PR #4는 닫았습니다.
 - ruleset은 사용자가 미뤘습니다(2026-12-14). 켜기 전까지 GitHub가 main push를 막지 않으므로, 에이전트는 `AGENTS.md`의 "main은 PR로만 받습니다"를 지켜야 합니다.
 
@@ -44,8 +44,7 @@
 - `member-auth` 회고: 리뷰 뒤 코드 변경의 리뷰와 QA 재검증 범위를 ADR-0017로 정했습니다. 다른 보완점이 있는지 더 봅니다.
 - CI 시간: 첫 CI(2026-12-14, khghouse/loop-harness#3 커밋 `79fc0d4`)는 `check` 4m2s, 그중 `scripts/check.sh` 3m8s. 문서 전용 빠른 경로가 필요한지 기능을 돌리며 봅니다(ADR-0019).
 - `post-writing` 회고 남은 항목: PR #6에서 CI가 12번 돌았고 대부분 문서만 바꾼 커밋이었습니다. `check.yml`에 `concurrency`가 없어 연속 push에서 이전 실행이 취소되지 않습니다. 코드 리뷰 2회차 기록은 E2E를 "프로덕션 빌드"라고 했지만 실제로는 `npm run dev`입니다(`frontend/playwright.config.ts`).
-- PR #6 머지 뒤: main CI 통과와 PM 정리(`integration/pr.md` "정리")를 확인합니다.
-- 통합 검증: CB-US-5로 P1 기능이 모두 끝나, PR #6 머지 뒤 처음 합니다(`roles/qa.md` "통합 검증").
+- 통합 검증: CB-US-5로 P1 기능이 모두 끝나 처음 합니다(`roles/qa.md` "통합 검증"). PR 방식의 절차는 ADR-0023(`integration/pr.md` "통합 검증"): 기록은 `qa/p1` 문서 전용 PR, 결함은 `fix/<주제>` PR마다. main에 PR 밖 커밋이 없는지, `qa/p1` PR이 문서만인지, 수정마다 수정 base와 리뷰 범위가 남는지 봅니다.
 - 루트 `README.md` 갱신: 세팅, 구현, QA, 코드 리뷰, 컨벤션, 아키텍처 문서, 통합 방식(`harness/integration/`), CI, 후속 일 목록, ADR-0011~0022를 반영합니다.
 - 조사 자료 이동: `reports/`, `research_notes/`를 `docs/references/research/`로 옮깁니다(ADR-0004).
 - "레퍼런스 우선" 원칙을 AGENTS.md에 넣을지 정합니다.
