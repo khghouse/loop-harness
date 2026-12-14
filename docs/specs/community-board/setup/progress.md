@@ -54,3 +54,4 @@
 - 2026-12-14 [결정] 사용자 / CI 추가 결과 확인 완료. 완료 정의 5개 항목 모두 충족 / tasks.md "CI 추가" 완료 정의
 - 2026-12-14 [상태 변경] CI 추가 완료, 구현 역할 종료. 머지는 사용자가 합니다 / 구현
 - 2026-12-15 [상태 변경] CI 문서 전용 빠른 경로 시작(harness ADR-0024). 방식: PR(AGENTS.md 선언), 기준 브랜치 `main`, 세팅 브랜치 `setup/ci-docs-fast-path`. plan.md "CI 문서 전용 빠른 경로", tasks.md 7단계 작성, 사용자 확인 대기 / 구현
+- 2026-12-15 [상태 변경] draft PR https://github.com/khghouse/loop-harness/pull/10 / 구현
