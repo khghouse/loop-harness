@@ -2,7 +2,7 @@
 
 - 작성: 2026-11-29, 구현 역할
 - 입력: `docs/tech-stack.md`, `docs/decisions/` ADR-0001~0007, `harness/specs/setup/README.md`
-- 상태: 완료(2026-11-30), CI 추가 완료(2026-12-14)
+- 상태: 완료(2026-11-30), CI 추가 완료(2026-12-14), CI 문서 전용 빠른 경로 진행 중(2026-12-15)
 
 ## 목표
 
@@ -170,3 +170,31 @@ docs/specs/community-board/contracts/
 
 - `AGENTS.md` "검증 명령"에 CI 줄을 더합니다.
 - 첫 CI에서 `check`가 걸린 시간을 `harness/progress.md`에 적습니다(ADR-0019 "확인 방법").
+
+## CI 문서 전용 빠른 경로 (2026-12-15)
+
+- 입력: harness ADR-0024, `harness/integration/pr.md` "세팅 작업"과 "CI"
+- 브랜치: `setup/ci-docs-fast-path`. 기준 브랜치 `main`
+
+### 워크플로
+
+`.github/workflows/check.yml`의 트리거, job 이름 `check`, `permissions`, 러너, 타임아웃, 외부 action의 고정 SHA는 그대로 둡니다. 바꾸는 것은 다음과 같습니다.
+
+- 워크플로에 `concurrency`를 둡니다. `group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}`, `cancel-in-progress: true`
+- `actions/checkout`에 `fetch-depth: 2`를 줍니다
+- checkout 다음에 판정 단계(`id: changes`)를 둡니다. 아래 조건을 모두 만족할 때만 출력 `docs_only=true`를 내고, 건너뛰는 이유와 파일 목록을 로그에 남깁니다
+  - `GITHUB_EVENT_NAME`이 `pull_request`입니다
+  - `git diff --name-only HEAD^1 HEAD`가 성공하고, 결과가 비어 있지 않습니다
+  - 모든 줄이 `.md`로 끝납니다
+- setup-go, setup-node, 의존성과 Playwright 설치, 검증 명령 단계에 `if: steps.changes.outputs.docs_only != 'true'`를 둡니다. 보고서 단계는 `failure()`일 때만 돌므로 그대로 둡니다
+
+### 판단
+
+- **판정 결과의 기본값은 전체 실행입니다.** 조건을 `!= 'true'`로 써서, 판정 단계가 출력을 내지 못해도 검증 단계가 돕니다. git이 따옴표로 감싸는 파일 이름(한글처럼 ASCII가 아닌 문자나 따옴표가 든 이름)은 `.md"`로 끝나 문서로 보지 않으므로 전체를 돕니다. 틀리는 쪽이 전체 실행이 되게 했습니다.
+- **판정 셸은 워크플로에 둡니다.** ADR-0024가 "셸 한 줄"로 정했습니다. 별도 스크립트로 빼지 않습니다.
+- **판정 확인은 로컬 시뮬레이션과 실제 CI로 나눕니다.** 이 PR은 `check.yml`을 바꾸므로 판정은 전체 실행입니다. 문서만 바꾼 PR의 건너뛰기는 머지 전에 실제 CI로 볼 수 없습니다. `pull_request` 실행은 PR을 main에 합친 커밋의 워크플로를 쓰므로, 새 워크플로를 담은 PR은 언제나 `.yml`을 바꾼 PR이기 때문입니다. 그래서 머지 전에는 판정 셸을 임시 저장소의 머지 커밋(문서만, 문서와 코드, 바뀐 파일 없음, 계약 `.yaml`만, 따옴표로 감싸는 이름)에 실행해 확인합니다. 실제 CI의 건너뛰기와 main push 확인은 머지 뒤 ADR-0024 "확인 방법"으로 합니다.
+- **concurrency 확인:** 이 PR에 커밋 두 개를 연달아 push해 앞선 실행이 cancelled가 되는지 봅니다.
+
+### 문서
+
+- `AGENTS.md` 검증 명령의 CI 줄에 "문서(`.md`)만 바꾼 PR은 검증 단계를 건너뜁니다"를 더합니다.

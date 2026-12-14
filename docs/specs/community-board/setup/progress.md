@@ -8,6 +8,7 @@
 |---|---|---|---|---|
 | 구현 | Community board setup docs | local_401722de-667d-498e-a806-6d5018611be1 | 2026-11-29 | 종료 |
 | 구현 | 구현 setup | local_985a362a-c381-4b5c-ab96-9d88be0f6bc8 | 2026-12-14 | 종료 |
+| 구현 | 구현 setup | local_2c7da9cb-8be9-4fea-9c18-fc7d1b0c9664 | 2026-12-15 | 진행 중 |
 
 ## 로그
 
@@ -52,3 +53,4 @@
 - 2026-12-14 [상태 변경] 구현 / 검증 대상: `git rev-parse HEAD`와 `origin/setup/ci` 모두 `b392d4c`, CI run 49178951254 `check` success(2m25s, `gh pr checks 3` pass). 완료 정의 1~4 충족, 사용자 확인 대기
 - 2026-12-14 [결정] 사용자 / CI 추가 결과 확인 완료. 완료 정의 5개 항목 모두 충족 / tasks.md "CI 추가" 완료 정의
 - 2026-12-14 [상태 변경] CI 추가 완료, 구현 역할 종료. 머지는 사용자가 합니다 / 구현
+- 2026-12-15 [상태 변경] CI 문서 전용 빠른 경로 시작(harness ADR-0024). 방식: PR(AGENTS.md 선언), 기준 브랜치 `main`, 세팅 브랜치 `setup/ci-docs-fast-path`. plan.md "CI 문서 전용 빠른 경로", tasks.md 7단계 작성, 사용자 확인 대기 / 구현
