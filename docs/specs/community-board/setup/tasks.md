@@ -61,7 +61,7 @@
 - [X] T027 `compose.yaml`에 `name: loop-harness`를 넣고, plan.md "확인할 결정"에서 정한 대로 bind mount를 처리합니다 `compose.yaml`. `docker compose ls`, `docker volume ls`로 프로젝트와 볼륨이 그대로인지 확인합니다
 - [X] T028 `scripts/check.sh`에 잠금을 둡니다. 동시 실행, 남은 잠금, `INT`를 확인합니다
 - [X] T029 AGENTS.md 검증 명령을 고칩니다
-- [ ] T030 worktree에서 `scripts/check.sh`가 컨테이너를 다시 만들지 않고 통과하는지, 그동안 공유 체크아웃의 실행이 기다리는지 확인합니다. draft PR에서 `check`가 통과하는지 확인합니다
+- [X] T030 worktree에서 `scripts/check.sh`가 컨테이너를 다시 만들지 않고 통과하는지, 그동안 공유 체크아웃의 실행이 기다리는지 확인합니다. draft PR에서 `check`가 통과하는지 확인합니다
 
 ## 의존성과 실행 순서
 
@@ -101,11 +101,11 @@ CI 문서 전용 빠른 경로 (2026-12-15):
 
 worktree 실행과 검증 잠금 (2026-12-15):
 
-- [ ] 공유 체크아웃의 Compose 프로젝트 이름과 볼륨이 그대로이고, `scripts/check.sh`가 exit code 0으로 끝납니다
-- [ ] `scripts/check.sh`를 함께 실행하면 뒤의 실행이 기다렸다가 돌고, 둘 다 exit code 0으로 끝납니다
-- [ ] 잠금을 잡은 프로세스가 없으면 잠금을 지우고 진행합니다
-- [ ] worktree에서 `scripts/check.sh`가 컨테이너를 다시 만들지 않고 exit code 0으로 끝납니다
-- [ ] draft PR에서 `check`가 통과합니다
-- [ ] AGENTS.md 검증 명령을 고쳤습니다
-- [ ] 위 항목마다 실행한 명령과 출력을 증거로 남겼습니다
+- [X] 공유 체크아웃의 Compose 프로젝트 이름과 볼륨이 그대로이고, `scripts/check.sh`가 exit code 0으로 끝납니다
+- [X] `scripts/check.sh`를 함께 실행하면 뒤의 실행이 기다렸다가 돌고, 둘 다 exit code 0으로 끝납니다
+- [X] 잠금을 잡은 프로세스가 없으면 잠금을 지우고 진행합니다
+- [X] worktree에서 `scripts/check.sh`가 컨테이너를 다시 만들지 않고 exit code 0으로 끝납니다
+- [X] draft PR에서 `check`가 통과합니다
+- [X] AGENTS.md 검증 명령을 고쳤습니다
+- [X] 위 항목마다 실행한 명령과 출력을 증거로 남겼습니다
 - [ ] 사용자가 확인했습니다
