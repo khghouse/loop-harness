@@ -30,3 +30,4 @@
 - 2026-12-14 [상태 변경] 명세 리뷰 종료, plan.md 상태를 확정으로 바꾸고 명세 PR을 엶(PR 방식, 사용자 머지가 확정) / PM
 - 2026-12-14 [상태 변경] PR 방식 변경(harness ADR-0020, 사용자가 PR #5 머지)에 따라 `spec/post-writing`을 `feature/post-writing`으로 바꾸고 `origin/main`을 병합. 기능 브랜치 `feature/post-writing`, 기준 브랜치 `main`. draft PR https://github.com/khghouse/loop-harness/pull/6 을 엶(PR #4 대체, PR #4 닫기와 원격 `spec/post-writing` 삭제는 사용자). 사용자 확정 대기 / PM
 - 2026-12-14 [결정] 사용자 / 기능 명세 확정(PR #6의 변경 내용으로 대화에서 확정). plan.md 상태는 이미 `확정` / plan.md 머리말 상태
+- 2026-12-14 [상태 변경] 명세 확정 커밋: `a452e3b779e30b541c67fb009830f38a3e969300`. 코드 리뷰 범위의 base입니다. 구현 시작 가능 / PM
