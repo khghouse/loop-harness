@@ -42,8 +42,8 @@
 ## 남은 작업
 
 - `member-auth` 회고: 리뷰 뒤 코드 변경의 리뷰와 QA 재검증 범위를 ADR-0017로 정했습니다. 다른 보완점이 있는지 더 봅니다.
-- CI 시간: 첫 CI(2026-12-14, khghouse/loop-harness#3 커밋 `79fc0d4`)는 `check` 4m2s, 그중 `scripts/check.sh` 3m8s. 보통은 151~194초이고, PR #8(문서만)은 Playwright 설치가 226초 걸려 384초였습니다. 문서만 바꾼 PR은 검증 단계를 건너뛰고 PR의 이전 실행은 취소하기로 했습니다(ADR-0024). 워크플로 수정은 구현 역할의 세팅 작업(`setup/ci-docs-fast-path`)으로 합니다. 사용자가 구현 세션을 열기 전입니다.
-- `post-writing` 회고 남은 항목: PR #6에서 CI가 12번 돌았고 대부분 문서만 바꾼 커밋이었습니다. `check.yml`에 `concurrency`가 없어 연속 push에서 이전 실행이 취소되지 않습니다. 코드 리뷰 2회차 기록은 E2E를 "프로덕션 빌드"라고 했지만 실제로는 `npm run dev`입니다(`frontend/playwright.config.ts`).
+- CI 시간: 첫 CI(2026-12-14, khghouse/loop-harness#3 커밋 `79fc0d4`)는 `check` 4m2s, 그중 `scripts/check.sh` 3m8s. 보통은 151~194초이고, PR #8(문서만)은 Playwright 설치가 226초 걸려 384초였습니다. 문서만 바꾼 PR은 검증 단계를 건너뛰고 PR의 이전 실행은 취소하기로 했습니다(ADR-0024). 세팅 작업은 PR khghouse/loop-harness#10으로 머지됐습니다(2026-12-14, `285cc4a`). 검토 지적 두 가지(rename 감지로 코드 삭제가 가려짐, 판정 단계 실패 시 job 실패)를 반영해 `git diff --no-renames`를 쓰고 판정 단계는 실패하지 않게 썼습니다. ADR-0024 "확인 방법" 결과: 코드가 있는 PR은 전체 실행 success(run 49324239445, 49325868085, 49326699946, 판정 로그 "문서(.md)가 아닌 파일이 있어 전체를 실행합니다."). main push도 전체 실행 success(run 49327431333, `285cc4a`, 판정 로그 "pull_request가 아니라(push) 전체를 실행합니다."). 연속 push에서 앞선 run 49325067086(`68ceab6`)은 cancelled, 뒤 run 49325139994(`db378ff`)는 success였습니다. 두 push 간격이 몇 초면 앞 커밋의 run이 아예 만들어지지 않으므로, 앞 run이 in_progress일 때 push해야 cancelled를 볼 수 있습니다. 문서만 바꾼 PR의 건너뛰기는 이 기록을 올리는 하네스 PR에서 확인합니다.
+- `post-writing` 회고 남은 항목: PR #6에서 CI가 12번 돌았고 대부분 문서만 바꾼 커밋이었습니다. 연속 push의 이전 실행 취소는 ADR-0024로 해결했습니다. 코드 리뷰 2회차 기록은 E2E를 "프로덕션 빌드"라고 했지만 실제로는 `npm run dev`입니다(`frontend/playwright.config.ts`).
 - 통합 검증: CB-US-5로 P1 기능이 모두 끝나 처음 합니다(`roles/qa.md` "통합 검증"). PR 방식의 절차는 ADR-0023(`integration/pr.md` "통합 검증"): 기록은 `qa/p1` 문서 전용 PR, 결함은 `fix/<주제>` PR마다. main에 PR 밖 커밋이 없는지, `qa/p1` PR이 문서만인지, 수정마다 수정 base와 리뷰 범위가 남는지 봅니다.
 - 루트 `README.md` 갱신: 세팅, 구현, QA, 코드 리뷰, 컨벤션, 아키텍처 문서, 통합 방식(`harness/integration/`), CI, 후속 일 목록, ADR-0011~0022를 반영합니다.
 - 조사 자료 이동: `reports/`, `research_notes/`를 `docs/references/research/`로 옮깁니다(ADR-0004).
