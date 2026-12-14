@@ -69,8 +69,8 @@
 
 CI 추가 (2026-12-14):
 
-- [ ] draft PR에서 `check`가 통과합니다
-- [ ] `check`가 실패하면 `playwright-report` artifact가 올라갑니다
-- [ ] AGENTS.md 검증 명령에 CI 줄을 더했습니다
-- [ ] 위 항목마다 실행한 명령과 출력을 증거로 남겼습니다
+- [X] draft PR에서 `check`가 통과합니다
+- [X] `check`가 실패하면 `playwright-report` artifact가 올라갑니다
+- [X] AGENTS.md 검증 명령에 CI 줄을 더했습니다
+- [X] 위 항목마다 실행한 명령과 출력을 증거로 남겼습니다
 - [ ] 사용자가 확인했습니다
