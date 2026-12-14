@@ -7,6 +7,18 @@ import (
 	"time"
 )
 
+// CreatePostRequest 값의 규칙은 post-writing data-model.md Post.title, Post.body
+type CreatePostRequest struct {
+	Body  string `json:"body"`
+	Title string `json:"title"`
+}
+
+// CreatedPost defines model for CreatedPost.
+type CreatedPost struct {
+	// Id 새 게시글의 Post.id
+	Id int64 `json:"id"`
+}
+
 // PostDetail defines model for PostDetail.
 type PostDetail struct {
 	AuthorNickname string    `json:"authorNickname"`
@@ -52,3 +64,12 @@ type PostSummary struct {
 type ListPostsParams struct {
 	Page *int `form:"page,omitempty" json:"page,omitempty"`
 }
+
+// CreatePostParams defines parameters for CreatePost.
+type CreatePostParams struct {
+	// UnderscoreUnderscoreHostSession 세션 ID (docs ADR-0003). 없거나 만료되었으면 로그인하지 않은 것이다
+	UnderscoreUnderscoreHostSession *SessionCookie `form:"__Host-session,omitempty" json:"__Host-session,omitempty"`
+}
+
+// CreatePostJSONRequestBody defines body for CreatePost for application/json ContentType.
+type CreatePostJSONRequestBody = CreatePostRequest

@@ -24,3 +24,9 @@ SET view_count = p.view_count + 1
 FROM members m
 WHERE p.id = sqlc.arg('id') AND p.deleted_at IS NULL AND m.id = p.author_id
 RETURNING p.id, p.title, p.body, m.nickname AS author_nickname, p.created_at, p.updated_at, p.view_count;
+
+-- name: CreatePost :one
+-- 게시글을 넣고 ID를 돌려준다. 조회수와 작성 시각은 DB 기본값이다.
+INSERT INTO posts (author_id, title, body)
+VALUES (sqlc.arg('author_id'), sqlc.arg('title'), sqlc.arg('body'))
+RETURNING id;

@@ -7,7 +7,7 @@ import { useState } from "react";
 import { browserApi } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema.gen";
 
-type FieldName = components["schemas"]["FieldError"]["field"];
+type FieldName = keyof components["schemas"]["SignUpRequest"];
 type Reason = components["schemas"]["FieldError"]["reason"];
 
 // 입력창별 오류 문구(plan.md 3절 "시안의 제안 문구").

@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 
@@ -77,4 +79,46 @@ func (s *Server) GetPost(ctx context.Context, req api.GetPostRequestObject) (api
 		post.UpdatedAt = &updatedAt
 	}
 	return api.GetPost200JSONResponse(post), nil
+}
+
+// 게시글 제목과 내용의 최대 글자 수(코드 포인트, data-model.md Post.title, Post.body).
+const (
+	maxTitleChars = 50
+	maxBodyChars  = 5000
+)
+
+// CreatePost는 POST /posts다. 로그인한 회원을 작성자로 게시글을 만든다. 로그인 확인이 입력값 검사보다 먼저다.
+func (s *Server) CreatePost(ctx context.Context, req api.CreatePostRequestObject) (api.CreatePostResponseObject, error) {
+	member, ok, err := s.currentMember(ctx, req.Params.UnderscoreUnderscoreHostSession)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return api.CreatePost401JSONResponse{Message: "로그인하지 않았습니다"}, nil
+	}
+
+	title := strings.TrimSpace(req.Body.Title)
+	body := req.Body.Body
+	if fields := validatePost(title, body); len(fields) > 0 {
+		return api.CreatePost400JSONResponse{Message: "입력값이 올바르지 않습니다", Fields: &fields}, nil
+	}
+
+	id, err := s.queries.CreatePost(ctx, db.CreatePostParams{AuthorID: member.ID, Title: title, Body: body})
+	if err != nil {
+		return nil, fmt.Errorf("create post: %w", err)
+	}
+	return api.CreatePost201JSONResponse{Id: id}, nil
+}
+
+// validatePost는 앞뒤 공백을 지운 제목과 받은 그대로의 내용을 검사해 틀린 칸을 모두 돌려준다.
+// 공백만 있으면 비어 있는 것이다(CB-D-022).
+func validatePost(title, body string) []api.FieldError {
+	var fields []api.FieldError
+	if n := utf8.RuneCountInString(title); n == 0 || n > maxTitleChars {
+		fields = append(fields, api.FieldError{Field: api.Title, Reason: api.Invalid})
+	}
+	if strings.TrimSpace(body) == "" || utf8.RuneCountInString(body) > maxBodyChars {
+		fields = append(fields, api.FieldError{Field: api.Body, Reason: api.Invalid})
+	}
+	return fields
 }

@@ -14,11 +14,23 @@ type PostSummary = components["schemas"]["PostSummary"];
 const thClass = "h-12 border-b border-line-strong bg-canvas px-3 text-sm font-bold text-ink-muted";
 const tdClass = "h-13 border-b border-line px-3 text-md whitespace-nowrap";
 
-// 검색, 정렬, 글쓰기 자리는 다른 기능에서 채운다(plan.md 1절).
+// 검색, 정렬 자리는 다른 기능에서 채운다(post-reading plan.md 1절).
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main className="mx-auto flex max-w-content flex-col gap-5 px-10 pt-8 pb-14">
       <h1 className="sr-only">게시글 목록</h1>
+      {/* 시안의 정렬 줄 오른쪽 자리다. 방문자는 proxy가 로그인 화면으로 보낸다(post-writing plan.md 3절 "글쓰기 버튼"). */}
+      <div className="flex justify-end">
+        <Link
+          href="/posts/new"
+          className="inline-flex h-11 items-center justify-center gap-1.5 rounded-md border border-primary bg-primary px-5 text-md font-bold whitespace-nowrap text-surface no-underline hover:bg-primary-hover"
+        >
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 20h4L19 9l-4-4L4 16v4z" />
+          </svg>
+          글쓰기
+        </Link>
+      </div>
       <Suspense>
         <PostList searchParams={searchParams} />
       </Suspense>

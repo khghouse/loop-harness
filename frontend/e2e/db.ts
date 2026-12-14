@@ -63,3 +63,12 @@ export function addComments(postId: number, count: number, deleted = false) {
 export function viewCount(postId: number): number {
   return Number(sql(`SELECT view_count FROM posts WHERE id = ${postId};`).trim());
 }
+
+export function postCount(): number {
+  return Number(sql("SELECT count(*) FROM posts;").trim());
+}
+
+// 회원의 세션을 모두 지워 작성 중 세션 만료를 흉내 낸다.
+export function deleteSessions(email: string) {
+  sql(`DELETE FROM sessions WHERE member_id = (SELECT id FROM members WHERE email = '${email}');`);
+}
