@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | 구현 | Community board setup docs | local_401722de-667d-498e-a806-6d5018611be1 | 2026-11-29 | 종료 |
 | 구현 | 구현 setup | local_985a362a-c381-4b5c-ab96-9d88be0f6bc8 | 2026-12-14 | 종료 |
-| 구현 | 구현 setup | local_2c7da9cb-8be9-4fea-9c18-fc7d1b0c9664 | 2026-12-15 | 진행 중 |
+| 구현 | 구현 setup | local_2c7da9cb-8be9-4fea-9c18-fc7d1b0c9664 | 2026-12-15 | 종료 |
 
 ## 로그
 
@@ -63,3 +63,5 @@
 - 2026-12-15 [상태 변경] 구현 / T026 1차: `a05b27b` CI run 49324239445 `check` success(2m54s). 판정 단계 출력 "문서(.md)가 아닌 파일이 있어 전체를 실행합니다.", setup-go, setup-node, 설치, 검증 명령 모두 success. 그러나 직전 push한 `a23c88d`는 run이 만들어지지 않음(`actions/runs?head_sha=` total_count 0). 두 push 간격이 짧아 cancelled를 확인하지 못함. 앞선 run이 in_progress인 것을 확인한 뒤 다음 커밋을 push해 다시 확인함
 - 2026-12-15 [상태 변경] 구현 / T026 2차: `68ceab6`의 run 49325067086이 in_progress인 것을 확인하고 이 커밋을 push함. 결과는 다음 로그에 적음
 - 2026-12-15 [상태 변경] 구현 / T026 2차 결과(`gh run list --branch setup/ci-docs-fast-path`): run 49325067086(`68ceab6`) cancelled(15:42:04 생성, 15:42:31 종료. 판정 단계 success, setup-go 단계에서 cancelled, 보고서 단계 skipped), run 49325139994(`db378ff`, 15:42:24 생성) success(2m44s). 앞선 실행이 in_progress일 때 push하면 cancelled가 됨을 확인. 완료 정의 1~5 충족, 사용자 확인 대기. 머지 뒤 확인할 것(ADR-0024 "확인 방법"): main push에서 `scripts/check.sh` 실행, 처음 여는 문서 전용 하네스 PR에서 검증 단계 skipped와 `check` success / 구현
+- 2026-12-15 [결정] 사용자 / CI 문서 전용 빠른 경로 결과 확인 완료(검증 대상 `a7cbee8`, CI run 49325868085 `check` pass). 완료 정의 6개 항목 모두 충족 / tasks.md "CI 문서 전용 빠른 경로" 완료 정의
+- 2026-12-15 [상태 변경] CI 문서 전용 빠른 경로 완료, 구현 역할 종료. 머지는 사용자가 합니다 / 구현
