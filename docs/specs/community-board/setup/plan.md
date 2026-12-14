@@ -2,7 +2,7 @@
 
 - 작성: 2026-11-29, 구현 역할
 - 입력: `docs/tech-stack.md`, `docs/decisions/` ADR-0001~0007, `harness/specs/setup/README.md`
-- 상태: 완료(2026-11-30), CI 추가 완료(2026-12-14), CI 문서 전용 빠른 경로 완료(2026-12-15), worktree 실행과 검증 잠금 완료(2026-12-15)
+- 상태: 완료(2026-11-30), CI 추가 완료(2026-12-14), CI 문서 전용 빠른 경로 완료(2026-12-15), worktree 실행과 검증 잠금 완료(2026-12-15), frontend 테스트 규칙 계획(2026-12-15, 사용자 확인 대기)
 
 ## 목표
 
@@ -235,3 +235,68 @@ docs/specs/community-board/contracts/
 - 남은 잠금: 끝난 프로세스의 PID로 `check.lock`을 만들고 실행해, 정리 메시지 뒤 exit 0인지 봅니다. 실행 중에 `INT`를 보내 잠금이 지워지는지 봅니다.
 - worktree: 이 브랜치로 `.claude/worktrees/check-lock-test` worktree를 만들어 `scripts/check.sh`를 돌립니다. 컨테이너가 다시 만들어지지 않고(`docker compose up` 출력, 컨테이너 ID) exit 0인지, 그동안 공유 체크아웃의 실행이 기다리는지 봅니다. 확인 뒤 worktree를 지웁니다.
 - CI: draft PR에서 `check`가 전체를 돌고 통과합니다.
+
+## frontend 테스트 규칙 (2026-12-15)
+
+- 입력: `docs/specs/community-board/follow-ups.md`의 "열림" 항목 가운데 줄 높이 토큰(D1), E2E 이동 경로, `networkidle` 세 건. `getMe` 항목은 범위 밖입니다.
+- 브랜치: `setup/frontend-test-rules`. 기준 브랜치 `main`
+- 결정: docs ADR-0010(proposed). 이 계획과 함께 확인받습니다.
+
+### 바꾸는 것
+
+1. **개발 도구.** `frontend` devDependencies에 eslint-plugin-playwright 2.12.3, eslint-plugin-better-tailwindcss 4.12.0(2026-12-15 `npm view`의 최신 안정 버전. peer: ESLint `>=8.40.0`, ESLint `^9` 와 Tailwind `^4.1.17`. 지금 ESLint 9.39.5, Tailwind 4.3.3)을 넣습니다. ADR-0010이 수락되면 `docs/tech-stack.md` "개발 도구" 표에 두 행을 더합니다.
+2. **Playwright 린트.** `frontend/eslint.config.mjs`에 `playwright.configs["flat/recommended"]`를 `files: ["e2e/**"]`로 넣습니다. `npm run lint`가 오류와 경고 없이 통과하게 e2e를 고칩니다.
+3. **`networkidle` 4곳.** follow-ups에는 3곳이라고 적었지만 `login.spec.ts:40`도 있습니다.
+   - `post-write.spec.ts:32` `gotoForm`(하이드레이션 대기): `page.goto("/posts/new")` 대신 목록의 "글쓰기" 링크를 눌러 들어갑니다. `openForm`은 로그인 뒤 목록에서 "글쓰기"를 누르고, "제목은 50자..." 테스트의 두 번째 진입은 상세에서 "목록으로", "글쓰기"를 차례로 누릅니다. 클라이언트 이동으로 들어가면 하이드레이션이 끝난 앱에서 화면이 그려지므로 대기가 필요 없습니다.
+   - `post-write.spec.ts:63`, `:90`, `login.spec.ts:40`: 조회수가 "더 오르지 않는다"를 확인합니다. 아래 "판단"대로 `// eslint-disable-next-line playwright/no-networkidle -- <이유>`로 남깁니다.
+4. **E2E 이동 경로.** 규칙 문장은 `frontend/AGENTS.md`에 넣지 않습니다. 하네스 규칙(`harness/`)으로 올리기로 해 하네스 총괄 세션이 맡습니다(2026-12-15 사용자 결정, 총괄 세션 전달). 이 작업은 기존 E2E에서 원칙에 어긋나는 곳을 아래 "기존 E2E와 이동 경로 원칙"에 목록으로 둡니다. 원칙: 시나리오에 화면 이동이 있으면 E2E는 그 이동을 클릭과 뒤로 가기로 따르고, `page.goto`는 시작 화면과 주소를 직접 여는 것이 시나리오인 경우에만 씁니다.
+5. **줄 높이 토큰과 Tailwind 린트.**
+   - `app/globals.css`의 `@theme`에 `--leading-<이름>: 1.7`을 더하고, `app/posts/new/post-form.tsx:120`의 `leading-[1.7]`을 `leading-<이름>`으로 바꿉니다. 이름은 "확인할 결정" 2.
+   - `eslint.config.mjs`에 better-tailwindcss의 `no-restricted-classes`를 error로 켭니다. 패턴은 문서 예시 `\[([^\[\]]*?)\](?!:)`(임의 값은 막고 임의 variant는 허용). Tailwind v4 CSS 진입점(`app/globals.css`)은 플러그인 설정 문서(`docs/settings/settings.md`)대로 넣습니다.
+   - 괄호 형태(`leading-(--var)`)가 위 패턴에 잡히는지 시험해 결과를 로그에 적습니다. 잡히지 않으면 "확인할 결정" 4를 따릅니다.
+   - `frontend/AGENTS.md`의 "색, 글꼴, 간격 값을 코드에 직접 쓰지 않습니다"를 "시안 값이 토큰에 없으면 `@theme`에 토큰을 더합니다"로 바꿉니다. 린트가 잡는 규칙은 문장으로 두지 않습니다(`harness/conventions/README.md` "담지 않는 것").
+6. **follow-ups.** 세 항목의 상태를 "처리함(<PR>)"으로 바꿉니다.
+
+### 판단
+
+- **조회수 "더 오르지 않음" 3곳은 `networkidle`을 남깁니다.** 확인하는 것은 서버가 상세를 한 번만 그렸다는 것입니다(두 번째 요청이 없음). 다른 방법을 찾아봤습니다.
+  - web assertion: 화면의 "조회 N"은 첫 렌더의 값이라, 뒤따른 요청이 DB만 올려도 화면은 그대로입니다. 기다릴 대상이 없습니다.
+  - 요청 세기(`page.on("request")`): 브라우저가 보내는 문서와 RSC 요청은 셀 수 있지만, "더 오지 않는다"를 알려면 여전히 일정 시간 조용한지 기다려야 합니다. `networkidle`(500ms 동안 요청 없음)과 같은 것을 손으로 다시 만드는 셈입니다.
+  - `waitForTimeout`: 고정 시간이라 더 나쁘고, `no-wait-for-timeout` 경고가 납니다.
+  - 확인을 지우거나 뒤로 미루기: QC-013(로그인 뒤 조회수 2 오름), QC-003 같은 결함을 잡던 확인이라 약하게 만들지 않습니다.
+- **`gotoForm`을 클릭으로 바꾸면 `logIn` 직후 목록이 하이드레이션 전일 수 있습니다.** 로그인은 `window.location.assign`으로 목록을 새로 불러오고, 머리글 닉네임은 서버가 그리므로 하이드레이션 전에도 보입니다. 이때 "글쓰기"를 누르면 링크가 문서 이동이 되어 작성 화면을 새로 불러오고, 하이드레이션 전에 입력할 수 있습니다. 첫 테스트(등록하면 새 글의 상세로...)가 이미 같은 경로로 CI를 통과하고 있지만, 바꾼 뒤 `npx playwright test e2e/post-write.spec.ts --repeat-each 10`과 CI로 확인합니다. 실패하면 멈추고 다시 묻습니다.
+
+### 기존 E2E와 이동 경로 원칙
+
+`frontend/e2e`의 `page.goto` 전체를 위 4의 원칙에 비춰 봤습니다.
+
+| 위치 | 쓰임 | 판정 |
+|---|---|---|
+| `post-write.spec.ts` `gotoForm`(`openForm`의 5개 테스트, "제목은 50자..."의 두 번째 진입) | 로그인 뒤 목록, 상세에서 작성 화면으로 주소를 열어 건너뜀 | 어긋남. 위 3에서 고침 |
+| `auth.ts` `logIn` | 로그인 화면에서 시작 | 맞음(시작 화면) |
+| `post-write.spec.ts` 방문자 테스트의 `/posts/new`(두 번), `/?page=99` | 주소로 여는 것이 시나리오(로그인 화면으로 보냄, 없는 페이지) | 맞음 |
+| `login.spec.ts` 두 번째 `/login`, `/login?next=//example.com`, `signup.spec.ts` 두 번째 `/signup` | 주소로 여는 것이 시나리오 | 맞음 |
+| `signup.spec.ts` "규칙에 맞지 않는 값" 반복의 `/signup` | 경우마다 가입 화면에서 다시 시작 | 맞음(경우마다 시작 화면) |
+| `post-detail.spec.ts` "수정됨"의 `/posts/2`, "삭제된 게시글" 반복 | 각 상세를 주소로 열어 비교, 주소 직접 열기 | 맞음(이동이 없는 시나리오) |
+| `post-list.spec.ts` "page가 안전한..." 반복, `/?page=10`, "표 머리글 정렬"의 다시 열기 | 주소 직접 열기, 데이터를 넣은 뒤 다시 열기 | 맞음(이동이 없는 시나리오) |
+| 나머지 첫 `page.goto` | 시작 화면 | 맞음 |
+
+어긋나는 것은 `gotoForm` 하나이고, 위 3에서 고칩니다. 경계에 있는 것(데이터를 넣은 뒤 다시 열기, 반복마다 시작 화면에서 다시 시작)은 맞는 것으로 봤습니다. 판정은 "확인할 결정" 5.
+
+### 확인할 결정
+
+1. **ADR-0010 수락.** eslint-plugin-playwright와 eslint-plugin-better-tailwindcss를 개발 의존성으로 들입니다(`docs/decisions/0010-eslint-playwright-and-tailwind-plugins.md`).
+2. **줄 높이 토큰 이름.** 토큰 원본 `Tokens.dc.html`에 없는 토큰이라 이름을 새로 정합니다. 시안 11개 화면이 `line-height:1.7`을 씁니다(상세 화면 댓글, 작성 화면 내용 입력창, 삭제 확인 창).
+3. **`networkidle` 3곳을 disable 주석으로 남기는 것.** 위 "판단".
+4. **괄호 형태가 잡히지 않을 때.** (제안) 패턴을 하나 더해(`\((--[^()]*)\)`처럼 괄호 안이 CSS 변수인 것) 함께 막습니다. 괄호 형태도 토큰 밖의 변수를 쓰는 임의 값이기 때문입니다. 또는 기록만 하고 두지 않습니다.
+
+5. **기존 E2E의 이동 경로.** 위 표대로 `gotoForm`만 고치고 나머지는 맞는 것으로 둡니다. 경계에 있는 것도 클릭 경로로 바꿀지 정합니다.
+
+### 확인 방법
+
+- `npm run lint`: 오류와 경고 0.
+- `grep -rn networkidle frontend/e2e`: 남은 곳마다 바로 윗줄에 이유가 적힌 disable 주석.
+- `grep -rnE '[a-z]-\[' frontend/app`(임의 variant 제외): 임의 값 클래스 없음. `app/`에 `leading-[1.7]`, `leading-(--x)`를 일부러 넣어 `npm run lint`가 실패하는지 보고 되돌립니다.
+- `npx playwright test e2e/post-write.spec.ts --repeat-each 10` 통과.
+- `wc -l frontend/AGENTS.md` 200줄 이하.
+- `scripts/check.sh` exit 0, draft PR에서 `check` 통과.

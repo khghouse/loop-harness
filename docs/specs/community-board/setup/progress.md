@@ -10,6 +10,7 @@
 | 구현 | 구현 setup | local_985a362a-c381-4b5c-ab96-9d88be0f6bc8 | 2026-12-14 | 종료 |
 | 구현 | 구현 setup | local_2c7da9cb-8be9-4fea-9c18-fc7d1b0c9664 | 2026-12-15 | 종료 |
 | 구현 | 구현 setup | local_02070906-b2d3-4f6c-bf08-19a4aa9e53e6 | 2026-12-15 | 종료 |
+| 구현 | 구현 setup | local_5415d4a9-3fe6-4139-aa85-a93a35e94754 | 2026-12-15 | 진행 |
 
 ## 로그
 
@@ -77,3 +78,5 @@
 - 2026-12-15 [상태 변경] 구현 / 검증 대상: `636fb8d`, CI run 49337230136 `check` success(3m9s, 판정 "문서(.md)가 아닌 파일이 있어 전체를 실행합니다.", "모든 검증 통과", `gh pr checks 14` pass). 계획 커밋의 run 49334964929는 cancelled(이전 실행 취소), 49334983720은 문서 전용으로 success. 완료 정의 1~7 충족, 사용자 확인 대기 / 구현
 - 2026-12-15 [결정] 사용자 / worktree 실행과 검증 잠금 결과 확인 완료(검증 대상 `83296dc`, CI run 49338030907 `check` pass). 완료 정의 8개 항목 모두 충족 / tasks.md "worktree 실행과 검증 잠금" 완료 정의
 - 2026-12-15 [상태 변경] worktree 실행과 검증 잠금 완료, 구현 역할 종료. 머지는 사용자가 합니다 / 구현
+- 2026-12-15 [상태 변경] frontend 테스트 규칙 시작(follow-ups의 줄 높이 토큰 D1, E2E 이동 경로, `networkidle`). 방식: PR(AGENTS.md 선언), 기준 브랜치 `main`, 세팅 브랜치 `setup/frontend-test-rules`. plan.md "frontend 테스트 규칙", tasks.md 9단계, docs ADR-0010(proposed) 작성. `networkidle`은 follow-ups의 3곳 말고 `login.spec.ts:40`까지 4곳 / 구현
+- 2026-12-15 [결정] 사용자(하네스 총괄 세션 전달, "응 1,2번 올리는걸로 해보자 조사 시작하고 구현 세션에 전달해") / E2E 이동 경로 규칙과 "세팅할 때 도구의 공식 린트 규칙과 플러그인을 함께 고른다"는 하네스 규칙으로 올립니다. `frontend/AGENTS.md`에 이동 경로 문장을 넣지 않고, 기존 E2E의 어긋나는 곳만 계획에 목록으로 둡니다 / plan.md "frontend 테스트 규칙" 4
