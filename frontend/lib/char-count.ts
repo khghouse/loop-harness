@@ -1,0 +1,18 @@
+// 글자 수는 유니코드 코드 포인트로 센다. 서버와 DB(char_length)와 같다(plan.md 3절 "글자 수").
+// String의 length는 UTF-16 단위라 이모지 하나를 2자로 세므로 쓰지 않는다.
+
+export function countChars(value: string): number {
+  return Array.from(value).length;
+}
+
+// 앞에서부터 max 코드 포인트만 남긴다.
+export function limitChars(value: string, max: number): string {
+  return countChars(value) <= max ? value : Array.from(value).slice(0, max).join("");
+}
+
+const countFormat = new Intl.NumberFormat("ko-KR");
+
+// 글자 수 표시의 숫자(천 단위 쉼표).
+export function formatCount(n: number): string {
+  return countFormat.format(n);
+}

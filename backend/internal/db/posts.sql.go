@@ -23,6 +23,26 @@ func (q *Queries) CountPosts(ctx context.Context) (int32, error) {
 	return column_1, err
 }
 
+const createPost = `-- name: CreatePost :one
+INSERT INTO posts (author_id, title, body)
+VALUES ($1, $2, $3)
+RETURNING id
+`
+
+type CreatePostParams struct {
+	AuthorID int64
+	Title    string
+	Body     string
+}
+
+// 게시글을 넣고 ID를 돌려준다. 조회수와 작성 시각은 DB 기본값이다.
+func (q *Queries) CreatePost(ctx context.Context, arg CreatePostParams) (int64, error) {
+	row := q.db.QueryRow(ctx, createPost, arg.AuthorID, arg.Title, arg.Body)
+	var id int64
+	err := row.Scan(&id)
+	return id, err
+}
+
 const listPosts = `-- name: ListPosts :many
 SELECT
     p.id,

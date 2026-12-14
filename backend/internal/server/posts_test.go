@@ -1,10 +1,13 @@
 package server_test
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -345,5 +348,181 @@ func TestGetPost_InvalidID(t *testing.T) {
 	}
 	if got.Message == "" {
 		t.Errorf("GetPost(abc) body has no Error message")
+	}
+}
+
+// storedPost는 DB에 저장된 게시글의 작성 결과다.
+type storedPost struct {
+	authorID         int64
+	title, body      string
+	viewCount        int
+	updated, deleted bool
+}
+
+func readStoredPost(t *testing.T, pool *pgxpool.Pool, id int64) storedPost {
+	t.Helper()
+	var p storedPost
+	err := pool.QueryRow(context.Background(),
+		"SELECT author_id, title, body, view_count, updated_at IS NOT NULL, deleted_at IS NOT NULL FROM posts WHERE id = $1", id,
+	).Scan(&p.authorID, &p.title, &p.body, &p.viewCount, &p.updated, &p.deleted)
+	if err != nil {
+		t.Fatalf("read post %d: %v", id, err)
+	}
+	return p
+}
+
+func countPosts(t *testing.T, pool *pgxpool.Pool) int {
+	t.Helper()
+	var n int
+	if err := pool.QueryRow(context.Background(), "SELECT count(*) FROM posts").Scan(&n); err != nil {
+		t.Fatalf("count posts: %v", err)
+	}
+	return n
+}
+
+// loggedIn은 회원 한 명과 그 회원의 유효한 세션을 넣고, 회원 ID와 세션 ID를 돌려준다.
+func loggedIn(t *testing.T, pool *pgxpool.Pool, nickname string) (memberID int64, sessionID string) {
+	t.Helper()
+	memberID = testdb.InsertMember(t, pool, nickname)
+	return memberID, testdb.InsertSession(t, pool, memberID, time.Now().Add(time.Hour))
+}
+
+func TestCreatePost_Success(t *testing.T) {
+	ts, pool := newTestServer(t)
+	seedPosts(t, pool, 1)
+	memberID, sessionID := loggedIn(t, pool, "푸른고래")
+
+	var created api.CreatedPost
+	res := send(t, ts, http.MethodPost, "/posts",
+		api.CreatePostRequest{Title: "  제목  ", Body: "\n 첫 줄\n둘째 줄 "}, testOrigin, sessionID, &created)
+	if res.StatusCode != http.StatusCreated {
+		t.Fatalf("CreatePost() status = %d, want %d", res.StatusCode, http.StatusCreated)
+	}
+	got := readStoredPost(t, pool, created.Id)
+	want := storedPost{authorID: memberID, title: "제목", body: "\n 첫 줄\n둘째 줄 "}
+	if got != want {
+		t.Errorf("CreatePost() stored %+v, want %+v", got, want)
+	}
+
+	var page api.PostPage
+	if code := get(t, ts, "/posts", &page); code != http.StatusOK {
+		t.Fatalf("ListPosts() status = %d, want %d", code, http.StatusOK)
+	}
+	if len(page.Items) != 2 || page.Items[0].Id != created.Id {
+		t.Errorf("ListPosts() items = %+v, want new post %d first of 2", page.Items, created.Id)
+	}
+
+	// 관리자도 쓸 수 있고(CB-D-004), 최대 길이는 받는다.
+	adminID, adminSession := loggedIn(t, pool, "관리자")
+	if _, err := pool.Exec(context.Background(), "UPDATE members SET role = 'admin' WHERE id = $1", adminID); err != nil {
+		t.Fatalf("make admin: %v", err)
+	}
+
+	tests := []struct {
+		name      string
+		sessionID string
+		body      api.CreatePostRequest
+	}{
+		{"admin", adminSession, api.CreatePostRequest{Title: "제목", Body: "본문"}},
+		{"title 50 chars", sessionID, api.CreatePostRequest{Title: strings.Repeat("가", 50), Body: "본문"}},
+		{"body 5000 chars", sessionID, api.CreatePostRequest{Title: "제목", Body: strings.Repeat("가", 5000)}},
+		// 코드 포인트 50, UTF-16 길이 100.
+		{"emoji title 50 code points", sessionID, api.CreatePostRequest{Title: strings.Repeat("🏔", 50), Body: "본문"}},
+	}
+	for _, tt := range tests {
+		var created api.CreatedPost
+		res := send(t, ts, http.MethodPost, "/posts", tt.body, testOrigin, tt.sessionID, &created)
+		if res.StatusCode != http.StatusCreated {
+			t.Errorf("CreatePost(%s) status = %d, want %d", tt.name, res.StatusCode, http.StatusCreated)
+			continue
+		}
+		if got := readStoredPost(t, pool, created.Id); got.title != tt.body.Title || got.body != tt.body.Body {
+			t.Errorf("CreatePost(%s) stored title %q body len %d, want as sent", tt.name, got.title, len(got.body))
+		}
+	}
+}
+
+func TestCreatePost_InvalidInput(t *testing.T) {
+	ts, pool := newTestServer(t)
+	_, sessionID := loggedIn(t, pool, "푸른고래")
+
+	title, body := api.Title, api.Body
+	tests := []struct {
+		name string
+		body any
+		want []api.FieldErrorField
+	}{
+		{"empty title", api.CreatePostRequest{Title: "", Body: "본문"}, []api.FieldErrorField{title}},
+		{"spaces title", api.CreatePostRequest{Title: "  ", Body: "본문"}, []api.FieldErrorField{title}},
+		{"tab newline title", api.CreatePostRequest{Title: "\t\n", Body: "본문"}, []api.FieldErrorField{title}},
+		{"ideographic space title", api.CreatePostRequest{Title: "　", Body: "본문"}, []api.FieldErrorField{title}},
+		{"title 51 chars after trim", api.CreatePostRequest{Title: " " + strings.Repeat("가", 51) + " ", Body: "본문"}, []api.FieldErrorField{title}},
+		{"title 51 chars", api.CreatePostRequest{Title: strings.Repeat("가", 51), Body: "본문"}, []api.FieldErrorField{title}},
+		{"empty body", api.CreatePostRequest{Title: "제목", Body: ""}, []api.FieldErrorField{body}},
+		{"newlines body", api.CreatePostRequest{Title: "제목", Body: "\n\n"}, []api.FieldErrorField{body}},
+		{"body 5001 chars", api.CreatePostRequest{Title: "제목", Body: strings.Repeat("가", 5001)}, []api.FieldErrorField{body}},
+		{"both empty", api.CreatePostRequest{}, []api.FieldErrorField{title, body}},
+		// 빠진 칸은 빈 값으로 디코드된다(tasks.md T007 메모).
+		{"missing fields", map[string]string{}, []api.FieldErrorField{title, body}},
+	}
+	for _, tt := range tests {
+		var e api.Error
+		res := send(t, ts, http.MethodPost, "/posts", tt.body, testOrigin, sessionID, &e)
+		if res.StatusCode != http.StatusBadRequest {
+			t.Errorf("CreatePost(%s) status = %d, want %d", tt.name, res.StatusCode, http.StatusBadRequest)
+			continue
+		}
+		var got []api.FieldErrorField
+		for _, f := range fieldsOf(e) {
+			if f.Reason != api.Invalid {
+				t.Errorf("CreatePost(%s) field %s reason = %s, want %s", tt.name, f.Field, f.Reason, api.Invalid)
+			}
+			got = append(got, f.Field)
+		}
+		if !slices.Equal(got, tt.want) {
+			t.Errorf("CreatePost(%s) fields = %v, want %v", tt.name, got, tt.want)
+		}
+	}
+	if n := countPosts(t, pool); n != 0 {
+		t.Errorf("posts count after invalid CreatePost = %d, want 0", n)
+	}
+}
+
+func TestCreatePost_Unauthenticated(t *testing.T) {
+	ts, pool := newTestServer(t)
+	memberID, sessionID := loggedIn(t, pool, "푸른고래")
+	expired := testdb.InsertSession(t, pool, memberID, time.Now().Add(-time.Second))
+	valid := api.CreatePostRequest{Title: "제목", Body: "본문"}
+
+	tests := []struct {
+		name      string
+		sessionID string
+		body      any
+	}{
+		{"no cookie", "", valid},
+		{"unknown session", "unknown-session-id", valid},
+		{"expired session", expired, valid},
+		// 로그인 확인이 입력값 검사보다 먼저다(plan.md 3절 "응답").
+		{"no cookie, invalid input", "", api.CreatePostRequest{}},
+		{"no cookie, missing fields", "", map[string]string{}},
+	}
+	for _, tt := range tests {
+		var e api.Error
+		res := send(t, ts, http.MethodPost, "/posts", tt.body, testOrigin, tt.sessionID, &e)
+		if res.StatusCode != http.StatusUnauthorized {
+			t.Errorf("CreatePost(%s) status = %d, want %d", tt.name, res.StatusCode, http.StatusUnauthorized)
+		}
+		if e.Message == "" {
+			t.Errorf("CreatePost(%s) body has no Error message", tt.name)
+		}
+	}
+
+	var e api.Error
+	res := send(t, ts, http.MethodPost, "/posts", valid, "", sessionID, &e)
+	if res.StatusCode != http.StatusForbidden {
+		t.Errorf("CreatePost(no Origin) status = %d, want %d", res.StatusCode, http.StatusForbidden)
+	}
+	if n := countPosts(t, pool); n != 0 {
+		t.Errorf("posts count after rejected CreatePost = %d, want 0", n)
 	}
 }

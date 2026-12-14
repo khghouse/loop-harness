@@ -42,9 +42,9 @@
 
 <!-- 구현보다 먼저 작성하고, 실패하는 것을 확인합니다. -->
 
-- [ ] T003 [P] [CB-US-5] `POST /posts` 핸들러 테스트를 테스트 DB에서 씁니다. 요청에는 `Origin: <APP_ORIGIN>`과 `testdb.InsertSession`으로 만든 세션 쿠키를 답니다. `TestCreatePost_Success`: 제목 `"  제목  "`, 내용 `"\n 첫 줄\n둘째 줄 "` → 201, 본문 `id`. DB의 그 게시글은 작성자가 세션의 회원(Post.authorId), 제목 `"제목"`(Post.title, 앞뒤 공백 제거), 내용은 보낸 그대로(Post.body), 조회수 0, `updated_at`, `deleted_at` 없음. 이어서 `GET /posts`의 첫 항목이 이 글입니다(이미 있던 게시글보다 위). 관리자(`role = 'admin'`) 세션으로도 201(CB-D-004). 제목 50자, 내용 5,000자는 201이고, 이모지가 섞인 50자 제목(코드 포인트 50, UTF-16 길이 50 초과)도 201입니다. `TestCreatePost_InvalidInput`: 표 기반으로 제목 빈 값, 공백만(`"  "`, `"\t\n"`, 전각 공백 `"　"`), 앞뒤 공백을 지우면 51자, 그냥 51자, 내용 빈 값, 줄바꿈만, 5,001자 → 400과 해당 `field`(`title`, `body`)의 `reason` `invalid`. 둘 다 틀리면 `fields` 둘. 게시글 수 그대로. `TestCreatePost_Unauthenticated`: 쿠키 없음, 없는 세션, 만료된 세션 → 401, 틀린 입력값이어도 401(로그인 확인이 먼저, plan.md 3절 "응답"). `Origin` 없음 → 403. 오류 응답은 상태 코드와 `Error` JSON, `fields`의 `field`와 `reason`만 봅니다(`backend/AGENTS.md`). `backend/internal/server/posts_test.go`
-- [ ] T004 [P] [CB-US-5] 글자 수 함수의 단위 테스트를 씁니다(Vitest). `countChars`: `""` 0, `"abc"` 3, `"가나다"` 3, `"🏔a"` 2(코드 포인트, data-model.md "화면의 입력값"), `"a\nb"` 3. `limitChars(value, max)`: 최대 이하면 그대로, 넘으면 앞에서부터 max 코드 포인트만 남김(`"가".repeat(51)` → 50자, 이모지를 반으로 자르지 않음). 표시 형식: `5000` → `"5,000"`(`ko-KR`). `frontend/lib/char-count.test.ts`
-- [ ] T005 [CB-US-5] 게시글 작성 E2E를 씁니다(T002의 `logIn`, `frontend/e2e/db.ts`의 도우미). 요소는 역할과 이름(레이블 "제목", "내용", 버튼 "등록", 링크 "취소", "글쓰기")으로 찾습니다.
+- [X] T003 [P] [CB-US-5] `POST /posts` 핸들러 테스트를 테스트 DB에서 씁니다. 요청에는 `Origin: <APP_ORIGIN>`과 `testdb.InsertSession`으로 만든 세션 쿠키를 답니다. `TestCreatePost_Success`: 제목 `"  제목  "`, 내용 `"\n 첫 줄\n둘째 줄 "` → 201, 본문 `id`. DB의 그 게시글은 작성자가 세션의 회원(Post.authorId), 제목 `"제목"`(Post.title, 앞뒤 공백 제거), 내용은 보낸 그대로(Post.body), 조회수 0, `updated_at`, `deleted_at` 없음. 이어서 `GET /posts`의 첫 항목이 이 글입니다(이미 있던 게시글보다 위). 관리자(`role = 'admin'`) 세션으로도 201(CB-D-004). 제목 50자, 내용 5,000자는 201이고, 이모지가 섞인 50자 제목(코드 포인트 50, UTF-16 길이 50 초과)도 201입니다. `TestCreatePost_InvalidInput`: 표 기반으로 제목 빈 값, 공백만(`"  "`, `"\t\n"`, 전각 공백 `"　"`), 앞뒤 공백을 지우면 51자, 그냥 51자, 내용 빈 값, 줄바꿈만, 5,001자 → 400과 해당 `field`(`title`, `body`)의 `reason` `invalid`. 둘 다 틀리면 `fields` 둘. 게시글 수 그대로. `TestCreatePost_Unauthenticated`: 쿠키 없음, 없는 세션, 만료된 세션 → 401, 틀린 입력값이어도 401(로그인 확인이 먼저, plan.md 3절 "응답"). `Origin` 없음 → 403. 오류 응답은 상태 코드와 `Error` JSON, `fields`의 `field`와 `reason`만 봅니다(`backend/AGENTS.md`). `backend/internal/server/posts_test.go`
+- [X] T004 [P] [CB-US-5] 글자 수 함수의 단위 테스트를 씁니다(Vitest). `countChars`: `""` 0, `"abc"` 3, `"가나다"` 3, `"🏔a"` 2(코드 포인트, data-model.md "화면의 입력값"), `"a\nb"` 3. `limitChars(value, max)`: 최대 이하면 그대로, 넘으면 앞에서부터 max 코드 포인트만 남김(`"가".repeat(51)` → 50자, 이모지를 반으로 자르지 않음). 표시 형식: `5000` → `"5,000"`(`ko-KR`). `frontend/lib/char-count.test.ts`
+- [X] T005 [CB-US-5] 게시글 작성 E2E를 씁니다(T002의 `logIn`, `frontend/e2e/db.ts`의 도우미). 요소는 역할과 이름(레이블 "제목", "내용", 버튼 "등록", 링크 "취소", "글쓰기")으로 찾습니다.
   - "등록하면 새 글의 상세로 이동하고 목록 맨 위에 보인다": 게시글을 몇 개 넣고 로그인 → 목록의 "글쓰기" → 주소 `/posts/new`, 문서 제목 "글 작성", 제목과 줄바꿈이 든 내용을 넣고 "등록" → 주소 `/posts/{새 id}`, 제목, 내용, 작성자 닉네임, "조회 1"(상세를 한 번만 부름, plan.md 3절 "등록 성공"). `page.goBack()` → 주소 `/`. 목록을 새로 열면 첫 행의 제목이 새 글입니다.
   - "제목이나 내용을 비우면 안내가 보이고 등록되지 않는다": 둘 다 빈 채 "등록" → `role="alert"`에 `WriteError.dc.html`의 폼 위 문구, 두 칸 아래 문구, 두 칸 `aria-invalid="true"`, 제목 칸에 포커스. 제목만 넣고 등록 → 내용 칸만 오류이고 포커스는 내용 칸. 제목에 띄어쓰기만, 내용에 줄바꿈만 → 두 칸 오류(CB-D-022). 각 경우 주소 `/posts/new` 그대로이고 DB의 게시글 수 그대로.
   - "제목은 50자, 내용은 5,000자를 넘겨 입력할 수 없다": 제목에 51자, 내용에 5,001자를 `fill` → 입력창 값이 50자, 5,000자, 글자 수 "50 / 50", "5,000 / 5,000", `WriteMax.dc.html`의 두 최대치 안내. 그 상태로 "등록" → 상세로 이동. 이모지 50개 제목 → 입력창 값이 이모지 50개, "50 / 50".
@@ -62,17 +62,17 @@
 
 <!-- 순서: 모델 → 서비스 → 엔드포인트 → 화면 → 통합 -->
 
-- [ ] T006 [CB-US-5] 게시글 넣기 쿼리를 씁니다. Post.authorId, Post.title, Post.body를 넣고 `id`를 돌려줍니다. 나머지(Post.viewCount, Post.createdAt)는 DB 기본값이고, Post.updatedAt, Post.deletedAt은 넣지 않습니다. sqlc로 생성합니다. `backend/db/queries/posts.sql`, `backend/internal/db/`
-- [ ] T007 [CB-US-5] `CreatePost` 핸들러를 구현합니다. 세션 쿠키로 회원을 찾아(`currentMember`) 없으면 401. 제목은 앞뒤 공백을 지운 값, 내용은 받은 값으로 data-model.md Post.title, Post.body 규칙(비어 있음은 앞뒤 공백을 지워 판정, 길이는 코드 포인트)을 검사해 틀린 칸을 모두 400 `fields`로 줍니다. 맞으면 T006으로 넣고 201과 `id`. 검사 함수는 이 파일에 둡니다(plan.md 3절 "검사 코드의 위치"). 검증: T003 통과. `backend/internal/server/posts.go`
+- [X] T006 [CB-US-5] 게시글 넣기 쿼리를 씁니다. Post.authorId, Post.title, Post.body를 넣고 `id`를 돌려줍니다. 나머지(Post.viewCount, Post.createdAt)는 DB 기본값이고, Post.updatedAt, Post.deletedAt은 넣지 않습니다. sqlc로 생성합니다. `backend/db/queries/posts.sql`, `backend/internal/db/`
+- [X] T007 [CB-US-5] `CreatePost` 핸들러를 구현합니다. 세션 쿠키로 회원을 찾아(`currentMember`) 없으면 401. 제목은 앞뒤 공백을 지운 값, 내용은 받은 값으로 data-model.md Post.title, Post.body 규칙(비어 있음은 앞뒤 공백을 지워 판정, 길이는 코드 포인트)을 검사해 틀린 칸을 모두 400 `fields`로 줍니다. 맞으면 T006으로 넣고 201과 `id`. 검사 함수는 이 파일에 둡니다(plan.md 3절 "검사 코드의 위치"). 검증: T003 통과. `backend/internal/server/posts.go`
   - 구현 시 확인: 생성된 strict 핸들러는 핸들러를 부르기 전에 본문을 디코드합니다. 깨진 JSON은 로그인 여부와 관계없이 400(`RequestErrorHandlerFunc`)이 됩니다. 이 경우는 "로그인 확인이 먼저"의 예외로 두고, T003의 401 경우는 올바른 JSON으로 씁니다. `title`이나 `body`가 빠진 JSON은 빈 값으로 디코드되어 로그인했으면 400 `fields`, 아니면 401인지 확인합니다.
-- [ ] T008 [P] [CB-US-5] 글자 수 함수(`countChars`, `limitChars`, 천 단위 표시)를 구현합니다. 셈과 자르기는 data-model.md "화면의 입력값"(제목 입력, 내용 입력, 글자 수 표시)대로 코드 포인트 단위입니다. 검증: T004 통과. `frontend/lib/char-count.ts`
-- [ ] T009 [CB-US-5] proxy가 `/posts/new`의 방문자를 렌더링 전에 `/login?next=%2Fposts%2Fnew`로 보내게 합니다. 세션 쿠키가 없으면 API를 부르지 않고 보내고, 있으면 `GET /members/me`가 401일 때 보냅니다. 그 밖의 응답과 연결 실패에서는 화면을 그립니다. 기존 `/login`, `/signup`의 동작(로그인했으면 `/`)은 그대로입니다(plan.md 3절 "방문자 차단"). 검증: 기존 E2E 통과. `frontend/proxy.ts`
+- [X] T008 [P] [CB-US-5] 글자 수 함수(`countChars`, `limitChars`, 천 단위 표시)를 구현합니다. 셈과 자르기는 data-model.md "화면의 입력값"(제목 입력, 내용 입력, 글자 수 표시)대로 코드 포인트 단위입니다. 검증: T004 통과. `frontend/lib/char-count.ts`
+- [X] T009 [CB-US-5] proxy가 `/posts/new`의 방문자를 렌더링 전에 `/login?next=%2Fposts%2Fnew`로 보내게 합니다. 세션 쿠키가 없으면 API를 부르지 않고 보내고, 있으면 `GET /members/me`가 401일 때 보냅니다. 그 밖의 응답과 연결 실패에서는 화면을 그립니다. 기존 `/login`, `/signup`의 동작(로그인했으면 `/`)은 그대로입니다(plan.md 3절 "방문자 차단"). 검증: 기존 E2E 통과. `frontend/proxy.ts`
   - 구현 시 확인: `config.matcher`는 리터럴이어야 합니다(기존 주석). 쿠키 조건 없는 `/posts/new` 항목을 더하고 함수 안에서 경로로 나눕니다.
-- [ ] T010 [CB-US-5] 목록에 글쓰기 버튼을 둡니다. 표 위 오른쪽에 `/posts/new`로 가는 "글쓰기" 링크를 시안(`ListMember.dc.html`의 버튼, 아이콘 포함)대로 두고, 게시글 있음, 없음, 없는 페이지 화면 모두에 보입니다(plan.md 3절 "글쓰기 버튼"). "검색, 정렬, 글쓰기 자리는 다른 기능에서 채운다" 주석에서 글쓰기를 뺍니다. `frontend/app/page.tsx`
-- [ ] T011 [CB-US-5] 작성 화면을 만듭니다. `page.tsx`는 문서 제목 "글 작성"과 `<h1>`, 폼을 그립니다(데이터를 가져오지 않습니다). 폼(Client Component)은 `WriteEmpty.dc.html`대로 제목, 내용 칸과 글자 수, "취소"(`/`), "등록"을 둡니다. 입력은 data-model.md "화면의 입력값"(제목 입력, 내용 입력, 글자 수 표시)대로 T008로 세고 자릅니다(`maxlength` 속성을 쓰지 않습니다, plan.md 3절 "글자 수"). `aria-describedby`는 plan.md 3절 "글자 수 표시"대로 시안 값 그대로입니다. 최대에 이르면 `WriteMax.dc.html`의 안내와 주의 색입니다. "등록"을 누르면 등록 중 버튼을 끄고 브라우저용 클라이언트로 `POST /posts`를 부릅니다. 201이면 `/posts/{id}`로 replace 이동, 400이면 `WriteError.dc.html`대로 폼 위 안내, 칸 아래 문구, `aria-invalid`, `aria-describedby`, 첫 오류 칸 포커스(plan.md 3절 "빈 항목 오류 표시"), 401이면 `/login?next=%2Fposts%2Fnew`, 그 밖에는 폼을 그대로 두고 버튼을 다시 켭니다. 문구는 plan.md 3절 "시안의 제안 문구", `label`, `id`, `aria-*`, `placeholder`는 시안을 따릅니다. 작성 중인 내용을 브라우저 저장소에 두지 않습니다. `frontend/app/posts/new/page.tsx`, `frontend/app/posts/new/post-form.tsx`
+- [X] T010 [CB-US-5] 목록에 글쓰기 버튼을 둡니다. 표 위 오른쪽에 `/posts/new`로 가는 "글쓰기" 링크를 시안(`ListMember.dc.html`의 버튼, 아이콘 포함)대로 두고, 게시글 있음, 없음, 없는 페이지 화면 모두에 보입니다(plan.md 3절 "글쓰기 버튼"). "검색, 정렬, 글쓰기 자리는 다른 기능에서 채운다" 주석에서 글쓰기를 뺍니다. `frontend/app/page.tsx`
+- [X] T011 [CB-US-5] 작성 화면을 만듭니다. `page.tsx`는 문서 제목 "글 작성"과 `<h1>`, 폼을 그립니다(데이터를 가져오지 않습니다). 폼(Client Component)은 `WriteEmpty.dc.html`대로 제목, 내용 칸과 글자 수, "취소"(`/`), "등록"을 둡니다. 입력은 data-model.md "화면의 입력값"(제목 입력, 내용 입력, 글자 수 표시)대로 T008로 세고 자릅니다(`maxlength` 속성을 쓰지 않습니다, plan.md 3절 "글자 수"). `aria-describedby`는 plan.md 3절 "글자 수 표시"대로 시안 값 그대로입니다. 최대에 이르면 `WriteMax.dc.html`의 안내와 주의 색입니다. "등록"을 누르면 등록 중 버튼을 끄고 브라우저용 클라이언트로 `POST /posts`를 부릅니다. 201이면 `/posts/{id}`로 replace 이동, 400이면 `WriteError.dc.html`대로 폼 위 안내, 칸 아래 문구, `aria-invalid`, `aria-describedby`, 첫 오류 칸 포커스(plan.md 3절 "빈 항목 오류 표시"), 401이면 `/login?next=%2Fposts%2Fnew`, 그 밖에는 폼을 그대로 두고 버튼을 다시 켭니다. 문구는 plan.md 3절 "시안의 제안 문구", `label`, `id`, `aria-*`, `placeholder`는 시안을 따릅니다. 작성 중인 내용을 브라우저 저장소에 두지 않습니다. `frontend/app/posts/new/page.tsx`, `frontend/app/posts/new/post-form.tsx`
   - 구현 시 확인: `/posts/new`가 `/posts/[postId]`보다 먼저 잡히는지(정적 세그먼트 우선).
   - 구현 시 확인: 한글 입력(IME) 조합 중에 값을 잘라도 조합이 깨지지 않는지 브라우저에서 직접 확인합니다. 자르는 것은 최대 글자 수를 넘을 때뿐입니다.
-- [ ] T012 [CB-US-5] T005 E2E를 통과시키고 `scripts/check.sh`를 실행합니다.
+- [X] T012 [CB-US-5] T005 E2E를 통과시키고 `scripts/check.sh`를 실행합니다.
 
 **체크포인트**: CB-US-5와 CB-US-4 수용 시나리오 4가 "완료 정의 > 시나리오"를 모두 충족합니다.
 
@@ -96,9 +96,9 @@
 
 ### 시나리오
 
-- [ ] 수용 시나리오마다 검증하는 테스트가 있고, 모두 통과합니다(CB-US-4 시나리오 4 포함)
-- [ ] 이 시나리오 단계의 작업이 모두 체크되어 있습니다
-- [ ] quickstart.md의 해당 시나리오를 실행해 기대 결과를 확인했습니다
+- [X] 수용 시나리오마다 검증하는 테스트가 있고, 모두 통과합니다(CB-US-4 시나리오 4 포함)
+- [X] 이 시나리오 단계의 작업이 모두 체크되어 있습니다
+- [X] quickstart.md의 해당 시나리오를 실행해 기대 결과를 확인했습니다
 
 ### 기능
 
