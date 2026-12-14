@@ -80,3 +80,4 @@
 - 2026-12-15 [상태 변경] worktree 실행과 검증 잠금 완료, 구현 역할 종료. 머지는 사용자가 합니다 / 구현
 - 2026-12-15 [상태 변경] frontend 테스트 규칙 시작(follow-ups의 줄 높이 토큰 D1, E2E 이동 경로, `networkidle`). 방식: PR(AGENTS.md 선언), 기준 브랜치 `main`, 세팅 브랜치 `setup/frontend-test-rules`. plan.md "frontend 테스트 규칙", tasks.md 9단계, docs ADR-0010(proposed) 작성. `networkidle`은 follow-ups의 3곳 말고 `login.spec.ts:40`까지 4곳 / 구현
 - 2026-12-15 [결정] 사용자(하네스 총괄 세션 전달, "응 1,2번 올리는걸로 해보자 조사 시작하고 구현 세션에 전달해") / E2E 이동 경로 규칙과 "세팅할 때 도구의 공식 린트 규칙과 플러그인을 함께 고른다"는 하네스 규칙으로 올립니다. `frontend/AGENTS.md`에 이동 경로 문장을 넣지 않고, 기존 E2E의 어긋나는 곳만 계획에 목록으로 둡니다 / plan.md "frontend 테스트 규칙" 4
+- 2026-12-15 [상태 변경] draft PR https://github.com/khghouse/loop-harness/pull/15 / 구현
