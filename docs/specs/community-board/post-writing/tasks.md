@@ -78,10 +78,10 @@
 
 ## 4단계: 마무리
 
-- [ ] T013 quickstart.md의 시나리오와 자동 검증을 실행하고 결과를 `progress.md`에 남깁니다.
-- [ ] T014 docs ADR-0006의 확인 방법을 다시 실행합니다: `oapi-codegen/runtime`을 import하는 파일은 `*.gen.go`뿐입니다.
-- [ ] T015 docs ADR-0007의 확인 방법을 실행합니다: 테스트 파일과 `backend/internal/testdb/` 밖의 `backend/` 코드에서 SQL 문자열을 직접 실행하는 곳이 없습니다.
-- [ ] T016 인증 정보와 작성 내용 확인: 프론트엔드 코드가 세션 ID나 작성 중인 내용을 브라우저 저장소(`localStorage`, `sessionStorage`, `document.cookie`)에 두지 않습니다(`docs/tech-stack.md` 기술 제약, CB-FR-016).
+- [X] T013 quickstart.md의 시나리오와 자동 검증을 실행하고 결과를 `progress.md`에 남깁니다.
+- [X] T014 docs ADR-0006의 확인 방법을 다시 실행합니다: `oapi-codegen/runtime`을 import하는 파일은 `*.gen.go`뿐입니다.
+- [X] T015 docs ADR-0007의 확인 방법을 실행합니다: 테스트 파일과 `backend/internal/testdb/` 밖의 `backend/` 코드에서 SQL 문자열을 직접 실행하는 곳이 없습니다.
+- [X] T016 인증 정보와 작성 내용 확인: 프론트엔드 코드가 세션 ID나 작성 중인 내용을 브라우저 저장소(`localStorage`, `sessionStorage`, `document.cookie`)에 두지 않습니다(`docs/tech-stack.md` 기술 제약, CB-FR-016).
 
 ## 의존성과 실행 순서
 
@@ -102,12 +102,12 @@
 
 ### 기능
 
-- [ ] 모든 시나리오가 "완료 정의 > 시나리오"를 충족합니다
-- [ ] quickstart.md의 자동 검증 명령 `scripts/check.sh`가 exit code 0으로 끝납니다
-- [ ] docs ADR-0004: `scripts/check.sh`의 "생성 코드가 원본(계약, SQL)과 맞는지 확인" 단계가 통과합니다(다시 생성해도 변경 없음)
-- [ ] docs ADR-0006: `oapi-codegen/runtime`을 import하는 파일이 `*.gen.go`뿐입니다(T014)
-- [ ] docs ADR-0007: 애플리케이션 코드에서 SQL 문자열을 직접 실행하는 곳이 없습니다(T015)
-- [ ] docs ADR-0003, `docs/tech-stack.md`: 인증 정보가 `HttpOnly` 쿠키로만 오가고, 화면이 세션 ID와 작성 중인 내용을 브라우저 저장소에 두지 않습니다(T016)
+- [X] 모든 시나리오가 "완료 정의 > 시나리오"를 충족합니다
+- [X] quickstart.md의 자동 검증 명령 `scripts/check.sh`가 exit code 0으로 끝납니다
+- [X] docs ADR-0004: `scripts/check.sh`의 "생성 코드가 원본(계약, SQL)과 맞는지 확인" 단계가 통과합니다(다시 생성해도 변경 없음)
+- [X] docs ADR-0006: `oapi-codegen/runtime`을 import하는 파일이 `*.gen.go`뿐입니다(T014)
+- [X] docs ADR-0007: 애플리케이션 코드에서 SQL 문자열을 직접 실행하는 곳이 없습니다(T015)
+- [X] docs ADR-0003, `docs/tech-stack.md`: 인증 정보가 `HttpOnly` 쿠키로만 오가고, 화면이 세션 ID와 작성 중인 내용을 브라우저 저장소에 두지 않습니다(T016)
 - [ ] 코드 리뷰의 발견 사항을 처리하고 progress.md에 남겼습니다
 - [ ] QA가 통과를 보고했습니다
 - [ ] 사용자가 완료를 확인했습니다
