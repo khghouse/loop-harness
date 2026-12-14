@@ -55,3 +55,4 @@
 - 2026-12-14 [상태 변경] CI 추가 완료, 구현 역할 종료. 머지는 사용자가 합니다 / 구현
 - 2026-12-15 [상태 변경] CI 문서 전용 빠른 경로 시작(harness ADR-0024). 방식: PR(AGENTS.md 선언), 기준 브랜치 `main`, 세팅 브랜치 `setup/ci-docs-fast-path`. plan.md "CI 문서 전용 빠른 경로", tasks.md 7단계 작성, 사용자 확인 대기 / 구현
 - 2026-12-15 [상태 변경] draft PR https://github.com/khghouse/loop-harness/pull/10 / 구현
+- 2026-12-15 [리뷰 처리] 하네스 총괄 세션(루프 엔지니어링 환경 구축) / 사용자 요청으로 계획 검토. 방향은 ADR-0024와 같음. 지적 두 건 수용: A rename 감지로 코드 삭제가 가려짐(`--no-renames` 추가), B 판정 셸이 실패하면 job이 실패함(셸에서 실패를 처리해 전체 실행). 시뮬레이션 경우 세 가지(코드를 `.md`로 rename, 코드만 삭제, `HEAD^1` 없음)와 concurrency 증거(`gh run list`) 추가. 사용자 확인 대기 / plan.md "CI 문서 전용 빠른 경로" / 구현
