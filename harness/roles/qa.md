@@ -145,5 +145,5 @@
 - [Claude Code, Worktrees](https://code.claude.com/docs/en/worktrees): worktree는 파일만 나누고 실행 자원은 나누지 않습니다. worktree마다 의존성을 설치합니다
 - [Next.js, isolatedDevBuild](https://nextjs.org/docs/app/api-reference/config/next-config-js/isolatedDevBuild), [Next.js 16.2](https://nextjs.org/blog/next-16-2-ai): `next dev`는 폴더마다 잠금 파일을 두어 같은 폴더에 두 번째 개발 서버를 띄우지 못합니다
 - [ISTQB CTFL v4.0.1](https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf) 2.2.3절: 확인 테스트(실패했던 테스트 재실행)와 회귀 테스트, 회귀 범위는 영향 분석으로 정하고 회귀는 자동화해 CI에 넣음(ADR-0017)
-- PR 방식의 검증 대상 확인은 ADR-0019와 `harness/integration/pr.md`를 따릅니다
+- PR 방식의 검증 대상 확인은 ADR-0020과 `harness/integration/pr.md`를 따릅니다
 - 이 하네스의 판단: 재검증에서 공통 부분이 바뀌면 모든 케이스를 다시 실행하는 것과 그 목록, QA 포트(3100, 8180)와 QA DB, QA가 `scripts/check.sh`를 다시 돌리지 않는 것, 기능마다 QA 세션 하나, 케이스를 명세 확정 직후에 씀, 기능 검증은 기능 단위로 한 번, 차단 결함 기준, 결함을 재현 테스트로 남김, 세 번 넘으면 PM, 통합 검증의 시점(우선순위 묶음 완료와 릴리스 전)과 위치

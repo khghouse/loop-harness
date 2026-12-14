@@ -89,5 +89,5 @@ QA가 결함을 보고하면, 결함을 재현하는 테스트를 먼저 쓰고 
 - [Claude Code best practices](https://code.claude.com/docs/en/best-practices): 증거 요구, 두 번 고쳐도 안 되면 새로 시작
 - Huntley(Ralph loop): 임시 구현 금지 / 카카오페이: 파이프로 exit code 은폐, `git stash`로 공유 작업 트리 파괴 (`reports/` 조사 보고서 참고)
 - [Google eng-practices, LGTM With Comments](https://google.github.io/eng-practices/review/reviewer/speed.html), [GitHub, About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches): 리뷰 지적의 작은 수정은 다시 리뷰하지 않음, 마지막 push만 승인받는 절충(ADR-0017)
-- 커밋 위치, push 범위, 리뷰 base, CI 확인은 통합 방식을 따릅니다(ADR-0019, `harness/integration/`)
+- 커밋 위치, push 범위, 리뷰 base, CI 확인은 통합 방식을 따릅니다(ADR-0020, `harness/integration/`)
 - 이 하네스의 판단: 테스트 실패를 먼저 확인(Spec Kit 원문은 "테스트 먼저"까지만), 두 번이라는 횟수, 시나리오 체크포인트 단위 커밋
