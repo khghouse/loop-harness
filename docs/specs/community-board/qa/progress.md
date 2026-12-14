@@ -20,3 +20,8 @@
 - 2026-12-15 [상태 변경] P1 통합 검증 시작. 묶음 `p1`(CB-US-1~5: post-reading, member-auth, post-writing 모두 완료). 검증 브랜치 `qa/p1`, worktree `.claude/worktrees/qa-p1`, 출발 커밋 `origin/main` 837d482 / QA
 - 2026-12-15 [상태 변경] integration.md 작성(교차 흐름 QC-001~QC-003, 기능별 수용 시나리오 회귀 25건) / QA
 - 2026-12-15 [결정] 사용자 / post-writing 회고의 약점 두 건(E2E 이동 경로 규칙, `waitForLoadState("networkidle")`)을 follow-ups.md에 "열림"으로 기록합니다. 하네스 총괄 세션(local_c09f9a8b-e809-47ef-a70a-13ffa9a2a454)이 사용자 답("넘겨줘")을 전달했습니다. 통합 검증의 결함이 아니므로 [이슈]로 올리지 않고 검증 범위에 넣지 않습니다 / follow-ups.md
+- 2026-12-15 [상태 변경] draft PR https://github.com/khghouse/loop-harness/pull/12 / QA
+- 2026-12-15 [상태 변경] 1회차 검증 대상 `origin/main` 837d482. main push CI run 49328860375 success 확인(`gh run list --branch main`) / QA
+- 2026-12-15 [상태 변경] 1회차 검증 완료(837d482). 교차 흐름 QC-001~QC-003 통과 3, 기능별 회귀 25건 통과 25. 실패 0, 미확인 0. 결과는 integration.md "결과" / QA
+- 2026-12-15 [상태 변경] 탐색 결과. 로그인 상태가 새로고침과 주소 직접 입력(`/posts/new`)에서 유지됨. 로그인한 회원이 `/login`, `/signup`, `/login?next=%2Fposts%2Fnew`를 열면 `/`로 감(member-auth plan "로그인한 회원의 가입, 로그인"). 한 계정이 잠겨도 다른 계정은 로그인됨. 등록 뒤 뒤로 가기는 작성 화면이 아니라 목록, 새로고침 뒤에도 목록과 상세가 일치. 로그인 직후 뒤로 가기는 로그인 화면 대신 목록(`/`)이 열림. 로그인 화면이 로그인한 회원을 목록으로 보내는 동작과 같아 결함으로 보지 않음 / QA
+- 2026-12-15 [상태 변경] 판정: 통과. 차단 결함 없음, 그 밖의 결함 없음 / QA
