@@ -59,3 +59,4 @@
 - 2026-12-15 [결정] 사용자 / plan.md "CI 문서 전용 빠른 경로" 계획(검토 반영본 `3476947`)을 승인 / plan.md "CI 문서 전용 빠른 경로"
 - 2026-12-15 [상태 변경] 구현 / 출발 상태: `scripts/check.sh` exit 0(54초, vitest 58 passed, Playwright 34 passed)
 - 2026-12-15 [상태 변경] 구현 / T024 `check.yml`에 concurrency, `fetch-depth: 2`, 판정 단계 `changes`, 검증 단계 네 개의 `if`를 더함. Ruby YAML 파싱으로 구조 확인. 판정 셸을 워크플로에서 그대로 뽑아 `bash -eo pipefail`로 임시 저장소의 `git merge --no-ff` 머지 커밋에 실행: 문서만 `docs_only=true`, 문서와 코드, 빈 머지, 계약 `.yaml`만, `docs/한글.md`(git이 `"docs/\355...md"`로 감쌈), `a.go`를 `a.md`로 rename(`--no-renames`로 `a.go`, `a.md` 둘 다 나옴. 옵션 없이는 `a.md`만), `a.go`만 삭제, `--depth 1` clone(`HEAD^1` 없음, "바뀐 파일을 구하지 못해 전체를 실행합니다."), push 이벤트는 모두 `docs_only=false`. 아홉 경우 모두 exit 0
+- 2026-12-15 [상태 변경] 구현 / T025 AGENTS.md 검증 명령의 CI 줄에 문서 전용 빠른 경로와 이전 실행 취소를 더함. T026 concurrency 확인을 위해 `a23c88d`를 push한 직후 이 커밋을 push함
