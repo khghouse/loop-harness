@@ -7,7 +7,7 @@
 | 역할 | 세션 이름 | 세션 ID | 시작일 | 상태 |
 |---|---|---|---|---|
 | 구현 | Community board setup docs | local_401722de-667d-498e-a806-6d5018611be1 | 2026-11-29 | 종료 |
-| 구현 | 구현 setup | local_985a362a-c381-4b5c-ab96-9d88be0f6bc8 | 2026-12-14 | 진행 중 |
+| 구현 | 구현 setup | local_985a362a-c381-4b5c-ab96-9d88be0f6bc8 | 2026-12-14 | 종료 |
 
 ## 로그
 
@@ -50,3 +50,5 @@
 - 2026-12-14 [상태 변경] 구현 / T021 임시 실패 커밋 `5f0af91`(E2E `toHaveTitle` 기대값을 일부러 틀림) CI run 49178576490: "검증 명령" failure("Expected: \"일부러 틀린 제목\""), "Playwright 보고서" success, artifact `playwright-report` 222708 bytes. 되돌리는 커밋을 push. T022 AGENTS.md 검증 명령에 CI 줄 추가. T023 `harness/progress.md` "남은 작업"의 CI 항목에 첫 CI 시간(4m2s) 기록
 - 2026-12-14 [리뷰 처리] 코드 리뷰 서브에이전트 / 범위 `98c5632..b392d4c` / CRITICAL 0, HIGH 0, 결정 필요 2건. Q1 `harness/roles/code-review.md`는 세팅에 코드 리뷰를 하지 않는다고 정함(ADR-0011): 수용, 이번 리뷰는 참고로만 두고 완료 판정은 실행 결과로 합니다. Q2 타임아웃 30분 재검토 기록 없음: 구현 판단으로 30분 유지. 첫 CI 4m2s, 두 번째 2m25s로 여유가 크지만, 러너 편차와 기능이 늘며 E2E가 길어질 것을 감안했습니다(plan.md "판단"의 자체 판단 범위). 처리한 역할: 구현
 - 2026-12-14 [상태 변경] 구현 / 검증 대상: `git rev-parse HEAD`와 `origin/setup/ci` 모두 `b392d4c`, CI run 49178951254 `check` success(2m25s, `gh pr checks 3` pass). 완료 정의 1~4 충족, 사용자 확인 대기
+- 2026-12-14 [결정] 사용자 / CI 추가 결과 확인 완료. 완료 정의 5개 항목 모두 충족 / tasks.md "CI 추가" 완료 정의
+- 2026-12-14 [상태 변경] CI 추가 완료, 구현 역할 종료. 머지는 사용자가 합니다 / 구현
