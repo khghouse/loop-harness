@@ -78,3 +78,8 @@ func (s *Server) GetPost(ctx context.Context, req api.GetPostRequestObject) (api
 	}
 	return api.GetPost200JSONResponse(post), nil
 }
+
+// CreatePost는 POST /posts다.
+func (s *Server) CreatePost(ctx context.Context, req api.CreatePostRequestObject) (api.CreatePostResponseObject, error) {
+	return nil, errors.New("not implemented")
+}

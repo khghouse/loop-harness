@@ -17,7 +17,13 @@ export interface paths {
          */
         get: operations["listPosts"];
         put?: never;
-        post?: never;
+        /**
+         * 게시글 작성. 로그인한 회원이 작성자가 된다
+         * @description 요청의 Origin 헤더가 앱 출처(APP_ORIGIN)와 다르거나 없으면 403이다(docs ADR-0003).
+         *     본문이 올바른 JSON이면 로그인 확인을 먼저 하고, 로그인했을 때만 입력값을 검사한다.
+         *     JSON으로 읽을 수 없는 본문은 로그인 확인 전에 400이다(fields 없음).
+         */
+        post: operations["createPost"];
         delete?: never;
         options?: never;
         head?: never;
@@ -128,9 +134,9 @@ export interface components {
         };
         FieldError: {
             /** @enum {string} */
-            field: "email" | "nickname" | "password" | "passwordConfirm";
+            field: "email" | "nickname" | "password" | "passwordConfirm" | "title" | "body";
             /**
-             * @description invalid는 형식, 길이, 규칙 위반. duplicate는 이미 쓰이는 값. mismatch는 비밀번호 확인 불일치
+             * @description invalid는 형식, 길이, 규칙 위반(게시글 제목과 내용은 비었거나 길 때). duplicate는 이미 쓰이는 값. mismatch는 비밀번호 확인 불일치
              * @enum {string}
              */
             reason: "invalid" | "duplicate" | "mismatch";
@@ -139,7 +145,7 @@ export interface components {
         Error: {
             /** @description 개발용 설명. 화면에 그대로 보이지 않는다 */
             message: string;
-            /** @description 회원가입의 입력창별 오류. 400(형식, 규칙, 확인 불일치)과 409(중복)에서 준다. 입력창마다 하나씩 준다 */
+            /** @description 입력창별 오류. 회원가입의 400(형식, 규칙, 확인 불일치)과 409(중복), 게시글 작성의 400에서 준다. 입력창마다 하나씩 준다 */
             fields?: components["schemas"]["FieldError"][];
             /** @description 로그인 실패 뒤 잠기기 전까지 남은 횟수(1~4) */
             remainingAttempts?: number;
@@ -148,6 +154,18 @@ export interface components {
              * @description 로그인 잠금이 풀리는 시각
              */
             lockedUntil?: string;
+        };
+        /** @description 값의 규칙은 post-writing data-model.md Post.title, Post.body */
+        CreatePostRequest: {
+            title: string;
+            body: string;
+        };
+        CreatedPost: {
+            /**
+             * Format: int64
+             * @description 새 게시글의 Post.id
+             */
+            id: number;
         };
         PostDetail: {
             /** Format: int64 */
@@ -223,6 +241,60 @@ export interface operations {
             };
             /** @description page가 1보다 작거나 정수가 아니다 */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createPost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                /** @description 세션 ID (docs ADR-0003). 없거나 만료되었으면 로그인하지 않은 것이다 */
+                "__Host-session"?: components["parameters"]["SessionCookie"];
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePostRequest"];
+            };
+        };
+        responses: {
+            /** @description 게시글을 만들었다 */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedPost"];
+                };
+            };
+            /** @description 입력값 오류. fields에 잘못된 입력창을 모두 담는다(field title, body, reason invalid) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description 로그인하지 않았다(세션 쿠키가 없거나, 없는 세션이거나, 만료되었다) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Origin이 맞지 않는다 */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

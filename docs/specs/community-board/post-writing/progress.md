@@ -34,3 +34,5 @@
 - 2026-12-14 [결정] 사용자 / 기능 명세 확정(PR #6의 변경 내용으로 대화에서 확정). plan.md 상태는 이미 `확정` / plan.md 머리말 상태
 - 2026-12-14 [상태 변경] 명세 확정 커밋: `a452e3b779e30b541c67fb009830f38a3e969300`. 코드 리뷰 범위의 base입니다. 구현 시작 가능 / PM
 - 2026-12-14 [상태 변경] 사용자가 PR #4를 닫고 원격 `spec/post-writing`을 지움 / PM
+- 2026-12-14 [상태 변경] 구현 시작. 브랜치 `feature/post-writing`, PR https://github.com/khghouse/loop-harness/pull/6, 명세 확정 커밋 `a452e3b` 확인. 출발 상태 `scripts/check.sh` exit 1: 생성 코드 확인 단계에서 PM이 고친 계약의 코드가 다시 생성되지 않은 상태라 실패(T001 범위) / 구현
+- 2026-12-14 [상태 변경] 1, 2단계 완료(T001, T002). T001에서 `FieldError.field`에 `title`, `body`가 더해져 `frontend/app/signup/signup-form.tsx`의 `Record<FieldName, ...>`가 타입 오류가 되어, 회원가입 폼의 칸 이름을 `keyof SignUpRequest`로 좁힘. 체크포인트 `scripts/check.sh` exit 0(Vitest 49 통과, Playwright 24 통과) / 구현

@@ -12,12 +12,12 @@
 
 ## 1단계: 준비
 
-- [ ] T001 계약에서 코드를 다시 생성합니다. 계약(`posts.yaml`의 `POST /posts`, `common.yaml`의 `FieldError.field`)은 PM이 고쳤습니다. 생성 설정은 바꾸지 않습니다(`posts.yaml`, `common.yaml`은 이미 연결되어 있습니다). 생성하면 `api.StrictServerInterface`에 `CreatePost`가 생겨 `internal/server`가 컴파일되지 않으므로, 같은 작업에서 `posts.go`에 오류(`not implemented`)만 돌려주는 `CreatePost` 자리를 둡니다(T007에서 구현). 검증: `go vet ./...` 통과, `frontend/lib/api/schema.gen.ts`에 `createPost`, `CreatedPost`가 있고 기존 테스트가 그대로 통과합니다. `backend/internal/api/*.gen.go`, `backend/internal/server/posts.go`, `frontend/lib/api/schema.gen.ts`
+- [X] T001 계약에서 코드를 다시 생성합니다. 계약(`posts.yaml`의 `POST /posts`, `common.yaml`의 `FieldError.field`)은 PM이 고쳤습니다. 생성 설정은 바꾸지 않습니다(`posts.yaml`, `common.yaml`은 이미 연결되어 있습니다). 생성하면 `api.StrictServerInterface`에 `CreatePost`가 생겨 `internal/server`가 컴파일되지 않으므로, 같은 작업에서 `posts.go`에 오류(`not implemented`)만 돌려주는 `CreatePost` 자리를 둡니다(T007에서 구현). 검증: `go vet ./...` 통과, `frontend/lib/api/schema.gen.ts`에 `createPost`, `CreatedPost`가 있고 기존 테스트가 그대로 통과합니다. `backend/internal/api/*.gen.go`, `backend/internal/server/posts.go`, `frontend/lib/api/schema.gen.ts`
   - 구현 시 확인: PM이 scratchpad에서 같은 계약으로 생성해 `go vet ./internal/api/` 통과와 openapi-typescript 7.13.0 생성을 봤습니다. `FieldErrorField`의 새 상수 이름은 `api.Title`, `api.Body`입니다.
 
 ## 2단계: 기반
 
-- [ ] T002 [P] E2E 로그인 도우미를 둡니다. `insertMember`(`frontend/e2e/db.ts`)로 만든 회원으로 로그인 화면(`/login`)에서 이메일과 비밀번호(`memberPassword`)를 넣고 로그인한 뒤 머리글의 "<닉네임> 님"을 기다리는 `logIn(page, email, nickname)`을 만듭니다. `frontend/e2e/login.spec.ts`에 같은 절차가 있으면 이 도우미를 쓰게 바꿔도 됩니다. 검증: 기존 E2E 통과. `frontend/e2e/auth.ts`
+- [X] T002 [P] E2E 로그인 도우미를 둡니다. `insertMember`(`frontend/e2e/db.ts`)로 만든 회원으로 로그인 화면(`/login`)에서 이메일과 비밀번호(`memberPassword`)를 넣고 로그인한 뒤 머리글의 "<닉네임> 님"을 기다리는 `logIn(page, email, nickname)`을 만듭니다. `frontend/e2e/login.spec.ts`에 같은 절차가 있으면 이 도우미를 쓰게 바꿔도 됩니다. 검증: 기존 E2E 통과. `frontend/e2e/auth.ts`
 
 **체크포인트**: 기반이 준비되어 시나리오 구현을 시작할 수 있습니다. `scripts/check.sh` exit 0.
 
