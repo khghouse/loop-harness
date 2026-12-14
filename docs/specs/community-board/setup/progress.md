@@ -9,6 +9,7 @@
 | 구현 | Community board setup docs | local_401722de-667d-498e-a806-6d5018611be1 | 2026-11-29 | 종료 |
 | 구현 | 구현 setup | local_985a362a-c381-4b5c-ab96-9d88be0f6bc8 | 2026-12-14 | 종료 |
 | 구현 | 구현 setup | local_2c7da9cb-8be9-4fea-9c18-fc7d1b0c9664 | 2026-12-15 | 종료 |
+| 구현 | 구현 setup | local_02070906-b2d3-4f6c-bf08-19a4aa9e53e6 | 2026-12-15 | 진행 |
 
 ## 로그
 
@@ -65,3 +66,4 @@
 - 2026-12-15 [상태 변경] 구현 / T026 2차 결과(`gh run list --branch setup/ci-docs-fast-path`): run 49325067086(`68ceab6`) cancelled(15:42:04 생성, 15:42:31 종료. 판정 단계 success, setup-go 단계에서 cancelled, 보고서 단계 skipped), run 49325139994(`db378ff`, 15:42:24 생성) success(2m44s). 앞선 실행이 in_progress일 때 push하면 cancelled가 됨을 확인. 완료 정의 1~5 충족, 사용자 확인 대기. 머지 뒤 확인할 것(ADR-0024 "확인 방법"): main push에서 `scripts/check.sh` 실행, 처음 여는 문서 전용 하네스 PR에서 검증 단계 skipped와 `check` success / 구현
 - 2026-12-15 [결정] 사용자 / CI 문서 전용 빠른 경로 결과 확인 완료(검증 대상 `a7cbee8`, CI run 49325868085 `check` pass). 완료 정의 6개 항목 모두 충족 / tasks.md "CI 문서 전용 빠른 경로" 완료 정의
 - 2026-12-15 [상태 변경] CI 문서 전용 빠른 경로 완료, 구현 역할 종료. 머지는 사용자가 합니다 / 구현
+- 2026-12-15 [상태 변경] worktree 실행과 검증 잠금 시작(harness ADR-0025). 방식: PR(AGENTS.md 선언), 기준 브랜치 `main`, 세팅 브랜치 `setup/check-lock`. plan.md "worktree 실행과 검증 잠금", tasks.md 8단계 작성. 사전 확인: `name: loop-harness`를 넣은 `compose.yaml`을 다른 폴더에서 `docker compose up -d --wait --dry-run`하면 `Container loop-harness-db-1 Recreate`(bind mount `./scripts/db-init` 경로 차이), 공유 체크아웃에서는 Recreate 없음. 확인할 결정 1건과 함께 사용자 확인 대기 / 구현
