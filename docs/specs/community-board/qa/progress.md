@@ -1,0 +1,22 @@
+# 진행 기록: 커뮤니티 게시판 통합 검증
+
+<!-- 역할 표는 바뀌면 고칩니다. 로그는 덧붙이기만 하고, 이미 쓴 항목은 고치지 않습니다. 규칙은 harness/roles/README.md, 통합 검증은 harness/roles/qa.md "통합 검증"과 harness/integration/pr.md "통합 검증". -->
+
+## 역할
+
+| 역할 | 세션 이름 | 세션 ID | 시작일 | 상태 |
+|---|---|---|---|---|
+| QA | QA qa | local_ffb046b7-9e12-43d2-8824-de5378892183 | 2026-12-15 | 진행 중 |
+
+## 로그
+
+<!--
+형식: - <YYYY-MM-DD> [종류] 내용
+종류: 리뷰 처리, 이슈, 에스컬레이션, 결정, 상태 변경
+- 리뷰 처리: 출처 / 지적 / 판단(수용, 반려, 에스컬레이션)과 근거 / 반영(커밋 또는 파일) / 처리한 역할
+- 결정: 결정한 사람 / 내용 요약 / 기록 위치(문서와 ID)
+-->
+
+- 2026-12-15 [상태 변경] P1 통합 검증 시작. 묶음 `p1`(CB-US-1~5: post-reading, member-auth, post-writing 모두 완료). 검증 브랜치 `qa/p1`, worktree `.claude/worktrees/qa-p1`, 출발 커밋 `origin/main` 837d482 / QA
+- 2026-12-15 [상태 변경] integration.md 작성(교차 흐름 QC-001~QC-003, 기능별 수용 시나리오 회귀 25건) / QA
+- 2026-12-15 [결정] 사용자 / post-writing 회고의 약점 두 건(E2E 이동 경로 규칙, `waitForLoadState("networkidle")`)을 follow-ups.md에 "열림"으로 기록합니다. 하네스 총괄 세션(local_c09f9a8b-e809-47ef-a70a-13ffa9a2a454)이 사용자 답("넘겨줘")을 전달했습니다. 통합 검증의 결함이 아니므로 [이슈]로 올리지 않고 검증 범위에 넣지 않습니다 / follow-ups.md
