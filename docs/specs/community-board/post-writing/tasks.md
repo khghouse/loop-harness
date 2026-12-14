@@ -54,19 +54,22 @@
   - "글쓰기에서 로그인하면 글 작성 화면으로 돌아온다": 방문자로 "글쓰기" → 로그인 화면에서 로그인 → 주소 `/posts/new`, 머리글 "<닉네임> 님", 빈 작성 화면(CB-US-4 시나리오 4, CB-D-017).
   - 이 밖에: 작성 화면을 연 뒤 DB에서 그 회원의 세션을 지우고 "등록" → 주소 `/login?next=%2Fposts%2Fnew`(plan.md 3절 "작성 중 세션 만료"). "등록"을 누른 뒤 응답 전까지 버튼이 비활성입니다(`page.route`로 `/api/posts` 응답을 늦춰 확인).
   - `frontend/e2e/post-write.spec.ts`, `frontend/e2e/db.ts`(게시글 수 읽기, 세션 지우기 도우미가 필요하면)
+  - 구현 시 확인: E2E 시드 게시글(`seedPosts`)의 `created_at`(`baseTime` 기준)이 현재 시각보다 앞이어야 새 글이 목록 맨 위에 옵니다.
+  - 구현 시 확인: `router.replace`로 상세에 갈 때 상세 API가 한 번만 불려 "조회 1"이 되고, `page.goBack()`이 조회수를 올리지 않는지(CB-D-015).
   - 구현 시 확인: Playwright가 `__Host-` 쿠키를 `http://localhost:13000`에 넣으려면 `secure: true`, `path: "/"`, 도메인 없이 `url`로 넣어야 합니다.
 
 ### 구현
 
 <!-- 순서: 모델 → 서비스 → 엔드포인트 → 화면 → 통합 -->
 
-- [ ] T006 [CB-US-5] 게시글 넣기 쿼리를 씁니다. Post.authorId, Post.title, Post.body를 넣고 `id`를 돌려줍니다. 나머지(Post.viewCount, Post.createdAt)는 DB 기본값입니다. sqlc로 생성합니다. `backend/db/queries/posts.sql`, `backend/internal/db/`
+- [ ] T006 [CB-US-5] 게시글 넣기 쿼리를 씁니다. Post.authorId, Post.title, Post.body를 넣고 `id`를 돌려줍니다. 나머지(Post.viewCount, Post.createdAt)는 DB 기본값이고, Post.updatedAt, Post.deletedAt은 넣지 않습니다. sqlc로 생성합니다. `backend/db/queries/posts.sql`, `backend/internal/db/`
 - [ ] T007 [CB-US-5] `CreatePost` 핸들러를 구현합니다. 세션 쿠키로 회원을 찾아(`currentMember`) 없으면 401. 제목은 앞뒤 공백을 지운 값, 내용은 받은 값으로 data-model.md Post.title, Post.body 규칙(비어 있음은 앞뒤 공백을 지워 판정, 길이는 코드 포인트)을 검사해 틀린 칸을 모두 400 `fields`로 줍니다. 맞으면 T006으로 넣고 201과 `id`. 검사 함수는 이 파일에 둡니다(plan.md 3절 "검사 코드의 위치"). 검증: T003 통과. `backend/internal/server/posts.go`
-- [ ] T008 [P] [CB-US-5] 글자 수 함수(`countChars`, `limitChars`, 천 단위 표시)를 구현합니다. 검증: T004 통과. `frontend/lib/char-count.ts`
-- [ ] T009 [CB-US-5] proxy가 `/posts/new`의 방문자를 렌더링 전에 `/login?next=%2Fposts%2Fnew`로 보내게 합니다. 세션 쿠키가 없으면 API를 부르지 않고 보내고, 있으면 `GET /members/me`가 401일 때 보냅니다. 기존 `/login`, `/signup`의 동작(로그인했으면 `/`)은 그대로입니다(plan.md 3절 "방문자 차단"). 검증: 기존 E2E 통과. `frontend/proxy.ts`
+  - 구현 시 확인: 생성된 strict 핸들러는 핸들러를 부르기 전에 본문을 디코드합니다. 깨진 JSON은 로그인 여부와 관계없이 400(`RequestErrorHandlerFunc`)이 됩니다. 이 경우는 "로그인 확인이 먼저"의 예외로 두고, T003의 401 경우는 올바른 JSON으로 씁니다. `title`이나 `body`가 빠진 JSON은 빈 값으로 디코드되어 로그인했으면 400 `fields`, 아니면 401인지 확인합니다.
+- [ ] T008 [P] [CB-US-5] 글자 수 함수(`countChars`, `limitChars`, 천 단위 표시)를 구현합니다. 셈과 자르기는 data-model.md "화면의 입력값"(제목 입력, 내용 입력, 글자 수 표시)대로 코드 포인트 단위입니다. 검증: T004 통과. `frontend/lib/char-count.ts`
+- [ ] T009 [CB-US-5] proxy가 `/posts/new`의 방문자를 렌더링 전에 `/login?next=%2Fposts%2Fnew`로 보내게 합니다. 세션 쿠키가 없으면 API를 부르지 않고 보내고, 있으면 `GET /members/me`가 401일 때 보냅니다. 그 밖의 응답과 연결 실패에서는 화면을 그립니다. 기존 `/login`, `/signup`의 동작(로그인했으면 `/`)은 그대로입니다(plan.md 3절 "방문자 차단"). 검증: 기존 E2E 통과. `frontend/proxy.ts`
   - 구현 시 확인: `config.matcher`는 리터럴이어야 합니다(기존 주석). 쿠키 조건 없는 `/posts/new` 항목을 더하고 함수 안에서 경로로 나눕니다.
 - [ ] T010 [CB-US-5] 목록에 글쓰기 버튼을 둡니다. 표 위 오른쪽에 `/posts/new`로 가는 "글쓰기" 링크를 시안(`ListMember.dc.html`의 버튼, 아이콘 포함)대로 두고, 게시글 있음, 없음, 없는 페이지 화면 모두에 보입니다(plan.md 3절 "글쓰기 버튼"). "검색, 정렬, 글쓰기 자리는 다른 기능에서 채운다" 주석에서 글쓰기를 뺍니다. `frontend/app/page.tsx`
-- [ ] T011 [CB-US-5] 작성 화면을 만듭니다. `page.tsx`는 문서 제목 "글 작성"과 `<h1>`, 폼을 그립니다(데이터를 가져오지 않습니다). 폼(Client Component)은 `WriteEmpty.dc.html`대로 제목, 내용 칸과 글자 수, "취소"(`/`), "등록"을 둡니다. 입력은 T008로 세고 자릅니다(`maxlength` 속성을 쓰지 않습니다, plan.md 3절 "글자 수"). 최대에 이르면 `WriteMax.dc.html`의 안내와 주의 색입니다. "등록"을 누르면 등록 중 버튼을 끄고 브라우저용 클라이언트로 `POST /posts`를 부릅니다. 201이면 `/posts/{id}`로 replace 이동, 400이면 `WriteError.dc.html`대로 폼 위 안내, 칸 아래 문구, `aria-invalid`, `aria-describedby`, 첫 오류 칸 포커스(plan.md 3절 "빈 항목 오류 표시"), 401이면 `/login?next=%2Fposts%2Fnew`, 그 밖에는 폼을 그대로 두고 버튼을 다시 켭니다. 문구는 plan.md 3절 "시안의 제안 문구", `label`, `id`, `aria-*`, `placeholder`는 시안을 따릅니다. 작성 중인 내용을 브라우저 저장소에 두지 않습니다. `frontend/app/posts/new/page.tsx`, `frontend/app/posts/new/post-form.tsx`
+- [ ] T011 [CB-US-5] 작성 화면을 만듭니다. `page.tsx`는 문서 제목 "글 작성"과 `<h1>`, 폼을 그립니다(데이터를 가져오지 않습니다). 폼(Client Component)은 `WriteEmpty.dc.html`대로 제목, 내용 칸과 글자 수, "취소"(`/`), "등록"을 둡니다. 입력은 data-model.md "화면의 입력값"(제목 입력, 내용 입력, 글자 수 표시)대로 T008로 세고 자릅니다(`maxlength` 속성을 쓰지 않습니다, plan.md 3절 "글자 수"). `aria-describedby`는 plan.md 3절 "글자 수 표시"대로 시안 값 그대로입니다. 최대에 이르면 `WriteMax.dc.html`의 안내와 주의 색입니다. "등록"을 누르면 등록 중 버튼을 끄고 브라우저용 클라이언트로 `POST /posts`를 부릅니다. 201이면 `/posts/{id}`로 replace 이동, 400이면 `WriteError.dc.html`대로 폼 위 안내, 칸 아래 문구, `aria-invalid`, `aria-describedby`, 첫 오류 칸 포커스(plan.md 3절 "빈 항목 오류 표시"), 401이면 `/login?next=%2Fposts%2Fnew`, 그 밖에는 폼을 그대로 두고 버튼을 다시 켭니다. 문구는 plan.md 3절 "시안의 제안 문구", `label`, `id`, `aria-*`, `placeholder`는 시안을 따릅니다. 작성 중인 내용을 브라우저 저장소에 두지 않습니다. `frontend/app/posts/new/page.tsx`, `frontend/app/posts/new/post-form.tsx`
   - 구현 시 확인: `/posts/new`가 `/posts/[postId]`보다 먼저 잡히는지(정적 세그먼트 우선).
   - 구현 시 확인: 한글 입력(IME) 조합 중에 값을 잘라도 조합이 깨지지 않는지 브라우저에서 직접 확인합니다. 자르는 것은 최대 글자 수를 넘을 때뿐입니다.
 - [ ] T012 [CB-US-5] T005 E2E를 통과시키고 `scripts/check.sh`를 실행합니다.
@@ -83,7 +86,8 @@
 ## 의존성과 실행 순서
 
 - 준비 → 기반 → CB-US-5 → 마무리
-- T001 → T002, T003, T004(병렬). T005는 T002 뒤. 구현은 T006 → T007, T008은 T004 뒤 병렬, T009 → T010 → T011 → T012.
+- T001 → T002, T003, T004(병렬). T005는 T002 뒤.
+- 구현: T003, T006 → T007. T004 → T008. T008, T009, T010 → T011 → T012.
 - 시나리오 안에서: 테스트 → 모델 → 서비스 → 엔드포인트 → 화면 → 통합
 
 ## 완료 정의

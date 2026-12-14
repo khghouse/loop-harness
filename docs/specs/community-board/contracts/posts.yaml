@@ -35,7 +35,8 @@ paths:
       summary: 게시글 작성. 로그인한 회원이 작성자가 된다
       description: |
         요청의 Origin 헤더가 앱 출처(APP_ORIGIN)와 다르거나 없으면 403이다(docs ADR-0003).
-        로그인 확인을 먼저 하고, 로그인했을 때만 입력값을 검사한다.
+        본문이 올바른 JSON이면 로그인 확인을 먼저 하고, 로그인했을 때만 입력값을 검사한다.
+        JSON으로 읽을 수 없는 본문은 로그인 확인 전에 400이다(fields 없음).
       parameters:
         - $ref: "./common.yaml#/components/parameters/SessionCookie"
       requestBody:
