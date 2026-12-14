@@ -7,6 +7,7 @@
 | 역할 | 세션 이름 | 세션 ID | 시작일 | 상태 |
 |---|---|---|---|---|
 | 구현 | Community board setup docs | local_401722de-667d-498e-a806-6d5018611be1 | 2026-11-29 | 종료 |
+| 구현 | 구현 setup | local_985a362a-c381-4b5c-ab96-9d88be0f6bc8 | 2026-12-14 | 종료 |
 
 ## 로그
 
@@ -40,3 +41,14 @@
 - 2026-11-30 [상태 변경] 세팅 추가 수정 시작 / 구현
 - 2026-11-30 [상태 변경] 구현 / E2E DB 추가 확인: 기존 볼륨(DB `community_board`, `community_board_test`만 있음)에서 `scripts/check.sh` exit 0, 마이그레이션 단계는 세 DB 대상, Playwright 2 passed. 실행 뒤 `pg_database`에 `community_board_e2e`가 생겼습니다. `npx playwright test` 실행 중 `pg_stat_activity`의 client backend 연결은 `community_board_e2e|1`뿐이었습니다(playwright exit 0). tasks.md T007, T013 경로 정정. 볼륨은 지우지 않았습니다
 - 2026-11-30 [상태 변경] 세팅 추가 수정 완료, 구현 역할 종료 / 구현
+- 2026-12-14 [상태 변경] CI 추가 시작. 방식: PR(AGENTS.md 선언), 기준 브랜치 `main`, 세팅 브랜치 `setup/ci`. plan.md "CI 추가", tasks.md 6단계 작성, 사용자 확인 대기 / 구현
+- 2026-12-14 [상태 변경] draft PR https://github.com/khghouse/loop-harness/pull/3 / 구현
+- 2026-12-14 [결정] 사용자 / plan.md "CI 추가" 계획을 승인. 판단 네 가지(CI에서만 html 보고서, Go와 npm 기본 캐시, 타임아웃 30분, 임시 실패 커밋으로 실패 경로 확인) 포함 / plan.md "CI 추가"
+- 2026-12-14 [상태 변경] 구현 / 출발 상태: Docker 데몬이 꺼져 있어 Docker Desktop을 켠 뒤 `scripts/check.sh` exit 0(41초, vitest 49 passed, Playwright 24 passed)
+- 2026-12-14 [상태 변경] 구현 / T019 `CI=1 npx playwright test` exit 0, `frontend/playwright-report/index.html` 생성. `CI` 없이 실행하면 exit 0, `playwright-report` 없음. `npm run lint`, `tsc --noEmit` exit 0. T020 action 네 개의 고정 SHA에서 `action.yml` 입력 이름(go-version-file, cache-dependency-path, node-version-file, cache, name, path, retention-days)을 확인
+- 2026-12-14 [상태 변경] 구현 / T020 PR #3 커밋 `79fc0d4` CI run 49178066711 `check` success(4m2s, `scripts/check.sh` 단계 3m8s). 로컬 `gh run watch`는 네트워크 오류("no route to host")로 한 번 끊겨 다시 실행했습니다
+- 2026-12-14 [상태 변경] 구현 / T021 임시 실패 커밋 `5f0af91`(E2E `toHaveTitle` 기대값을 일부러 틀림) CI run 49178576490: "검증 명령" failure("Expected: \"일부러 틀린 제목\""), "Playwright 보고서" success, artifact `playwright-report` 222708 bytes. 되돌리는 커밋을 push. T022 AGENTS.md 검증 명령에 CI 줄 추가. T023 `harness/progress.md` "남은 작업"의 CI 항목에 첫 CI 시간(4m2s) 기록
+- 2026-12-14 [리뷰 처리] 코드 리뷰 서브에이전트 / 범위 `98c5632..b392d4c` / CRITICAL 0, HIGH 0, 결정 필요 2건. Q1 `harness/roles/code-review.md`는 세팅에 코드 리뷰를 하지 않는다고 정함(ADR-0011): 수용, 이번 리뷰는 참고로만 두고 완료 판정은 실행 결과로 합니다. Q2 타임아웃 30분 재검토 기록 없음: 구현 판단으로 30분 유지. 첫 CI 4m2s, 두 번째 2m25s로 여유가 크지만, 러너 편차와 기능이 늘며 E2E가 길어질 것을 감안했습니다(plan.md "판단"의 자체 판단 범위). 처리한 역할: 구현
+- 2026-12-14 [상태 변경] 구현 / 검증 대상: `git rev-parse HEAD`와 `origin/setup/ci` 모두 `b392d4c`, CI run 49178951254 `check` success(2m25s, `gh pr checks 3` pass). 완료 정의 1~4 충족, 사용자 확인 대기
+- 2026-12-14 [결정] 사용자 / CI 추가 결과 확인 완료. 완료 정의 5개 항목 모두 충족 / tasks.md "CI 추가" 완료 정의
+- 2026-12-14 [상태 변경] CI 추가 완료, 구현 역할 종료. 머지는 사용자가 합니다 / 구현

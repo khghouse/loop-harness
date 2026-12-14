@@ -38,7 +38,7 @@
 ## 남은 작업
 
 - `member-auth` 회고: 리뷰 뒤 코드 변경의 리뷰와 QA 재검증 범위를 ADR-0017로 정했습니다. 다른 보완점이 있는지 더 봅니다.
-- CI 워크플로: 구현 역할이 세팅 작업으로 `.github/workflows/check.yml`을 PR로 넣습니다(ADR-0019 "CI"). 첫 CI 시간을 재서 여기에 적습니다.
+- CI 워크플로: 구현 역할이 세팅 작업으로 `.github/workflows/check.yml`을 PR로 넣습니다(ADR-0019 "CI"). 첫 CI 시간을 재서 여기에 적습니다. 첫 CI(2026-12-14, khghouse/loop-harness#3 커밋 `79fc0d4`): `check` 4m2s, 그중 `scripts/check.sh` 3m8s.
 - 그 다음 기능: CB-US-5(글 작성)로 P1이 끝납니다. CI 워크플로가 머지된 뒤 명세 PR부터 시작합니다. PR 방식(ADR-0019)과 ADR-0017을 처음 시험합니다.
 - 통합 검증: P1 기능이 모두 끝나면 처음 합니다(`roles/qa.md` "통합 검증").
 - 루트 `README.md` 갱신: 세팅, 구현, QA, 코드 리뷰, 컨벤션, 아키텍처 문서, 통합 방식(`harness/integration/`), CI, ADR-0011~0019를 반영합니다.

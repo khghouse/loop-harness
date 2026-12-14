@@ -2,7 +2,7 @@
 
 - 작성: 2026-11-29, 구현 역할
 - 입력: `docs/tech-stack.md`, `docs/decisions/` ADR-0001~0007, `harness/specs/setup/README.md`
-- 상태: 완료(2026-11-30)
+- 상태: 완료(2026-11-30), CI 추가 완료(2026-12-14)
 
 ## 목표
 
@@ -130,3 +130,43 @@ docs/specs/community-board/contracts/
 - **`@types/node`:** `create-next-app` 기본값 `^20`이 Vitest 5의 요구(`^22 || >=24`)와 충돌해, 런타임인 Node 26에 맞춰 `^26`으로 올렸습니다.
 - **E2E 포트와 DB:** 개발 서버와 겹치지 않게 E2E는 프론트엔드 13000, 백엔드 18080을 씁니다. E2E 서버는 전용 DB `community_board_e2e`를 씁니다(2026-11-30 추가 수정, 처음에는 개발 DB를 썼습니다). 이미 있는 볼륨에서는 `scripts/check.sh`가 없는 테스트 DB와 E2E DB를 만듭니다.
 - **검증 명령:** `gofmt`와 `go vet`은 golangci-lint(formatters의 gofmt, standard 묶음의 govet)로 검사합니다. 생성 코드 확인은 `git diff` 대신 생성 전후의 파일 해시를 비교합니다. 작업 트리가 깨끗하지 않아도 판정할 수 있습니다. `go mod tidy -diff`로 의존성 정리도 확인합니다.
+
+## CI 추가 (2026-12-14)
+
+- 입력: harness ADR-0019 "CI", `harness/integration/pr.md` "세팅 작업"과 "CI"
+- 브랜치: `setup/ci`. 기준 브랜치 `main`
+
+### 워크플로
+
+`.github/workflows/check.yml` 하나에 job `check` 하나를 둡니다.
+
+- 트리거: `main`으로 가는 `pull_request`, `main` `push`. 경로 필터를 두지 않습니다.
+- `runs-on: ubuntu-24.04`, `permissions: contents: read`, `timeout-minutes: 30`
+- 단계
+  1. `actions/checkout`
+  2. `actions/setup-go`: `go-version-file: backend/go.mod`. 모듈 캐시 키는 `backend/go.sum`, `backend/tools.sum`
+  3. `actions/setup-node`: `node-version-file: .node-version`. npm 캐시 키는 `frontend/package-lock.json`
+  4. `cd frontend && npm ci`, `npx playwright install --with-deps chromium`. 브라우저는 캐시하지 않습니다
+  5. `scripts/check.sh`. 러너의 Docker로 `compose.yaml`의 PostgreSQL을 띄웁니다
+  6. 실패하면 `frontend/playwright-report`를 artifact로 올립니다
+
+외부 action은 full commit SHA로 고정합니다. 2026-12-14에 조회한 최신 릴리스입니다.
+
+| action | 릴리스 | commit SHA |
+|---|---|---|
+| `actions/checkout` | v7.0.1 | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
+| `actions/setup-go` | v7.1.0 | `d8cbb8045d7f43706b9177cceb36c1f91a6644d5` |
+| `actions/setup-node` | v7.2.0 | `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` |
+| `actions/upload-artifact` | v7.0.2 | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` |
+
+### 판단
+
+- **Playwright 보고서:** 지금 `reporter`는 `list`뿐이라 `playwright-report`가 생기지 않습니다. `CI` 환경 변수가 있을 때만 `html`(`open: "never"`)을 더합니다. workers는 이미 1입니다.
+- **Go와 npm 캐시:** ADR-0019는 Playwright 브라우저만 캐시하지 않도록 정합니다. Go 모듈과 npm 캐시는 setup action의 기본 캐시를 씁니다. `scripts/check.sh`는 `node_modules`가 있으면 `npm ci`를 건너뛰므로, 워크플로에서 먼저 `npm ci`를 실행해도 두 번 설치하지 않습니다.
+- **타임아웃 30분:** 로컬 `scripts/check.sh`가 몇 분 안에 끝나는 것을 기준으로 여유를 둔 값입니다(자체 판단). 첫 CI 시간을 보고 다시 정합니다.
+- **실패 경로 확인:** artifact 업로드는 실패할 때만 돌기 때문에 통과하는 실행으로는 확인할 수 없습니다. E2E를 일부러 실패시키는 임시 커밋을 push해 `check` 실패와 artifact를 확인하고, 되돌리는 커밋을 push합니다.
+
+### 문서
+
+- `AGENTS.md` "검증 명령"에 CI 줄을 더합니다.
+- 첫 CI에서 `check`가 걸린 시간을 `harness/progress.md`에 적습니다(ADR-0019 "확인 방법").
