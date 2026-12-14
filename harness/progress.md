@@ -4,7 +4,7 @@
 하네스 총괄 세션이 대화를 압축하거나 새로 시작할 때 이 파일부터 읽습니다. 결정의 원본은 `harness/decisions/`, 기능의 진행 기록은 각 기능 폴더의 `progress.md`입니다.
 하네스를 다른 프로젝트로 옮길 때는 이 파일을 비웁니다.
 
-- 최종 갱신: 2026-12-14
+- 최종 갱신: 2026-12-15
 
 ## 현재 상태
 
@@ -13,7 +13,7 @@
 - 첫 기능 `post-reading`(CB-US-1, CB-US-2)이 기능 사이클(명세 → QA 케이스 → 구현 → 코드 리뷰 → QA 검증 → 사용자 확인)을 한 바퀴 돌았습니다. 2026-12-08 완료.
 - 두 번째 기능 `member-auth`(CB-US-3, CB-US-4)가 2026-12-10에 완료됐습니다(0fd1763, 검증 대상 9ac25da). QA는 1회차(ccf7ffd)에서 차단 결함 QC-013을 찾았고, 수정 뒤 2회차(9ac25da)에서 QC-001~QC-031을 모두 통과시켰습니다. 시안 차이(QC-029, QC-030)는 사용자 결정 CB-D-021로 정했습니다. 역할 표는 PM이 종료로 바꿨고, QA worktree는 정리됐습니다.
 - 세 번째 기능 `post-writing`(CB-US-5)이 2026-12-14에 사용자 확인으로 완료됐습니다(PR khghouse/loop-harness#6, 검증 대상 `b1c8d0b`). ADR-0020의 기능 PR 하나 방식을 처음 썼습니다. PR 하나, 명세 확정 커밋 `a452e3b`, 리뷰 범위 `a452e3b..81ded93`과 `81ded93..18be9a1`, 구현과 QA의 CI 확인, PR 안의 완료 처리가 모두 지켜졌습니다. PR #6 머지(34e3934) 뒤 main CI가 통과했고, PM과 QA가 브랜치와 worktree를 정리했습니다.
-- 하네스 ADR은 0025까지 있습니다.
+- 하네스 ADR은 0026까지 있습니다.
 - main은 PR로만 받습니다(ADR-0019). 적용 순서: 1) 하네스 PR 머지(khghouse/loop-harness#1, #2, 2026-12-14 완료), 2) 사용자가 main ruleset 켜기(보류), 3) CI 워크플로 PR(khghouse/loop-harness#3, 2026-12-14 완료), 4) 사용자가 `check`를 필수 상태 검사로 추가(ruleset과 함께 보류), 5) CB-US-5(PR #6, 2026-12-14 머지).
 - CB-US-5 명세 PR(khghouse/loop-harness#4)에서 CI가 실패했습니다. 계약 변경은 구현 없이 생성 코드와 컴파일이 맞지 않습니다. 그래서 명세와 구현을 기능 PR 하나에 담도록 바꿨습니다(ADR-0020). PR #4는 닫았습니다.
 - ruleset은 사용자가 미뤘습니다(2026-12-14). 켜기 전까지 GitHub가 main push를 막지 않으므로, 에이전트는 `AGENTS.md`의 "main은 PR로만 받습니다"를 지켜야 합니다.
@@ -37,14 +37,16 @@
 - 리뷰 뒤 바뀐 코드는 이유와 상관없이 바뀐 부분만 리뷰받고, QA 재검증은 실패했던 케이스와 영향 분석으로 고른 케이스를 다시 실행합니다(ADR-0021, `roles/dev.md`, `roles/qa.md`). post-writing에서 QA 재검증 근거는 남았지만, 리뷰 뒤 CI 실패를 고친 `5d8a460`은 ADR-0017의 조건 밖이라 리뷰 없이 보고됐습니다.
 - PM은 이 기능에서 하지 않기로 정한 일을 `docs/specs/<project>/follow-ups.md`에 남기고, 기능을 시작할 때 관련 항목을 사용자에게 보입니다(ADR-0022). post-writing의 QC-018 4단계와 리뷰 D1은 기능 로그에만 남았습니다.
 - quickstart는 개발 DB 대신 검증 전용 DB를 씁니다(`harness/specs/feature/README.md`). post-writing 구현 세션은 개발 DB `TRUNCATE`가 권한 검사에 막혀 기존 데이터 위에서 quickstart를 돌렸습니다. 이미 끝난 세 기능의 quickstart는 개발 DB를 비우는 그대로라, 다음 PM이 그것을 베끼지 않는지 봅니다.
+- 수용 시나리오에 연결한 테스트는 시나리오의 화면 이동을 사용자 조작으로 따르고, 코드 리뷰는 이동을 주소 직접 열기로 건너뛴 테스트를 T(HIGH)로 봅니다(ADR-0026, `specs/feature/README.md`, `roles/code-review.md`). post-writing QC-003은 E2E가 `page.goto("/")`로 목록을 새로 불러와 테스트, 코드 리뷰, CI를 모두 통과했습니다. P2 코드 리뷰의 "수용 시나리오와 테스트" 표에서 봅니다.
 - 이 저장소는 PR 방식을 씁니다(ADR-0020, `harness/integration/pr.md`). PM이 명세 단계에 기능 브랜치와 draft PR을 만들고 명세 확정 커밋을 기록하는지, 리뷰 범위가 `<명세 확정 커밋>..HEAD`인지, 기능 PR 머지 뒤 main CI가 통과하는지, 구현과 QA가 CI 통과를 확인하는지, PM이 완료 처리를 PR 안에서 하는지 봅니다.
 
 ## 남은 작업
 
 - `member-auth` 회고: 리뷰 뒤 코드 변경의 리뷰와 QA 재검증 범위를 ADR-0017로 정했습니다. 다른 보완점이 있는지 더 봅니다.
 - CI 시간: 첫 CI(2026-12-14, khghouse/loop-harness#3 커밋 `79fc0d4`)는 `check` 4m2s, 그중 `scripts/check.sh` 3m8s. 보통은 151~194초이고, PR #8(문서만)은 Playwright 설치가 226초 걸려 384초였습니다. 문서만 바꾼 PR은 검증 단계를 건너뛰고 PR의 이전 실행은 취소하기로 했습니다(ADR-0024). 세팅 작업은 PR khghouse/loop-harness#10으로 머지됐습니다(2026-12-14, `285cc4a`). 검토 지적 두 가지(rename 감지로 코드 삭제가 가려짐, 판정 단계 실패 시 job 실패)를 반영해 `git diff --no-renames`를 쓰고 판정 단계는 실패하지 않게 썼습니다. ADR-0024 "확인 방법" 결과: 코드가 있는 PR은 전체 실행 success(run 49324239445, 49325868085, 49326699946, 판정 로그 "문서(.md)가 아닌 파일이 있어 전체를 실행합니다."). main push도 전체 실행 success(run 49327431333, `285cc4a`, 판정 로그 "pull_request가 아니라(push) 전체를 실행합니다."). 연속 push에서 앞선 run 49325067086(`68ceab6`)은 cancelled, 뒤 run 49325139994(`db378ff`)는 success였습니다. 두 push 간격이 몇 초면 앞 커밋의 run이 아예 만들어지지 않으므로, 앞 run이 in_progress일 때 push해야 cancelled를 볼 수 있습니다. 문서만 바꾼 PR은 PR khghouse/loop-harness#11 run 49328481175(`02cf2df`)에서 `check` success, 판정 외 검증 단계 모두 skipped, 판정 로그 "문서(.md)만 바뀌어 검증 단계를 건너뜁니다."였고 약 12초 걸렸습니다. ADR-0024 "확인 방법" 세 가지를 모두 확인했습니다.
+- frontend 테스트 규칙 세팅(P2 전, 구현 역할, `setup/frontend-test-rules`): follow-ups의 줄 높이 토큰(D1), E2E 이동 경로, `networkidle` 세 건을 처리합니다. 하네스 총괄 조사(2026-12-15)로 `eslint-plugin-playwright`(`flat/recommended`, `e2e/**`)와 `eslint-plugin-better-tailwindcss`(`no-restricted-classes`로 임의 값 금지)를 추천했습니다. E2E 이동 경로 원칙은 프로젝트 규칙이 아니라 하네스 규칙으로 올렸습니다(ADR-0026). "세팅할 때 도구의 린트 플러그인을 함께 고른다"도 하네스 후보로 봤지만, Codex 리뷰 규칙 글과 OpenAI "Harness engineering"이 반복된 지적 뒤에 규칙을 더하라고 해 보류했습니다(ADR-0014 유지).
 - `post-writing` 회고 남은 항목: PR #6에서 CI가 12번 돌았고 대부분 문서만 바꾼 커밋이었습니다. 연속 push의 이전 실행 취소는 ADR-0024로 해결했습니다. 코드 리뷰 2회차 기록은 E2E를 "프로덕션 빌드"라고 했지만 실제로는 `npm run dev`입니다(`frontend/playwright.config.ts`).
-- 통합 검증: CB-US-5로 P1 기능이 모두 끝나 처음 합니다(`roles/qa.md` "통합 검증"). PR 방식의 절차는 ADR-0023(`integration/pr.md` "통합 검증"): 기록은 `qa/p1` 문서 전용 PR, 결함은 `fix/<주제>` PR마다. main에 PR 밖 커밋이 없는지, `qa/p1` PR이 문서만인지, 수정마다 수정 base와 리뷰 범위가 남는지 봅니다. 통합 검증 중에도 기능 개발을 이어 가고, 결함 수정은 `fix-<주제>` worktree에서, 재검증은 최신 main으로 합니다(ADR-0025). worktree에서 `scripts/check.sh`를 돌리려면 세팅 작업(`compose.yaml` 프로젝트 이름 고정, `scripts/check.sh` 잠금)이 먼저 머지돼야 합니다. P1 통합 검증은 2026-12-15에 통과했습니다(PR khghouse/loop-harness#12, 머지 `1e09cb7`, 검증 대상 `837d482`). 교차 흐름 3건과 기능별 회귀 25건이 모두 통과했고 결함은 없었습니다. ADR-0025 전에 시작해 포트 3100, 8180과 `community_board_qa`를 썼습니다.
+- 통합 검증: CB-US-5로 P1 기능이 모두 끝나 처음 합니다(`roles/qa.md` "통합 검증"). PR 방식의 절차는 ADR-0023(`integration/pr.md` "통합 검증"): 기록은 `qa/p1` 문서 전용 PR, 결함은 `fix/<주제>` PR마다. main에 PR 밖 커밋이 없는지, `qa/p1` PR이 문서만인지, 수정마다 수정 base와 리뷰 범위가 남는지 봅니다. 통합 검증 중에도 기능 개발을 이어 가고, 결함 수정은 `fix-<주제>` worktree에서, 재검증은 최신 main으로 합니다(ADR-0025). worktree에서 `scripts/check.sh`를 돌리려면 세팅 작업(`compose.yaml` 프로젝트 이름 고정, `scripts/check.sh` 잠금)이 먼저 머지돼야 합니다. P1 통합 검증은 2026-12-15에 통과했습니다(PR khghouse/loop-harness#12, 머지 `1e09cb7`, 검증 대상 `837d482`). 교차 흐름 3건과 기능별 회귀 25건이 모두 통과했고 결함은 없었습니다. ADR-0025 전에 시작해 포트 3100, 8180과 `community_board_qa`를 썼습니다. ADR-0025의 세팅 작업(`compose.yaml` 프로젝트 이름 고정, `scripts/check.sh` 잠금)은 PR khghouse/loop-harness#14로 머지됐습니다(2026-12-15, `78e3b39`). 하네스 총괄 세션이 diff를 검토했고 지적은 없었습니다.
 - 루트 `README.md` 갱신: 세팅, 구현, QA, 코드 리뷰, 컨벤션, 아키텍처 문서, 통합 방식(`harness/integration/`), CI, 후속 일 목록, ADR-0011~0022를 반영합니다.
 - 조사 자료 이동: `reports/`, `research_notes/`를 `docs/references/research/`로 옮깁니다(ADR-0004).
 - "레퍼런스 우선" 원칙을 AGENTS.md에 넣을지 정합니다.
