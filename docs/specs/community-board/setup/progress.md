@@ -56,3 +56,6 @@
 - 2026-12-15 [상태 변경] CI 문서 전용 빠른 경로 시작(harness ADR-0024). 방식: PR(AGENTS.md 선언), 기준 브랜치 `main`, 세팅 브랜치 `setup/ci-docs-fast-path`. plan.md "CI 문서 전용 빠른 경로", tasks.md 7단계 작성, 사용자 확인 대기 / 구현
 - 2026-12-15 [상태 변경] draft PR https://github.com/khghouse/loop-harness/pull/10 / 구현
 - 2026-12-15 [리뷰 처리] 하네스 총괄 세션(루프 엔지니어링 환경 구축) / 사용자 요청으로 계획 검토. 방향은 ADR-0024와 같음. 지적 두 건 수용: A rename 감지로 코드 삭제가 가려짐(`--no-renames` 추가), B 판정 셸이 실패하면 job이 실패함(셸에서 실패를 처리해 전체 실행). 시뮬레이션 경우 세 가지(코드를 `.md`로 rename, 코드만 삭제, `HEAD^1` 없음)와 concurrency 증거(`gh run list`) 추가. 사용자 확인 대기 / plan.md "CI 문서 전용 빠른 경로" / 구현
+- 2026-12-15 [결정] 사용자 / plan.md "CI 문서 전용 빠른 경로" 계획(검토 반영본 `3476947`)을 승인 / plan.md "CI 문서 전용 빠른 경로"
+- 2026-12-15 [상태 변경] 구현 / 출발 상태: `scripts/check.sh` exit 0(54초, vitest 58 passed, Playwright 34 passed)
+- 2026-12-15 [상태 변경] 구현 / T024 `check.yml`에 concurrency, `fetch-depth: 2`, 판정 단계 `changes`, 검증 단계 네 개의 `if`를 더함. Ruby YAML 파싱으로 구조 확인. 판정 셸을 워크플로에서 그대로 뽑아 `bash -eo pipefail`로 임시 저장소의 `git merge --no-ff` 머지 커밋에 실행: 문서만 `docs_only=true`, 문서와 코드, 빈 머지, 계약 `.yaml`만, `docs/한글.md`(git이 `"docs/\355...md"`로 감쌈), `a.go`를 `a.md`로 rename(`--no-renames`로 `a.go`, `a.md` 둘 다 나옴. 옵션 없이는 `a.md`만), `a.go`만 삭제, `--depth 1` clone(`HEAD^1` 없음, "바뀐 파일을 구하지 못해 전체를 실행합니다."), push 이벤트는 모두 `docs_only=false`. 아홉 경우 모두 exit 0
