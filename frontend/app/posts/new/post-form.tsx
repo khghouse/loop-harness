@@ -117,7 +117,7 @@ export function PostForm() {
             value={body}
             onChange={(e) => setBody(limitChars(e.target.value, maxBody))}
             {...fieldProps}
-            className={`h-100 resize-y px-3.5 py-3 leading-[1.7] ${fieldProps.className}`}
+            className={`h-100 resize-y px-3.5 py-3 leading-reading ${fieldProps.className}`}
           />
         )}
       </Field>

@@ -25,6 +25,8 @@
   --text-lg: 1.125rem;   --text-lg--line-height: 1.75rem;
   --text-2xl: 1.5rem;    --text-2xl--line-height: 1.4;
 
+  --leading-reading: 1.7;  /* 원본에 없음. 시안의 line-height:1.7(댓글, 내용 입력창, 삭제 확인 창) */
+
   --spacing: 0.25rem;          /* 4px 단위: p-3 = 12px, gap-5 = 20px */
   --radius-sm: 0.25rem;        /* 4px  배지 */
   --radius-md: 0.5rem;         /* 8px  버튼, 입력창 */
