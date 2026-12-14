@@ -59,25 +59,29 @@
 
 여러 기능을 가로지르는 통합 검증(`roles/qa.md` "통합 검증")은 기능 PR에 넣지 않습니다. 검증 기록은 문서만 담은 PR 하나로, 결함 수정은 결함마다 PR 하나로 올립니다(ADR-0023). `<묶음>`은 검증 단위입니다. 예: `p1`, `release-1`.
 
+통합 검증 중에도 기능 개발은 이어 갑니다. 기능 PR의 흐름과 머지는 그대로입니다. 검증과 결함 수정은 각자의 worktree에서 하므로 공유 체크아웃의 기능 브랜치와 섞이지 않습니다(ADR-0025).
+
+이 절의 절차는 릴리스 버전을 따로 관리하지 않는 프로젝트의 것입니다. 정해진 버전을 내보내거나 여러 버전을 유지하는 프로젝트라면 QA는 통합 검증을 시작하기 전에 사용자에게 올립니다(ADR-0025 "적용 조건").
+
 **검증 기록 (QA)**
 
 1. QA가 `git fetch`와 `git worktree add -b qa/<묶음> .claude/worktrees/qa-<묶음> origin/main`으로 검증 브랜치와 worktree를 만듭니다. 이 worktree에서 기록(`docs/specs/<project>/qa/`)을 쓰고 앱도 띄웁니다. 공유 체크아웃은 쓰지 않습니다.
 2. 검증 브랜치에는 문서만 커밋합니다. 첫 기록을 커밋하면 `git push -u origin qa/<묶음>`과 `gh pr create --draft --base <기준 브랜치>`로 draft PR을 열고, PR URL을 `qa/progress.md` 로그에 적습니다.
 3. 검증 대상은 검증 브랜치에 합친 `origin/main` 커밋입니다. 그 커밋의 CI가 통과했는지 `gh run list --branch <기준 브랜치>`로 확인하고, 해시를 결과에 적습니다.
 4. 결함은 `qa/progress.md`에 `[이슈]`로 남기고 사용자에게 보고합니다. 기능의 `progress.md`는 고치지 않습니다.
-5. 사용자가 수정 PR 머지를 알리면 `git merge origin/main`으로 검증 브랜치에 합치고 push한 뒤, 새 main 커밋으로 재검증합니다(`roles/qa.md` "재검증"). 영향 분석의 diff는 이전 검증 main 커밋과 새 main 커밋 사이입니다.
+5. 사용자가 수정 PR 머지를 알리면 `git merge origin/main`으로 검증 브랜치에 합치고 push한 뒤, 새 main 커밋으로 재검증합니다(`roles/qa.md` "재검증"). 영향 분석의 diff는 이전 검증 main 커밋과 새 main 커밋 사이입니다. 그 사이 머지된 다른 기능의 변경도 이 diff로 범위에 넣습니다(ADR-0025).
 6. 사용자가 고치지 않기로 정한 결함과 범위 밖 항목은 검증 브랜치에서 `follow-ups.md`에 기록합니다(ADR-0022).
 7. 차단 결함이 없으면 완료 기록을 커밋하고 push합니다. CI가 통과하면 `gh pr ready`로 draft를 풀고 사용자에게 머지를 요청합니다.
 8. 사용자가 머지를 알리면 `git worktree remove .claude/worktrees/qa-<묶음>`과 `git branch -d qa/<묶음>`을 실행합니다.
 
 **결함 수정 (구현)**
 
-1. 사용자가 구현 세션을 열면, 구현 역할이 공유 체크아웃에서 `git switch <기준 브랜치>`, `git pull --ff-only`, `git switch -c fix/<주제>`로 수정 브랜치를 만듭니다. 커밋되지 않은 변경이 있거나 다른 브랜치가 진행 중이면 만들지 않고 사용자에게 올립니다.
+1. 사용자가 구현 세션을 열면, 구현 역할이 `git fetch`와 `git worktree add -b fix/<주제> .claude/worktrees/fix-<주제> origin/<기준 브랜치>`로 수정 브랜치와 worktree를 만들고, 이 worktree에서 작업합니다. 공유 체크아웃은 쓰지 않습니다(ADR-0025). `scripts/check.sh`를 worktree에서 돌리려면 ADR-0025의 세팅 작업이 머지돼 있어야 합니다. 아니면 고치기 전에 사용자에게 올립니다.
 2. 기록은 원인 기능의 `progress.md`에 남깁니다. 브랜치를 만든 커밋(`git rev-parse HEAD`)을 "수정 base"로, 통합 검증의 `[이슈]`를 출처로 적습니다.
 3. 결함을 재현하는 테스트를 먼저 쓰고 고칩니다(`roles/dev.md`). push하고 `gh pr create --draft --base <기준 브랜치>`로 draft PR을 엽니다.
 4. 리뷰 범위는 `<수정 base>..HEAD`입니다. 리뷰 뒤 바뀐 코드는 ADR-0021을 따릅니다.
 5. "검증 대상"처럼 push와 CI 통과를 확인한 뒤 `gh pr ready`로 draft를 풀고, 커밋 해시, PR URL, CI 결과와 함께 사용자에게 머지를 요청합니다. QA는 머지 전에 수정 브랜치를 검증하지 않습니다.
-6. 사용자가 머지를 알리면 구현 역할이 "정리"와 같은 명령으로 `fix/<주제>`를 지우고, 머지를 QA에게 알립니다.
+6. 사용자가 머지를 알리면 구현 역할이 `git worktree remove .claude/worktrees/fix-<주제>`와 `git branch -d fix/<주제>`를 실행하고, 머지를 QA에게 알립니다. 원격 브랜치는 사용자가 지웁니다.
 
 ## CI
 
