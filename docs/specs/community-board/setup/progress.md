@@ -9,6 +9,7 @@
 | 구현 | Community board setup docs | local_401722de-667d-498e-a806-6d5018611be1 | 2026-11-29 | 종료 |
 | 구현 | 구현 setup | local_985a362a-c381-4b5c-ab96-9d88be0f6bc8 | 2026-12-14 | 종료 |
 | 구현 | 구현 setup | local_2c7da9cb-8be9-4fea-9c18-fc7d1b0c9664 | 2026-12-15 | 종료 |
+| 구현 | 구현 setup | local_02070906-b2d3-4f6c-bf08-19a4aa9e53e6 | 2026-12-15 | 종료 |
 
 ## 로그
 
@@ -65,3 +66,14 @@
 - 2026-12-15 [상태 변경] 구현 / T026 2차 결과(`gh run list --branch setup/ci-docs-fast-path`): run 49325067086(`68ceab6`) cancelled(15:42:04 생성, 15:42:31 종료. 판정 단계 success, setup-go 단계에서 cancelled, 보고서 단계 skipped), run 49325139994(`db378ff`, 15:42:24 생성) success(2m44s). 앞선 실행이 in_progress일 때 push하면 cancelled가 됨을 확인. 완료 정의 1~5 충족, 사용자 확인 대기. 머지 뒤 확인할 것(ADR-0024 "확인 방법"): main push에서 `scripts/check.sh` 실행, 처음 여는 문서 전용 하네스 PR에서 검증 단계 skipped와 `check` success / 구현
 - 2026-12-15 [결정] 사용자 / CI 문서 전용 빠른 경로 결과 확인 완료(검증 대상 `a7cbee8`, CI run 49325868085 `check` pass). 완료 정의 6개 항목 모두 충족 / tasks.md "CI 문서 전용 빠른 경로" 완료 정의
 - 2026-12-15 [상태 변경] CI 문서 전용 빠른 경로 완료, 구현 역할 종료. 머지는 사용자가 합니다 / 구현
+- 2026-12-15 [상태 변경] worktree 실행과 검증 잠금 시작(harness ADR-0025). 방식: PR(AGENTS.md 선언), 기준 브랜치 `main`, 세팅 브랜치 `setup/check-lock`. plan.md "worktree 실행과 검증 잠금", tasks.md 8단계 작성. 사전 확인: `name: loop-harness`를 넣은 `compose.yaml`을 다른 폴더에서 `docker compose up -d --wait --dry-run`하면 `Container loop-harness-db-1 Recreate`(bind mount `./scripts/db-init` 경로 차이), 공유 체크아웃에서는 Recreate 없음. 확인할 결정 1건과 함께 사용자 확인 대기 / 구현
+- 2026-12-15 [상태 변경] draft PR https://github.com/khghouse/loop-harness/pull/14 / 구현
+- 2026-12-15 [결정] 사용자 / plan.md "worktree 실행과 검증 잠금" 계획을 승인. 확인할 결정 1은 제안대로 bind mount 제거(`scripts/db-init/` 삭제, healthcheck 대상을 개발 DB로) / plan.md "worktree 실행과 검증 잠금"
+- 2026-12-15 [상태 변경] 구현 / 출발 상태: `scripts/check.sh` exit 0(54초, vitest 58 passed, Playwright 34 passed)
+- 2026-12-15 [상태 변경] 구현 / T027 `compose.yaml`에 `name: loop-harness`, bind mount와 `scripts/db-init/` 삭제, healthcheck 대상을 `community_board`로. 첫 `scripts/check.sh`에서 healthcheck 변경으로 `Container loop-harness-db-1 Recreate` 한 번(컨테이너 ID `9562f50ea14c` → `c0a0c83aeb38`), exit 0. `docker compose ls` 프로젝트 `loop-harness` 하나, `docker volume ls` 볼륨 `loop-harness_db-data` 하나로 그대로. 볼륨의 테스트 DB와 E2E DB가 남아 있어 테스트 통과
+- 2026-12-15 [상태 변경] 구현 / T028 잠금. 동시 실행: A를 띄우고 5초 뒤 B 실행(B 시작 시 `check.lock` → A의 PID 65723). B는 "다른 scripts/check.sh 실행(PID 65723)이 끝나기를 기다립니다"를 낸 뒤 A가 끝나고(01:31:15) PostgreSQL 기동부터 돌아 01:32:05에 끝남. A, B 모두 exit 0, 끝난 뒤 `check.lock` 없음. 남은 잠금: 끝난 프로세스의 PID 69125로 링크를 만들고 실행하면 "잠금을 잡은 프로세스(PID 69125)가 없어 남은 잠금을 지웁니다" 뒤 exit 0. 신호: 프로세스 그룹에 `SIGINT`(Ctrl-C와 같음)를 보내면 exit 130, `SIGTERM`을 bash에만 보내면 진행 중인 단계가 끝난 뒤 exit 143, 둘 다 `check.lock`이 지워짐. 처음 `&`로 띄운 셸에 `kill -INT`를 보낸 시험은 비대화형 셸의 백그라운드 작업이 `SIGINT`를 무시해 그대로 끝까지 돌았으므로(exit 0) 증거에서 뺐습니다
+- 2026-12-15 [상태 변경] 구현 / T029 AGENTS.md "전체 검증" 줄에 잠금, "DB" 줄에 테스트 DB와 E2E DB를 `scripts/check.sh`가 만든다는 것과 `name: loop-harness`를 더함
+- 2026-12-15 [상태 변경] 구현 / T030 worktree: `git worktree add --detach .claude/worktrees/check-lock-test 3d4e683`에서 `scripts/check.sh`를 띄우고 5초 뒤 공유 체크아웃에서 실행. worktree 쪽 PostgreSQL 기동은 `Container loop-harness-db-1 Running`(Recreate 없음), 컨테이너 ID는 앞뒤 모두 `c0a0c83aeb38`, `docker compose ls`는 프로젝트 `loop-harness` 하나. 공유 체크아웃 쪽은 "다른 scripts/check.sh 실행(PID 74438)이 끝나기를 기다립니다: .git/check.lock"을 낸 뒤 worktree 실행이 끝나고(01:36:37) 돌아 01:37:29에 끝남. 둘 다 exit 0, 끝난 뒤 `check.lock` 없음. 확인 뒤 worktree를 지웠습니다(`node_modules`가 있어 `--force`)
+- 2026-12-15 [상태 변경] 구현 / 검증 대상: `636fb8d`, CI run 49337230136 `check` success(3m9s, 판정 "문서(.md)가 아닌 파일이 있어 전체를 실행합니다.", "모든 검증 통과", `gh pr checks 14` pass). 계획 커밋의 run 49334964929는 cancelled(이전 실행 취소), 49334983720은 문서 전용으로 success. 완료 정의 1~7 충족, 사용자 확인 대기 / 구현
+- 2026-12-15 [결정] 사용자 / worktree 실행과 검증 잠금 결과 확인 완료(검증 대상 `83296dc`, CI run 49338030907 `check` pass). 완료 정의 8개 항목 모두 충족 / tasks.md "worktree 실행과 검증 잠금" 완료 정의
+- 2026-12-15 [상태 변경] worktree 실행과 검증 잠금 완료, 구현 역할 종료. 머지는 사용자가 합니다 / 구현

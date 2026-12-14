@@ -2,7 +2,7 @@
 
 - 작성: 2026-11-29, 구현 역할
 - 입력: `docs/tech-stack.md`, `docs/decisions/` ADR-0001~0007, `harness/specs/setup/README.md`
-- 상태: 완료(2026-11-30), CI 추가 완료(2026-12-14), CI 문서 전용 빠른 경로 완료(2026-12-15)
+- 상태: 완료(2026-11-30), CI 추가 완료(2026-12-14), CI 문서 전용 빠른 경로 완료(2026-12-15), worktree 실행과 검증 잠금 완료(2026-12-15)
 
 ## 목표
 
@@ -199,3 +199,39 @@ docs/specs/community-board/contracts/
 ### 문서
 
 - `AGENTS.md` 검증 명령의 CI 줄에 "문서(`.md`)만 바꾼 PR은 검증 단계를 건너뜁니다"를 더합니다.
+
+## worktree 실행과 검증 잠금 (2026-12-15)
+
+- 입력: harness ADR-0025 "세팅 작업으로 넣을 요구 사항", `harness/integration/pr.md` "세팅 작업"
+- 브랜치: `setup/check-lock`. 기준 브랜치 `main`
+
+### 바꾸는 것
+
+- `compose.yaml` 맨 위에 `name: loop-harness`를 둡니다. 지금 프로젝트 이름(`docker compose ls`: `loop-harness`)과 같으므로 공유 체크아웃의 컨테이너와 볼륨(`loop-harness_db-data`)은 그대로입니다.
+- `scripts/check.sh`에 잠금을 둡니다. 저장소 루트로 `cd`한 직후, PostgreSQL 기동 전에 잡습니다.
+  - 잠금: `$(git rev-parse --git-common-dir)/check.lock`. 모든 worktree가 같은 경로를 봅니다.
+  - 잡기: `ln -s <PID> check.lock`. 심볼릭 링크는 만들기와 PID 기록이 한 번에 원자적으로 끝나고, 이미 있으면 실패합니다. macOS에는 `flock`이 없습니다.
+  - 기다리기: 잠금이 있고 그 PID의 프로세스가 살아 있으면(`kill -0`) "다른 실행(PID)이 끝나기를 기다립니다"를 한 번 출력하고 2초마다 다시 잡아 봅니다. 시간 제한은 두지 않습니다.
+  - 정리: 그 PID의 프로세스가 없으면 "남은 잠금을 지웁니다"를 출력하고, 링크가 아직 같은 PID를 가리킬 때만 지운 뒤 다시 잡습니다.
+  - 해제: `EXIT` trap에서 링크가 자기 PID를 가리킬 때만 지웁니다. `INT`, `TERM`을 받으면 exit해서 `EXIT` trap이 돌게 합니다.
+- `AGENTS.md` 검증 명령의 "전체 검증" 줄에 "한 번에 하나만 실행되고, 다른 실행이 있으면 기다립니다"를, "DB" 줄에 "어느 worktree에서 실행해도 같은 컨테이너와 볼륨을 씁니다(`compose.yaml`의 `name`)"를 더합니다(harness ADR-0025).
+
+### 판단
+
+- **잠금이 틀리는 쪽은 기다림입니다.** PID가 재사용되어 다른 프로세스가 같은 PID를 쓰면, 그 프로세스가 끝날 때까지 기다립니다. 두 실행이 함께 도는 쪽으로는 틀리지 않습니다. 남은 잠금을 두 실행이 함께 정리하는 경우는 링크가 같은 PID를 가리키는지 다시 보고 지우고, 지운 뒤에도 `ln -s`가 원자적이라 하나만 잡습니다.
+- **CI에서도 같은 코드가 돕니다.** 러너는 새 checkout이라 잠금이 없고 바로 잡습니다. CI 전용 분기를 두지 않습니다.
+
+### 확인할 결정
+
+1. **다른 worktree에서 실행하면 컨테이너가 다시 만들어집니다.** `name: loop-harness`를 넣은 `compose.yaml`을 다른 폴더에서 `docker compose up -d --wait --dry-run`으로 실행하면 `Container loop-harness-db-1 Recreate`가 나옵니다. 같은 폴더에서는 나오지 않습니다. `./scripts/db-init` bind mount의 절대 경로가 폴더마다 달라 Compose가 설정이 바뀐 것으로 봅니다. 볼륨은 그대로라 데이터는 남지만, 공유 체크아웃과 worktree를 오갈 때마다 PostgreSQL이 몇 초 내려가고, 그때 떠 있는 개발 서버나 QA 앱의 DB 연결이 끊깁니다. ADR-0025는 통합 검증 QA 앱과 결함 수정 worktree의 `scripts/check.sh`가 함께 도는 것을 전제로 합니다.
+   - (제안) bind mount를 없앱니다. `scripts/db-init/`을 지우고, healthcheck 대상을 개발 DB(`-d community_board`)로 바꿉니다. 테스트 DB와 E2E DB는 지금도 `scripts/check.sh`가 없으면 만듭니다. 새 볼륨에서는 `scripts/check.sh`를 한 번 돌려야 두 DB가 생깁니다. healthcheck가 바뀌므로 공유 체크아웃에서도 처음 한 번은 다시 만들어집니다.
+   - 그대로 둡니다. 폴더를 오갈 때마다 다시 만들어지는 것을 받아들입니다.
+   - `scripts/check.sh`에서 `docker compose up --no-recreate`를 씁니다. 다시 만들지 않지만, `compose.yaml`을 고쳐도(이미지 버전 등) 컨테이너를 지우기 전까지 반영되지 않습니다.
+
+### 확인 방법
+
+- 공유 체크아웃: `docker compose ls`, `docker volume ls`로 프로젝트 이름과 볼륨이 그대로인지 봅니다. `scripts/check.sh` exit 0.
+- 동시 실행: 공유 체크아웃에서 `scripts/check.sh` 두 개를 시차를 두고 띄웁니다. 두 번째가 기다림 메시지를 내고, 첫 번째가 끝난 뒤 시작해 둘 다 exit 0인지 봅니다.
+- 남은 잠금: 끝난 프로세스의 PID로 `check.lock`을 만들고 실행해, 정리 메시지 뒤 exit 0인지 봅니다. 실행 중에 `INT`를 보내 잠금이 지워지는지 봅니다.
+- worktree: 이 브랜치로 `.claude/worktrees/check-lock-test` worktree를 만들어 `scripts/check.sh`를 돌립니다. 컨테이너가 다시 만들어지지 않고(`docker compose up` 출력, 컨테이너 ID) exit 0인지, 그동안 공유 체크아웃의 실행이 기다리는지 봅니다. 확인 뒤 worktree를 지웁니다.
+- CI: draft PR에서 `check`가 전체를 돌고 통과합니다.
