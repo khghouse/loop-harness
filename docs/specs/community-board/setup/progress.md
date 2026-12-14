@@ -8,6 +8,7 @@
 |---|---|---|---|---|
 | 구현 | Community board setup docs | local_401722de-667d-498e-a806-6d5018611be1 | 2026-11-29 | 종료 |
 | 구현 | 구현 setup | local_985a362a-c381-4b5c-ab96-9d88be0f6bc8 | 2026-12-14 | 종료 |
+| 구현 | 구현 setup | local_2c7da9cb-8be9-4fea-9c18-fc7d1b0c9664 | 2026-12-15 | 종료 |
 
 ## 로그
 
@@ -52,3 +53,15 @@
 - 2026-12-14 [상태 변경] 구현 / 검증 대상: `git rev-parse HEAD`와 `origin/setup/ci` 모두 `b392d4c`, CI run 49178951254 `check` success(2m25s, `gh pr checks 3` pass). 완료 정의 1~4 충족, 사용자 확인 대기
 - 2026-12-14 [결정] 사용자 / CI 추가 결과 확인 완료. 완료 정의 5개 항목 모두 충족 / tasks.md "CI 추가" 완료 정의
 - 2026-12-14 [상태 변경] CI 추가 완료, 구현 역할 종료. 머지는 사용자가 합니다 / 구현
+- 2026-12-15 [상태 변경] CI 문서 전용 빠른 경로 시작(harness ADR-0024). 방식: PR(AGENTS.md 선언), 기준 브랜치 `main`, 세팅 브랜치 `setup/ci-docs-fast-path`. plan.md "CI 문서 전용 빠른 경로", tasks.md 7단계 작성, 사용자 확인 대기 / 구현
+- 2026-12-15 [상태 변경] draft PR https://github.com/khghouse/loop-harness/pull/10 / 구현
+- 2026-12-15 [리뷰 처리] 하네스 총괄 세션(루프 엔지니어링 환경 구축) / 사용자 요청으로 계획 검토. 방향은 ADR-0024와 같음. 지적 두 건 수용: A rename 감지로 코드 삭제가 가려짐(`--no-renames` 추가), B 판정 셸이 실패하면 job이 실패함(셸에서 실패를 처리해 전체 실행). 시뮬레이션 경우 세 가지(코드를 `.md`로 rename, 코드만 삭제, `HEAD^1` 없음)와 concurrency 증거(`gh run list`) 추가. 사용자 확인 대기 / plan.md "CI 문서 전용 빠른 경로" / 구현
+- 2026-12-15 [결정] 사용자 / plan.md "CI 문서 전용 빠른 경로" 계획(검토 반영본 `3476947`)을 승인 / plan.md "CI 문서 전용 빠른 경로"
+- 2026-12-15 [상태 변경] 구현 / 출발 상태: `scripts/check.sh` exit 0(54초, vitest 58 passed, Playwright 34 passed)
+- 2026-12-15 [상태 변경] 구현 / T024 `check.yml`에 concurrency, `fetch-depth: 2`, 판정 단계 `changes`, 검증 단계 네 개의 `if`를 더함. Ruby YAML 파싱으로 구조 확인. 판정 셸을 워크플로에서 그대로 뽑아 `bash -eo pipefail`로 임시 저장소의 `git merge --no-ff` 머지 커밋에 실행: 문서만 `docs_only=true`, 문서와 코드, 빈 머지, 계약 `.yaml`만, `docs/한글.md`(git이 `"docs/\355...md"`로 감쌈), `a.go`를 `a.md`로 rename(`--no-renames`로 `a.go`, `a.md` 둘 다 나옴. 옵션 없이는 `a.md`만), `a.go`만 삭제, `--depth 1` clone(`HEAD^1` 없음, "바뀐 파일을 구하지 못해 전체를 실행합니다."), push 이벤트는 모두 `docs_only=false`. 아홉 경우 모두 exit 0
+- 2026-12-15 [상태 변경] 구현 / T025 AGENTS.md 검증 명령의 CI 줄에 문서 전용 빠른 경로와 이전 실행 취소를 더함. T026 concurrency 확인을 위해 `a23c88d`를 push한 직후 이 커밋을 push함
+- 2026-12-15 [상태 변경] 구현 / T026 1차: `a05b27b` CI run 49324239445 `check` success(2m54s). 판정 단계 출력 "문서(.md)가 아닌 파일이 있어 전체를 실행합니다.", setup-go, setup-node, 설치, 검증 명령 모두 success. 그러나 직전 push한 `a23c88d`는 run이 만들어지지 않음(`actions/runs?head_sha=` total_count 0). 두 push 간격이 짧아 cancelled를 확인하지 못함. 앞선 run이 in_progress인 것을 확인한 뒤 다음 커밋을 push해 다시 확인함
+- 2026-12-15 [상태 변경] 구현 / T026 2차: `68ceab6`의 run 49325067086이 in_progress인 것을 확인하고 이 커밋을 push함. 결과는 다음 로그에 적음
+- 2026-12-15 [상태 변경] 구현 / T026 2차 결과(`gh run list --branch setup/ci-docs-fast-path`): run 49325067086(`68ceab6`) cancelled(15:42:04 생성, 15:42:31 종료. 판정 단계 success, setup-go 단계에서 cancelled, 보고서 단계 skipped), run 49325139994(`db378ff`, 15:42:24 생성) success(2m44s). 앞선 실행이 in_progress일 때 push하면 cancelled가 됨을 확인. 완료 정의 1~5 충족, 사용자 확인 대기. 머지 뒤 확인할 것(ADR-0024 "확인 방법"): main push에서 `scripts/check.sh` 실행, 처음 여는 문서 전용 하네스 PR에서 검증 단계 skipped와 `check` success / 구현
+- 2026-12-15 [결정] 사용자 / CI 문서 전용 빠른 경로 결과 확인 완료(검증 대상 `a7cbee8`, CI run 49325868085 `check` pass). 완료 정의 6개 항목 모두 충족 / tasks.md "CI 문서 전용 빠른 경로" 완료 정의
+- 2026-12-15 [상태 변경] CI 문서 전용 빠른 경로 완료, 구현 역할 종료. 머지는 사용자가 합니다 / 구현
