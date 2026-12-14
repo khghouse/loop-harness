@@ -26,12 +26,18 @@ function submitButton(page: Page) {
   return page.getByRole("button", { name: "등록" });
 }
 
+// 작성 화면을 주소로 연다. 하이드레이션 전에 넣은 값은 React가 지우므로 스크립트 로드가 끝날 때까지 기다린다.
+async function gotoForm(page: Page) {
+  await page.goto("/posts/new");
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByRole("heading", { level: 1, name: "글 작성" })).toBeVisible();
+}
+
 // 목록을 열지 않고 작성 화면으로 바로 간다.
 async function openForm(page: Page) {
   insertMember(email, nickname);
   await logIn(page, email, nickname);
-  await page.goto("/posts/new");
-  await expect(page.getByRole("heading", { level: 1, name: "글 작성" })).toBeVisible();
+  await gotoForm(page);
 }
 
 test("등록하면 새 글의 상세로 이동하고 목록 맨 위에 보인다", async ({ page }) => {
@@ -121,7 +127,7 @@ test("제목은 50자, 내용은 5,000자를 넘겨 입력할 수 없다", async
   await expect(page.getByRole("article").getByRole("heading", { level: 1 })).toHaveText("가".repeat(50));
 
   // 이모지 하나는 코드 포인트 하나라 1자로 센다.
-  await page.goto("/posts/new");
+  await gotoForm(page);
   await titleInput(page).fill("🏔".repeat(51));
   await expect(titleInput(page)).toHaveValue("🏔".repeat(50));
   await expect(page.getByText("50 / 50", { exact: true })).toBeVisible();
