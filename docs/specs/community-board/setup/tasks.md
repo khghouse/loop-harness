@@ -58,9 +58,9 @@
 
 ## 8단계: worktree 실행과 검증 잠금 (2026-12-15 추가)
 
-- [ ] T027 `compose.yaml`에 `name: loop-harness`를 넣고, plan.md "확인할 결정"에서 정한 대로 bind mount를 처리합니다 `compose.yaml`. `docker compose ls`, `docker volume ls`로 프로젝트와 볼륨이 그대로인지 확인합니다
-- [ ] T028 `scripts/check.sh`에 잠금을 둡니다. 동시 실행, 남은 잠금, `INT`를 확인합니다
-- [ ] T029 AGENTS.md 검증 명령을 고칩니다
+- [X] T027 `compose.yaml`에 `name: loop-harness`를 넣고, plan.md "확인할 결정"에서 정한 대로 bind mount를 처리합니다 `compose.yaml`. `docker compose ls`, `docker volume ls`로 프로젝트와 볼륨이 그대로인지 확인합니다
+- [X] T028 `scripts/check.sh`에 잠금을 둡니다. 동시 실행, 남은 잠금, `INT`를 확인합니다
+- [X] T029 AGENTS.md 검증 명령을 고칩니다
 - [ ] T030 worktree에서 `scripts/check.sh`가 컨테이너를 다시 만들지 않고 통과하는지, 그동안 공유 체크아웃의 실행이 기다리는지 확인합니다. draft PR에서 `check`가 통과하는지 확인합니다
 
 ## 의존성과 실행 순서

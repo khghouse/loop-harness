@@ -4,6 +4,27 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# 한 번에 하나만 실행합니다. E2E 포트와 테스트 DB, E2E DB를 함께 쓰기 때문입니다(harness ADR-0025).
+# 잠금은 모든 worktree가 함께 보는 git 공통 디렉터리에 둡니다. 심볼릭 링크의 대상이 잠금을 잡은 PID입니다.
+# shortcut: PID가 재사용되면 그 프로세스가 끝날 때까지 기다립니다. 함께 실행되는 쪽으로는 틀리지 않습니다.
+LOCK="$(git rev-parse --git-common-dir)/check.lock"
+release_lock() { [ "$(readlink "$LOCK" 2>/dev/null)" = "$$" ] && rm -f "$LOCK"; return 0; }
+waiting=""
+until ln -s "$$" "$LOCK" 2>/dev/null; do
+  holder="$(readlink "$LOCK" 2>/dev/null)" || continue
+  if [ -n "$holder" ] && kill -0 "$holder" 2>/dev/null; then
+    [ -n "$waiting" ] || echo "다른 scripts/check.sh 실행(PID $holder)이 끝나기를 기다립니다: $LOCK"
+    waiting=1
+    sleep 2
+  else
+    echo "잠금을 잡은 프로세스(PID $holder)가 없어 남은 잠금을 지웁니다: $LOCK"
+    [ "$(readlink "$LOCK" 2>/dev/null)" = "$holder" ] && rm -f "$LOCK"
+  fi
+done
+trap release_lock EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
 DB_BASE="postgres://community_board:community_board@localhost:5432"
 DEV_DATABASE_URL="${DEV_DATABASE_URL:-$DB_BASE/community_board}"
 TEST_DATABASE_URL="${TEST_DATABASE_URL:-$DB_BASE/community_board_test}"
@@ -15,7 +36,7 @@ gen_hash() { find backend/internal/api backend/internal/db frontend/lib/api -typ
 
 step "PostgreSQL 기동"
 docker compose up -d --wait --quiet-pull
-# db-init은 볼륨을 처음 만들 때만 실행되므로, 이미 있는 볼륨에서는 여기서 없는 DB를 만든다.
+# 테스트 DB와 E2E DB는 여기서만 만듭니다. compose.yaml에는 bind mount를 두지 않습니다(harness ADR-0025).
 for name in community_board_test community_board_e2e; do
   exists="$(docker compose exec -T db psql -U community_board -d community_board -tAc "SELECT 1 FROM pg_database WHERE datname = '$name'")"
   [ "$exists" = "1" ] || docker compose exec -T db createdb -U community_board "$name"
