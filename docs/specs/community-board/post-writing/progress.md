@@ -7,6 +7,8 @@
 | 역할 | 세션 이름 | 세션 ID | 시작일 | 상태 |
 |---|---|---|---|---|
 | PM | PM post-writing | local_f169b573-d408-4875-b113-da050601588f | 2026-12-14 | 진행 중 |
+| 구현 | 구현 post-writing | local_343ca290-a594-45f5-ad8c-d592f9d0bf1a | 2026-12-14 | 진행 중 |
+| QA | QA post-writing | local_0089ae18-ae45-4d49-858e-4583a4e5cd0e | 2026-12-14 | 진행 중 |
 
 ## 로그
 
@@ -31,3 +33,4 @@
 - 2026-12-14 [상태 변경] PR 방식 변경(harness ADR-0020, 사용자가 PR #5 머지)에 따라 `spec/post-writing`을 `feature/post-writing`으로 바꾸고 `origin/main`을 병합. 기능 브랜치 `feature/post-writing`, 기준 브랜치 `main`. draft PR https://github.com/khghouse/loop-harness/pull/6 을 엶(PR #4 대체, PR #4 닫기와 원격 `spec/post-writing` 삭제는 사용자). 사용자 확정 대기 / PM
 - 2026-12-14 [결정] 사용자 / 기능 명세 확정(PR #6의 변경 내용으로 대화에서 확정). plan.md 상태는 이미 `확정` / plan.md 머리말 상태
 - 2026-12-14 [상태 변경] 명세 확정 커밋: `a452e3b779e30b541c67fb009830f38a3e969300`. 코드 리뷰 범위의 base입니다. 구현 시작 가능 / PM
+- 2026-12-14 [상태 변경] 사용자가 PR #4를 닫고 원격 `spec/post-writing`을 지움 / PM
