@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-15
 decision-makers: 프로젝트 오너
 consulted: Claude (레퍼런스 조사, 제안)

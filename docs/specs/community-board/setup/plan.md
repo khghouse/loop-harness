@@ -2,7 +2,7 @@
 
 - 작성: 2026-11-29, 구현 역할
 - 입력: `docs/tech-stack.md`, `docs/decisions/` ADR-0001~0007, `harness/specs/setup/README.md`
-- 상태: 완료(2026-11-30), CI 추가 완료(2026-12-14), CI 문서 전용 빠른 경로 완료(2026-12-15), worktree 실행과 검증 잠금 완료(2026-12-15), frontend 테스트 규칙 계획(2026-12-15, 사용자 확인 대기)
+- 상태: 완료(2026-11-30), CI 추가 완료(2026-12-14), CI 문서 전용 빠른 경로 완료(2026-12-15), worktree 실행과 검증 잠금 완료(2026-12-15), frontend 테스트 규칙 진행 중(2026-12-15 계획 승인)
 
 ## 목표
 
@@ -240,7 +240,7 @@ docs/specs/community-board/contracts/
 
 - 입력: `docs/specs/community-board/follow-ups.md`의 "열림" 항목 가운데 줄 높이 토큰(D1), E2E 이동 경로, `networkidle` 세 건. `getMe` 항목은 범위 밖입니다.
 - 브랜치: `setup/frontend-test-rules`. 기준 브랜치 `main`
-- 결정: docs ADR-0010(proposed). 이 계획과 함께 확인받습니다.
+- 결정: docs ADR-0010(accepted 2026-12-15).
 
 ### 바꾸는 것
 
