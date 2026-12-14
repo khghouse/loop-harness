@@ -67,3 +67,4 @@
 - 2026-12-15 [결정] 사용자 / CI 문서 전용 빠른 경로 결과 확인 완료(검증 대상 `a7cbee8`, CI run 49325868085 `check` pass). 완료 정의 6개 항목 모두 충족 / tasks.md "CI 문서 전용 빠른 경로" 완료 정의
 - 2026-12-15 [상태 변경] CI 문서 전용 빠른 경로 완료, 구현 역할 종료. 머지는 사용자가 합니다 / 구현
 - 2026-12-15 [상태 변경] worktree 실행과 검증 잠금 시작(harness ADR-0025). 방식: PR(AGENTS.md 선언), 기준 브랜치 `main`, 세팅 브랜치 `setup/check-lock`. plan.md "worktree 실행과 검증 잠금", tasks.md 8단계 작성. 사전 확인: `name: loop-harness`를 넣은 `compose.yaml`을 다른 폴더에서 `docker compose up -d --wait --dry-run`하면 `Container loop-harness-db-1 Recreate`(bind mount `./scripts/db-init` 경로 차이), 공유 체크아웃에서는 Recreate 없음. 확인할 결정 1건과 함께 사용자 확인 대기 / 구현
+- 2026-12-15 [상태 변경] draft PR https://github.com/khghouse/loop-harness/pull/14 / 구현
