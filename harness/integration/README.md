@@ -16,9 +16,9 @@
 
 | 항목 | 기본 방식 | PR 방식 (`pr.md`) |
 |---|---|---|
-| 명세 | 작업 브랜치에 커밋하고 대화로 확정 | 명세 브랜치와 명세 PR, 사용자 머지가 확정 |
-| 구현 시작 | 구현 역할이 작업 브랜치와 기능 base를 기록 | PM이 기능 브랜치를 만들고 draft PR을 엶 |
-| 리뷰 범위 | `<기능 base>..HEAD` | `git merge-base <기준 브랜치> HEAD`부터 HEAD |
+| 명세 | 작업 브랜치에 커밋하고 대화로 확정 | 기능 브랜치와 draft PR, 대화로 확정하고 명세 확정 커밋을 기록 |
+| 구현 시작 | 구현 역할이 작업 브랜치와 기능 base를 기록 | 구현 역할이 기능 브랜치와 명세 확정 커밋을 확인 |
+| 리뷰 범위 | `<기능 base>..HEAD` | `<명세 확정 커밋>..HEAD` |
 | 검증 대상 | 보고한 커밋 | push하고 CI가 통과한 커밋 |
 | 반영 | 사용자가 정한 대로 사용자가 함 | 사용자가 PR을 머지 |
 | 정리 | 없음 | 기준 브랜치로 돌아가 기능 브랜치 삭제 |
@@ -46,4 +46,4 @@ PR 방식을 선언하지 않은 프로젝트의 방식입니다. 에이전트�
 - [Codex, Custom instructions with AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md): AGENTS.md는 import 문법이 없는 마크다운입니다. 그래서 방식 문서를 경로로 가리킵니다
 - [Pete Hodgson, Feature Toggles](https://martinfowler.com/articles/feature-toggles.html): 판단 지점과 판단 로직을 떼어 놓고, 오래 가는 분기는 Strategy로 나누며, 정적 설정을 소스 관리에 두고, 분기 수를 줄입니다
 - 이 하네스의 판단: 선언이 없을 때 기본 방식, 환경으로 추론하지 않음, 기능 도중 변경 금지, 기본 방식에서 브랜치를 정하지 않음
-- 관련: ADR-0019(대체한 ADR-0018 포함)
+- 관련: ADR-0020(대체한 ADR-0019, ADR-0018 포함)

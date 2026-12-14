@@ -1,31 +1,29 @@
 # 통합 방식: PR
 
-기준 브랜치는 PR로만 받는 방식. 기능마다 명세 PR과 구현 PR을 만들고, 사용자가 머지합니다.
+기준 브랜치는 PR로만 받는 방식. 기능마다 PR 하나에 명세와 구현을 담고, 사용자가 머지합니다.
 `AGENTS.md`에 PR 방식 선언이 있을 때만 따릅니다. 공통 규칙은 `README.md`에 있습니다.
 
-필요한 것: 원격 저장소, `gh` CLI 설치와 인증. 없으면 PM은 명세 브랜치를 만들지 않고 사용자에게 올립니다. 구현이나 QA 역할은 PM에게 올립니다.
+필요한 것: 원격 저장소, `gh` CLI 설치와 인증. 없으면 PM은 기능 브랜치를 만들지 않고 사용자에게 올립니다. 구현이나 QA 역할은 PM에게 올립니다.
 기준 브랜치 보호(ruleset)와 CI 필수 검사는 사용자가 GitHub에서 설정합니다. 에이전트는 설정을 바꾸지 않습니다.
 
 ## 명세
 
-1. PM은 명세 파일을 만들기 전에 `git switch <기준 브랜치>`, `git pull --ff-only`를 실행하고 `git switch -c spec/<기능 폴더 이름>`으로 명세 브랜치를 만듭니다. 공유 체크아웃에 커밋되지 않은 변경이 있거나 다른 기능 브랜치가 진행 중이면 만들지 않고 사용자에게 올립니다.
-2. 명세 작성과 리뷰는 `harness/roles/pm.md`의 커밋 시점대로 명세 브랜치에 커밋합니다.
-3. 명세 리뷰가 끝나면 `plan.md` 상태를 `확정`으로 바꿔 커밋하고, `git push -u origin spec/<기능 폴더 이름>`과 `gh pr create --base <기준 브랜치>`로 명세 PR을 엽니다. PR 본문에는 기능 폴더 경로와 리뷰 결과 요약을 적습니다.
-4. 사용자에게 명세 PR을 검토하고 머지해 달라고 요청합니다. 명세 PR이 머지되면 확정입니다. 머지되지 않고 닫히면 확정이 아닙니다.
+1. PM은 명세 파일을 만들기 전에 `git switch <기준 브랜치>`, `git pull --ff-only`를 실행하고 `git switch -c feature/<기능 폴더 이름>`으로 기능 브랜치를 만듭니다. 공유 체크아웃에 커밋되지 않은 변경이 있거나 다른 기능 브랜치가 진행 중이면 만들지 않고 사용자에게 올립니다. 이때부터 모든 역할(PM, 구현, QA)의 커밋은 기능 브랜치에 들어갑니다. 세 역할이 같은 체크아웃을 쓰기 때문입니다.
+2. 명세 작성과 리뷰는 `harness/roles/pm.md`의 커밋 시점대로 기능 브랜치에 커밋합니다. `progress.md` 로그에 방식, 기준 브랜치, 기능 브랜치를 적습니다.
+3. 명세 리뷰가 끝나면 `git push -u origin feature/<기능 폴더 이름>`과 `gh pr create --draft --base <기준 브랜치>`로 draft PR을 엽니다. PR 본문에는 기능 폴더 경로와 명세 리뷰 결과 요약을 적고, PR URL을 `progress.md` 로그에 적어 커밋하고 push합니다.
+4. 사용자에게 PR의 변경 내용으로 명세를 검토해 달라고 요청하고, 확정 여부를 대화로 묻습니다(`harness/specs/feature/README.md` "확정 여부를 물을 때").
 5. 수정 요청은 대화로 받습니다. 같은 브랜치에서 고쳐 커밋하고 push합니다. 사용자가 PR 코멘트를 보라고 하면 사용자 계정이 남긴 코멘트만 수정 요청으로 봅니다.
+6. 사용자가 확정하면 `plan.md` 상태를 `확정`으로 바꿔 커밋하고, 그 커밋 해시를 `progress.md` 로그에 "명세 확정 커밋"으로 적어 커밋하고 push합니다. 그 뒤 구현과 QA 세션을 열도록 사용자에게 안내합니다.
+
+명세 단계에서는 CI 결과를 보지 않습니다. 계약을 바꾸면 구현 전까지 생성 코드와 컴파일이 맞지 않아 CI가 실패합니다. draft PR이므로 머지되지 않습니다.
 
 ## 구현 시작
 
-1. 사용자가 명세 PR 머지를 알리면 PM이 `git switch <기준 브랜치>`, `git pull --ff-only`, `git branch -d spec/<기능 폴더 이름>`을 실행합니다.
-2. PM이 `git switch -c feature/<기능 폴더 이름>`으로 기능 브랜치를 만듭니다. 이때부터 모든 역할(PM, 구현, QA)의 커밋은 기능 브랜치에 들어갑니다. 세 역할이 같은 체크아웃을 쓰기 때문입니다.
-3. PM이 `progress.md` 로그에 명세 확정(명세 PR URL), 방식, 기준 브랜치, 기능 브랜치를 적어 첫 커밋으로 넣습니다.
-4. PM이 `git push -u origin feature/<기능 폴더 이름>`과 `gh pr create --draft --base <기준 브랜치>`로 draft PR을 열고, PR URL을 `progress.md` 로그에 적어 커밋하고 push합니다. PR 본문에는 기능 폴더 경로를 적습니다.
-5. 그 뒤 구현과 QA 세션을 열도록 사용자에게 안내합니다.
-6. 구현 역할은 첫 구현 커밋 전에 `git branch --show-current`가 기능 브랜치인지, `progress.md`에 PR URL이 있는지 확인합니다. 아니면 PM에게 올립니다.
+- 구현 역할은 첫 구현 커밋 전에 `git branch --show-current`가 기능 브랜치인지, `progress.md`에 PR URL과 명세 확정 커밋이 있는지 확인합니다. 아니면 PM에게 올립니다.
 
 ## 리뷰 범위
 
-- base는 `git merge-base <기준 브랜치> HEAD`입니다. 이 범위는 PR diff(`<기준 브랜치>...<기능 브랜치>`)와 같습니다.
+- base는 `progress.md`의 명세 확정 커밋입니다. PR diff에는 명세 문서도 있으므로 `git merge-base`를 base로 쓰지 않습니다.
 - 코드 리뷰를 마치고 처리까지 끝나면 push하고, CI가 통과한 뒤 `gh pr ready`로 draft를 풉니다.
 - 리뷰 뒤 바뀐 코드는 ADR-0017에 따라 마지막으로 리뷰받은 HEAD가 base입니다.
 
@@ -40,7 +38,7 @@
 1. QA가 통과를 보고하고 사용자가 완료를 확인하면, PM이 완료 처리(역할 표 "종료")를 기능 브랜치에 커밋하고 push합니다. 완료 기록까지 PR에 넣어야 기준 브랜치와 기능 브랜치의 `progress.md`가 갈라지지 않습니다.
 2. PM은 CI가 통과한 것을 확인하고 사용자에게 머지를 요청합니다.
 3. 사용자가 PR을 머지 커밋으로 머지합니다.
-4. 에이전트는 명세 브랜치와 기능 브랜치만 push합니다. 기준 브랜치에 push하거나 PR을 머지하지 않습니다.
+4. 에이전트는 기능 브랜치와 세팅 브랜치만 push합니다. 기준 브랜치에 push하거나 PR을 머지하지 않습니다.
 
 ## 정리
 
@@ -48,12 +46,12 @@
 
 ## 세팅 작업
 
-기능이 아닌 세팅 작업(`harness/specs/setup/README.md`)은 명세 PR 없이 PR 하나로 올립니다. PM이 없으므로 기능에서 PM이 하던 일은 구현 역할이 합니다.
+기능이 아닌 세팅 작업(`harness/specs/setup/README.md`)도 PR 하나로 올립니다. 명세 단계가 없습니다. PM이 없으므로 기능에서 PM이 하던 일은 구현 역할이 합니다.
 
 1. 구현 역할이 `git switch <기준 브랜치>`, `git pull --ff-only`를 실행하고 `git switch -c setup/<주제>`로 세팅 브랜치를 만듭니다. 공유 체크아웃에 커밋되지 않은 변경이 있거나 다른 브랜치가 진행 중이면 만들지 않고 사용자에게 올립니다.
 2. 세팅 계획(`plan.md`, `tasks.md`)을 고쳐 커밋하고, `git push -u origin setup/<주제>`와 `gh pr create --draft --base <기준 브랜치>`로 draft PR을 엽니다. PR URL을 세팅 폴더의 `progress.md` 로그에 적습니다.
 3. 사용자에게 계획을 대화로 확인받은 뒤 구현합니다.
-4. 리뷰 범위와 검증 대상은 기능과 같습니다. QA 역할은 없습니다.
+4. 검증 대상은 기능과 같습니다. 코드 리뷰와 QA는 없습니다(`roles/code-review.md`, ADR-0011).
 5. 완료 정의를 모두 확인하면 완료 기록을 커밋하고 push한 뒤, CI가 통과한 것을 확인하고 사용자에게 머지를 요청합니다. 사용자가 머지하면 세팅이 완료됩니다.
 6. 사용자가 머지를 알리면 구현 역할이 "정리"와 같은 명령으로 `setup/<주제>`를 지웁니다.
 
@@ -75,7 +73,8 @@
 - [GitHub, About pull requests (draft)](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests#draft-pull-requests): draft PR은 머지할 수 없고, 준비되면 ready로 바꿉니다
 - [GitHub, About rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets): PR 필수, 필수 상태 검사
 - [Software Engineering at Google, 10장](https://abseil.io/resources/swe-book/html/ch10.html): 승인된 설계 문서로 작업을 시작합니다
+- [Spec Kit, specify 명령](https://raw.githubusercontent.com/github/spec-kit/main/templates/commands/specify.md): 명세를 시작할 때 만든 브랜치 하나에서 명세와 구현을 이어 갑니다
 - [DORA, Trunk-based development](https://dora.dev/capabilities/trunk-based-development/): 짧게 사는 브랜치
 - [claude-code-action, security.md](https://github.com/anthropics/claude-code-action/blob/main/docs/security.md): 외부 기여자 입력은 처리하기 전에 원문을 검토합니다
-- 이 하네스의 판단: 브랜치 이름 `spec/<기능 폴더 이름>`, `feature/<기능 폴더 이름>`, `setup/<주제>`, 세팅 작업을 PR 하나로 올리고 PM 몫을 구현 역할이 맡는 것, PM이 기능 브랜치와 draft PR을 만드는 것, 명세 PR을 열 때 상태를 `확정`으로 바꾸는 것, 공유 체크아웃을 기능 브랜치로 바꾸는 것, 완료 처리를 PR 안에서 하는 것, PM이 로컬 정리를 맡는 것, 개인 프로젝트에서 PR 코멘트를 남기지 않는 것
-- 관련: ADR-0019(대체한 ADR-0018 포함)
+- 이 하네스의 판단: 브랜치 이름 `feature/<기능 폴더 이름>`, `setup/<주제>`, 세팅 작업을 PR 하나로 올리고 PM 몫을 구현 역할이 맡는 것, PM이 명세 단계에 기능 브랜치와 draft PR을 만드는 것, 리뷰 범위 base를 명세 확정 커밋으로 두는 것, 명세 단계에서 CI 결과를 보지 않는 것, 공유 체크아웃을 기능 브랜치로 바꾸는 것, 완료 처리를 PR 안에서 하는 것, PM이 로컬 정리를 맡는 것, 개인 프로젝트에서 PR 코멘트를 남기지 않는 것
+- 관련: ADR-0020(대체한 ADR-0019, ADR-0018 포함)
