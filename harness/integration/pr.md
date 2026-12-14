@@ -82,7 +82,8 @@
 ## CI
 
 - CI는 기준 브랜치로 가는 PR과 기준 브랜치 push에서 `scripts/check.sh`를 실행합니다. 로컬 검증과 같은 명령입니다.
-- 워크플로는 프로젝트 코드입니다. 만들거나 고치는 일은 구현 역할이 세팅 작업으로 합니다. 요구 사항은 ADR-0019 "CI"에 있습니다.
+- 워크플로는 프로젝트 코드입니다. 만들거나 고치는 일은 구현 역할이 세팅 작업으로 합니다. 요구 사항은 ADR-0019 "CI"에 있고, 문서 전용 빠른 경로와 이전 실행 취소는 ADR-0024에 있습니다.
+- 문서(`.md`)만 바꾼 PR은 `check`가 검증 단계를 건너뛰고 성공합니다. 기능 PR은 코드가 있으므로 문서만 고친 커밋에서도 전체를 돕니다. 같은 PR에 연달아 push하면 이전 실행은 cancelled가 됩니다. 마지막 실행의 결과를 봅니다.
 - CI 워크플로가 아직 없으면 이 문서의 CI 확인을 건너뛰고, 보고에 "CI 없음"이라고 적습니다.
 
 ## PR 코멘트
@@ -102,4 +103,4 @@
 - [Trunk-Based Development, Branch for release](https://trunkbaseddevelopment.com/branch-for-release/): 버그는 trunk에서 재현하고 테스트와 함께 고침(ADR-0023)
 - [claude-code-action, security.md](https://github.com/anthropics/claude-code-action/blob/main/docs/security.md): 외부 기여자 입력은 처리하기 전에 원문을 검토합니다
 - 이 하네스의 판단: 브랜치 이름 `feature/<기능 폴더 이름>`, `setup/<주제>`, 세팅 작업을 PR 하나로 올리고 PM 몫을 구현 역할이 맡는 것, PM이 명세 단계에 기능 브랜치와 draft PR을 만드는 것, 리뷰 범위 base를 명세 확정 커밋으로 두는 것, 명세 단계에서 CI 결과를 보지 않는 것, 공유 체크아웃을 기능 브랜치로 바꾸는 것, 완료 처리를 PR 안에서 하는 것, PM이 로컬 정리를 맡는 것, 개인 프로젝트에서 PR 코멘트를 남기지 않는 것, 통합 검증의 `qa/<묶음>`과 `fix/<주제>` 브랜치(ADR-0023)
-- 관련: ADR-0020(대체한 ADR-0019, ADR-0018 포함), ADR-0023
+- 관련: ADR-0020(대체한 ADR-0019, ADR-0018 포함), ADR-0023, ADR-0024(CI 빠른 경로)
