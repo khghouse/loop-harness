@@ -33,6 +33,52 @@ func (q *Queries) CreateComment(ctx context.Context, arg CreateCommentParams) (i
 	return id, err
 }
 
+const deleteComment = `-- name: DeleteComment :one
+WITH deleted AS (
+  UPDATE comments SET deleted_at = now()
+  WHERE comments.id = $1 AND comments.deleted_at IS NULL
+  RETURNING comments.id
+), logged AS (
+  INSERT INTO admin_logs (admin_id, action, comment_id)
+  SELECT $2, 'delete_comment', d.id FROM deleted d
+  WHERE $3::boolean
+)
+SELECT count(*) FROM deleted
+`
+
+type DeleteCommentParams struct {
+	CommentID int64
+	AdminID   int64
+	Log       bool
+}
+
+// 삭제되지 않은 댓글에 deleted_at을 기록하고, log면 지운 행에 대해서만 운영 로그를 넣는다. 지운 행 수를 돌려준다.
+func (q *Queries) DeleteComment(ctx context.Context, arg DeleteCommentParams) (int64, error) {
+	row := q.db.QueryRow(ctx, deleteComment, arg.CommentID, arg.AdminID, arg.Log)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const getComment = `-- name: GetComment :one
+SELECT c.post_id, c.author_id
+FROM comments c JOIN posts p ON p.id = c.post_id
+WHERE c.id = $1 AND c.deleted_at IS NULL AND p.deleted_at IS NULL
+`
+
+type GetCommentRow struct {
+	PostID   int64
+	AuthorID int64
+}
+
+// 삭제되지 않은 게시글의 삭제되지 않은 댓글만 읽는다.
+func (q *Queries) GetComment(ctx context.Context, id int64) (GetCommentRow, error) {
+	row := q.db.QueryRow(ctx, getComment, id)
+	var i GetCommentRow
+	err := row.Scan(&i.PostID, &i.AuthorID)
+	return i, err
+}
+
 const listComments = `-- name: ListComments :many
 SELECT c.id, c.author_id, m.nickname AS author_nickname, c.body, c.created_at
 FROM comments c

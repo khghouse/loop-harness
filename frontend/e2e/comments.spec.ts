@@ -1,7 +1,21 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { logIn } from "./auth";
-import { commentCount, deleteSessions, insertComment, insertMember, memberPassword, resetDb, seedPosts, viewCount } from "./db";
+import {
+  adminLogs,
+  commentCount,
+  commentDeleted,
+  deleteComment,
+  deleteSessions,
+  insertAdmin,
+  insertComment,
+  insertMember,
+  memberPassword,
+  resetDb,
+  seedPosts,
+  sql,
+  viewCount,
+} from "./db";
 
 const email = "minji@example.com";
 const nickname = "푸른고래";
@@ -251,4 +265,183 @@ test("등록하는 동안 버튼이 꺼지고, 예상하지 못한 응답이면 
   await expect(commentInput(page)).toHaveValue("둘째 댓글");
   await expect(commentHeading(page, 1)).toBeVisible();
   expect(commentCount(1)).toBe(1);
+});
+
+const bEmail = "b@example.com";
+const bNickname = "회원B";
+const adminEmail = "admin@example.com";
+const adminNickname = "관리자";
+const postTitle = "A의 글";
+
+// 회원 A(푸른고래, ID 1), B(ID 2), 관리자(ID 3)와 A가 쓴 게시글(ID 1, 조회수 0), A, B, 관리자 순의 댓글을 넣는다.
+function seedDeleteFixture() {
+  const aId = insertMember(email, nickname);
+  insertMember(bEmail, bNickname);
+  insertAdmin(adminEmail, adminNickname);
+  sql(`INSERT INTO posts (author_id, title, body) VALUES (${aId}, '${postTitle}', '본문');`);
+  return {
+    a: insertComment(1, 1, "A의 댓글", "2026-11-02 00:00:00+00"),
+    b: insertComment(1, 2, "B의 댓글", "2026-11-02 01:00:00+00"),
+    admin: insertComment(1, 3, "관리자의 댓글", "2026-11-02 02:00:00+00"),
+  };
+}
+
+function deleteButton(page: Page, author: string) {
+  return commentSection(page).getByRole("button", { name: `${author} 님의 댓글 삭제` });
+}
+
+function allDeleteButtons(page: Page) {
+  return commentSection(page).getByRole("button", { name: /님의 댓글 삭제$/ });
+}
+
+function deleteDialog(page: Page) {
+  return page.getByRole("alertdialog", { name: "댓글을 삭제할까요?" });
+}
+
+function confirmButton(page: Page) {
+  return deleteDialog(page).getByRole("button", { name: "삭제", exact: true });
+}
+
+async function openFixturePost(page: Page) {
+  await openPost(page, postTitle);
+  await expect(commentHeading(page, 3)).toBeVisible();
+}
+
+test("자기 댓글을 삭제하고 확인하면 사라지고 댓글 수가 1 준다", async ({ page }) => {
+  const ids = seedDeleteFixture();
+  await logIn(page, email, nickname);
+  await expect(listRow(page, postTitle)).toContainText("[3]");
+  await openFixturePost(page);
+  const article = page.getByRole("article");
+  await expect(article).toContainText("조회 1");
+  const own = deleteButton(page, nickname);
+
+  await own.click();
+  await expect(deleteDialog(page)).toBeVisible();
+  await expect(deleteDialog(page)).toHaveAccessibleDescription("삭제한 댓글은 되돌릴 수 없어요.");
+  await expect(deleteDialog(page).getByRole("button", { name: "취소" })).toBeFocused();
+  await deleteDialog(page).getByRole("button", { name: "취소" }).click();
+  await expect(deleteDialog(page)).toBeHidden();
+  await expect(own).toBeFocused();
+  await expect(commentHeading(page, 3)).toBeVisible();
+
+  await own.click();
+  await expect(deleteDialog(page)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(deleteDialog(page)).toBeHidden();
+  await expect(own).toBeFocused();
+  expect(commentDeleted(ids.a)).toBe(false);
+
+  await own.click();
+  await confirmButton(page).click();
+  await expect(deleteDialog(page)).toBeHidden();
+  await expect(commentHeading(page, 2)).toBeFocused();
+  await expect(commentSection(page).getByRole("listitem")).toHaveCount(2);
+  await expect(commentSection(page)).not.toContainText("A의 댓글");
+  await expect(article).toContainText("조회 1");
+  expect(commentDeleted(ids.a)).toBe(true);
+  expect(adminLogs()).toEqual([]);
+  // eslint-disable-next-line playwright/no-networkidle -- 상세 요청이 "없음"을 보려면 남은 요청이 끝나기를 기다려야 한다.
+  await page.waitForLoadState("networkidle");
+  expect(viewCount(1)).toBe(1);
+
+  await page.getByRole("link", { name: "목록으로" }).click();
+  await expect(listRow(page, postTitle)).toContainText("[2]");
+  // 바로 뒤로 간 목록도 바뀐 값이다(plan.md 3절 "목록의 댓글 수").
+  await page.goBack();
+  await expect(commentHeading(page, 2)).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/:\d+\/$/);
+  await expect(listRow(page, postTitle)).toContainText("[2]");
+});
+
+test("일반 회원에게는 남의 댓글 삭제 버튼이 보이지 않는다", async ({ page }) => {
+  seedDeleteFixture();
+  await page.goto("/");
+  await openFixturePost(page);
+  await expect(allDeleteButtons(page)).toHaveCount(0);
+
+  await logIn(page, email, nickname);
+  await openFixturePost(page);
+  await expect(allDeleteButtons(page)).toHaveCount(1);
+  await expect(deleteButton(page, nickname)).toBeVisible();
+  const items = commentSection(page).getByRole("listitem");
+  await expect(items.nth(0).getByRole("button")).toHaveCount(1);
+  await expect(items.nth(1).getByRole("button")).toHaveCount(0);
+  await expect(items.nth(2).getByRole("button")).toHaveCount(0);
+});
+
+test("관리자가 남의 댓글을 삭제하면 사라지고 운영 로그가 남는다", async ({ page }) => {
+  const ids = seedDeleteFixture();
+  await logIn(page, adminEmail, adminNickname);
+  await openFixturePost(page);
+  await expect(allDeleteButtons(page)).toHaveCount(3);
+
+  await deleteButton(page, bNickname).click();
+  await confirmButton(page).click();
+  await expect(commentHeading(page, 2)).toBeFocused();
+  await expect(commentSection(page)).not.toContainText("B의 댓글");
+  expect(commentDeleted(ids.b)).toBe(true);
+  const want = [{ adminId: 3, action: "delete_comment", commentId: ids.b }];
+  expect(adminLogs()).toEqual(want);
+
+  // 관리자가 자기 댓글을 지우면 운영 로그가 늘지 않는다(CB-D-024).
+  await deleteButton(page, adminNickname).click();
+  await confirmButton(page).click();
+  await expect(commentHeading(page, 1)).toBeFocused();
+  expect(commentDeleted(ids.admin)).toBe(true);
+  expect(adminLogs()).toEqual(want);
+});
+
+test("팝업을 연 사이 댓글이 지워졌으면 목록에서 빠지고, 세션이 만료됐으면 로그인 화면으로 간다", async ({ page }) => {
+  const ids = seedDeleteFixture();
+  await logIn(page, adminEmail, adminNickname);
+  await openFixturePost(page);
+
+  await deleteButton(page, bNickname).click();
+  deleteComment(ids.b);
+  await confirmButton(page).click();
+  await expect(deleteDialog(page)).toBeHidden();
+  await expect(commentHeading(page, 2)).toBeVisible();
+  await expect(commentSection(page)).not.toContainText("B의 댓글");
+  expect(adminLogs()).toEqual([]);
+
+  await deleteButton(page, nickname).click();
+  deleteSessions(adminEmail);
+  await confirmButton(page).click();
+  await expect(page).toHaveURL(loginPath);
+  expect(commentDeleted(ids.a)).toBe(false);
+});
+
+test("확정하는 동안 팝업 버튼이 꺼지고, 예상하지 못한 응답이면 팝업이 닫히고 목록이 그대로다", async ({ page }) => {
+  const ids = seedDeleteFixture();
+  await logIn(page, email, nickname);
+  await openFixturePost(page);
+
+  await page.route("**/api/comments/*", (route) => route.fulfill({ status: 500, json: { message: "서버 오류" } }));
+  await deleteButton(page, nickname).click();
+  await confirmButton(page).click();
+  await expect(deleteDialog(page)).toBeHidden();
+  await expect(commentHeading(page, 3)).toBeVisible();
+  await expect(deleteButton(page, nickname)).toBeVisible();
+  expect(commentDeleted(ids.a)).toBe(false);
+  await page.unroute("**/api/comments/*");
+
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/comments/*", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await deleteButton(page, nickname).click();
+  await confirmButton(page).click();
+  await expect(confirmButton(page)).toBeDisabled();
+  await expect(deleteDialog(page).getByRole("button", { name: "취소" })).toBeDisabled();
+  release();
+  await expect(commentHeading(page, 2)).toBeFocused();
+  await expect(page.getByRole("link", { name: "목록으로" })).toBeVisible();
+  await page.getByRole("link", { name: "목록으로" }).click();
+  await expect(listRow(page, postTitle)).toContainText("[2]");
 });

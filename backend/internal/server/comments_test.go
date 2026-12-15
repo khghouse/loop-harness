@@ -319,3 +319,182 @@ func TestCreateComment_PostNotFound(t *testing.T) {
 		t.Errorf("comments count after CreateComment to missing post = %d, want 0", n)
 	}
 }
+
+// deleteComment는 sessionID와 origin으로 댓글을 지우고 응답과 본문(성공이면 CommentList, 아니면 Error)을 out에 읽는다.
+func deleteComment(t *testing.T, ts *httptest.Server, commentID int64, origin, sessionID string, out any) *http.Response {
+	t.Helper()
+	return send(t, ts, http.MethodDelete, fmt.Sprintf("/comments/%d", commentID), nil, origin, sessionID, out)
+}
+
+// commentIDs는 목록의 댓글 ID들이다.
+func commentIDs(list api.CommentList) []int64 {
+	ids := []int64{}
+	for _, c := range list.Items {
+		ids = append(ids, c.Id)
+	}
+	return ids
+}
+
+// twoComments는 게시글 하나와 회원 A, B를 넣고, A와 B의 댓글을 하나씩 단다.
+func twoComments(t *testing.T, pool *pgxpool.Pool) (postID int64, aSession string, aComment, bComment int64) {
+	t.Helper()
+	_, _, ids := seedPosts(t, pool, 1)
+	postID = ids[0]
+	aID, aSession := loggedIn(t, pool, "회원A")
+	bID, _ := loggedIn(t, pool, "회원B")
+	aComment = testdb.InsertCommentAt(t, pool, testdb.Comment{PostID: postID, AuthorID: aID, Body: "A의 댓글", CreatedAt: baseTime})
+	bComment = testdb.InsertCommentAt(t, pool, testdb.Comment{PostID: postID, AuthorID: bID, Body: "B의 댓글", CreatedAt: baseTime.Add(time.Minute)})
+	return postID, aSession, aComment, bComment
+}
+
+func TestDeleteComment_Author(t *testing.T) {
+	ts, pool := newTestServer(t)
+	postID, aSession, aComment, bComment := twoComments(t, pool)
+
+	var got api.CommentList
+	res := deleteComment(t, ts, aComment, testOrigin, aSession, &got)
+	if res.StatusCode != http.StatusOK {
+		t.Fatalf("DeleteComment(own) status = %d, want %d", res.StatusCode, http.StatusOK)
+	}
+	if ids := commentIDs(got); fmt.Sprint(ids) != fmt.Sprint([]int64{bComment}) {
+		t.Errorf("DeleteComment(own) items = %v, want [%d]", ids, bComment)
+	}
+	if got.Items[0].CanDelete {
+		t.Errorf("DeleteComment(own).items[0].canDelete = true, want false (other author)")
+	}
+	if !testdb.CommentDeleted(t, pool, aComment) {
+		t.Errorf("comment %d deleted_at is null after DeleteComment, want set (row kept)", aComment)
+	}
+	if logs := testdb.AdminLogs(t, pool); len(logs) != 0 {
+		t.Errorf("admin_logs after author DeleteComment = %+v, want none", logs)
+	}
+	if n := commentCountInList(t, ts, postID); n != 1 {
+		t.Errorf("ListPosts() commentCount after DeleteComment = %d, want 1", n)
+	}
+
+	var e api.Error
+	if res := deleteComment(t, ts, aComment, testOrigin, aSession, &e); res.StatusCode != http.StatusNotFound || e.Message == "" {
+		t.Errorf("DeleteComment(again) status = %d, want %d with Error", res.StatusCode, http.StatusNotFound)
+	}
+}
+
+func TestDeleteComment_Forbidden(t *testing.T) {
+	ts, pool := newTestServer(t)
+	postID, aSession, _, bComment := twoComments(t, pool)
+
+	var e api.Error
+	if res := deleteComment(t, ts, bComment, testOrigin, aSession, &e); res.StatusCode != http.StatusForbidden || e.Message == "" {
+		t.Errorf("DeleteComment(other's) status = %d, want %d with Error", res.StatusCode, http.StatusForbidden)
+	}
+	if testdb.CommentDeleted(t, pool, bComment) {
+		t.Errorf("comment %d deleted after forbidden DeleteComment, want kept", bComment)
+	}
+	if n := commentCountInList(t, ts, postID); n != 2 {
+		t.Errorf("ListPosts() commentCount after forbidden DeleteComment = %d, want 2", n)
+	}
+}
+
+func TestDeleteComment_Admin(t *testing.T) {
+	ts, pool := newTestServer(t)
+	postID, _, aComment, bComment := twoComments(t, pool)
+	adminID, adminSession := loggedInAdmin(t, pool, "관리자")
+	adminComment := testdb.InsertCommentAt(t, pool, testdb.Comment{PostID: postID, AuthorID: adminID, Body: "관리자 댓글", CreatedAt: baseTime.Add(2 * time.Minute)})
+
+	var got api.CommentList
+	res := deleteComment(t, ts, aComment, testOrigin, adminSession, &got)
+	if res.StatusCode != http.StatusOK {
+		t.Fatalf("DeleteComment(admin, other's) status = %d, want %d", res.StatusCode, http.StatusOK)
+	}
+	if ids := commentIDs(got); fmt.Sprint(ids) != fmt.Sprint([]int64{bComment, adminComment}) {
+		t.Errorf("DeleteComment(admin) items = %v, want [%d %d]", ids, bComment, adminComment)
+	}
+	for _, c := range got.Items {
+		if !c.CanDelete {
+			t.Errorf("DeleteComment(admin) item %d canDelete = false, want true", c.Id)
+		}
+	}
+	if !testdb.CommentDeleted(t, pool, aComment) {
+		t.Errorf("comment %d not deleted by admin", aComment)
+	}
+	want := []testdb.AdminLog{{AdminID: adminID, Action: "delete_comment", CommentID: aComment}}
+	if logs := testdb.AdminLogs(t, pool); fmt.Sprint(logs) != fmt.Sprint(want) {
+		t.Errorf("admin_logs = %+v, want %+v", logs, want)
+	}
+
+	// 관리자가 자기 댓글을 지우면 로그를 남기지 않는다(CB-D-024).
+	if res := deleteComment(t, ts, adminComment, testOrigin, adminSession, &got); res.StatusCode != http.StatusOK {
+		t.Fatalf("DeleteComment(admin, own) status = %d, want %d", res.StatusCode, http.StatusOK)
+	}
+	if !testdb.CommentDeleted(t, pool, adminComment) {
+		t.Errorf("comment %d not deleted by its admin author", adminComment)
+	}
+	if logs := testdb.AdminLogs(t, pool); fmt.Sprint(logs) != fmt.Sprint(want) {
+		t.Errorf("admin_logs after admin deletes own = %+v, want %+v", logs, want)
+	}
+	// 이미 지운 댓글은 관리자에게도 404이고 로그가 늘지 않는다.
+	var e api.Error
+	if res := deleteComment(t, ts, aComment, testOrigin, adminSession, &e); res.StatusCode != http.StatusNotFound {
+		t.Errorf("DeleteComment(admin, deleted) status = %d, want %d", res.StatusCode, http.StatusNotFound)
+	}
+	if logs := testdb.AdminLogs(t, pool); fmt.Sprint(logs) != fmt.Sprint(want) {
+		t.Errorf("admin_logs after deleting again = %+v, want %+v", logs, want)
+	}
+}
+
+func TestDeleteComment_NotFound(t *testing.T) {
+	ts, pool := newTestServer(t)
+	authorID := testdb.InsertMember(t, pool, "작성자")
+	deletedPostID := testdb.InsertPost(t, pool, testdb.Post{AuthorID: authorID, Title: "삭제된 글", Body: "본문", DeletedAt: &baseTime})
+	_, adminSession := loggedInAdmin(t, pool, "관리자")
+	onDeletedPost := testdb.InsertCommentAt(t, pool, testdb.Comment{PostID: deletedPostID, AuthorID: authorID, Body: "댓글", CreatedAt: baseTime})
+
+	for _, id := range []int64{9999, onDeletedPost} {
+		var e api.Error
+		if res := deleteComment(t, ts, id, testOrigin, adminSession, &e); res.StatusCode != http.StatusNotFound || e.Message == "" {
+			t.Errorf("DeleteComment(%d) status = %d, want %d with Error", id, res.StatusCode, http.StatusNotFound)
+		}
+	}
+	if testdb.CommentDeleted(t, pool, onDeletedPost) {
+		t.Errorf("comment %d on deleted post was deleted, want kept", onDeletedPost)
+	}
+	if logs := testdb.AdminLogs(t, pool); len(logs) != 0 {
+		t.Errorf("admin_logs after not found = %+v, want none", logs)
+	}
+}
+
+func TestDeleteComment_Unauthenticated(t *testing.T) {
+	ts, pool := newTestServer(t)
+	_, aSession, aComment, _ := twoComments(t, pool)
+	var aID int64
+	if err := pool.QueryRow(t.Context(), "SELECT author_id FROM comments WHERE id = $1", aComment).Scan(&aID); err != nil {
+		t.Fatalf("read comment author: %v", err)
+	}
+	expired := testdb.InsertSession(t, pool, aID, time.Now().Add(-time.Second))
+
+	tests := []struct {
+		name      string
+		origin    string
+		sessionID string
+		want      int
+	}{
+		{"no cookie", testOrigin, "", http.StatusUnauthorized},
+		{"unknown session", testOrigin, "unknown-session-id", http.StatusUnauthorized},
+		{"expired session", testOrigin, expired, http.StatusUnauthorized},
+		{"no Origin", "", aSession, http.StatusForbidden},
+	}
+	for _, tt := range tests {
+		var e api.Error
+		res := deleteComment(t, ts, aComment, tt.origin, tt.sessionID, &e)
+		if res.StatusCode != tt.want || e.Message == "" {
+			t.Errorf("DeleteComment(%s) status = %d, want %d with Error", tt.name, res.StatusCode, tt.want)
+		}
+		if testdb.CommentDeleted(t, pool, aComment) {
+			t.Fatalf("DeleteComment(%s) deleted the comment, want kept", tt.name)
+		}
+	}
+	// 로그인 확인이 댓글 확인보다 먼저다.
+	var e api.Error
+	if res := deleteComment(t, ts, 9999, testOrigin, "", &e); res.StatusCode != http.StatusUnauthorized {
+		t.Errorf("DeleteComment(no cookie, missing) status = %d, want %d", res.StatusCode, http.StatusUnauthorized)
+	}
+}

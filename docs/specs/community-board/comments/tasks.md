@@ -87,14 +87,14 @@
 
 ### 테스트
 
-- [ ] T011 [P] [CB-US-9] 댓글 삭제 핸들러 테스트를 씁니다. 요청에는 `Origin`과 세션 쿠키를 답니다.
+- [X] T011 [P] [CB-US-9] 댓글 삭제 핸들러 테스트를 씁니다. 요청에는 `Origin`과 세션 쿠키를 답니다.
   - `TestDeleteComment_Author`: 회원 A의 댓글과 B의 댓글 → A의 쿠키로 A의 댓글 `DELETE` → 200, `items`에 그 댓글이 없고 B의 댓글은 있음. DB의 그 행은 남아 있고 `deleted_at`이 있음(Comment.deletedAt, CB-FR-040). `admin_logs` 행 없음. 같은 댓글을 다시 지우면 404. `GET /posts`의 `commentCount`가 1 줄었습니다.
   - `TestDeleteComment_Forbidden`: A의 쿠키로 B의 댓글 → 403이고 `deleted_at` 그대로.
   - `TestDeleteComment_Admin`: 관리자 쿠키로 A의 댓글 → 200, `admin_logs`에 한 행(AdminLog.adminId가 관리자, AdminLog.action `delete_comment`, AdminLog.commentId가 그 댓글). 관리자가 자기 댓글을 지우면 200이고 `admin_logs` 행이 늘지 않음(CB-D-024).
   - `TestDeleteComment_NotFound`: 없는 댓글, 삭제된 게시글의 댓글 → 404.
   - `TestDeleteComment_Unauthenticated`: 쿠키 없음, 만료된 세션 → 401. `Origin` 없음 → 403. 각 경우 `deleted_at` 그대로.
   - `backend/internal/server/comments_test.go`
-- [ ] T012 [CB-US-9] 댓글 삭제 E2E를 씁니다. 회원 A, B와 관리자, A가 쓴 게시글 하나와 A, B, 관리자의 댓글을 넣고, 상세는 목록에서 제목을 눌러 엽니다.
+- [X] T012 [CB-US-9] 댓글 삭제 E2E를 씁니다. 회원 A, B와 관리자, A가 쓴 게시글 하나와 A, B, 관리자의 댓글을 넣고, 상세는 목록에서 제목을 눌러 엽니다.
   - "자기 댓글을 삭제하고 확인하면 사라지고 댓글 수가 1 준다": A로 로그인 → A의 댓글 "삭제" → `alertdialog` "댓글을 삭제할까요?", 설명 "삭제한 댓글은 되돌릴 수 없어요.", 포커스는 "취소". "취소" → 팝업 닫힘, 댓글 그대로, 포커스가 누른 삭제 버튼. 다시 "삭제" → Esc → 같음. 다시 "삭제" → 팝업의 "삭제" → 그 댓글 없음, 제목 "댓글 N-1", 포커스가 제목, 조회수 그대로. DB의 그 댓글 `deleted_at` 있음, 운영 로그 없음. "목록으로" → `[N-1]`.
   - "일반 회원에게는 남의 댓글 삭제 버튼이 보이지 않는다": A로 로그인 → B와 관리자의 댓글에는 삭제 버튼이 없고 A의 댓글에만 있음. 방문자에게는 하나도 없음.
   - "관리자가 남의 댓글을 삭제하면 사라지고 운영 로그가 남는다": 관리자로 로그인 → 모든 댓글에 삭제 버튼. B의 댓글 "삭제" → 확정 → 사라지고 댓글 수 -1. 운영 로그에 관리자, `delete_comment`, 그 댓글 ID 한 행. 관리자 자기 댓글을 지우면 운영 로그 행이 늘지 않음.
@@ -103,11 +103,11 @@
 
 ### 구현
 
-- [ ] T013 [CB-US-9] 삭제 쿼리를 씁니다. 하나 읽기: 삭제되지 않은 게시글의 삭제되지 않은 댓글의 `post_id`, `author_id`(없으면 행 없음). 삭제와 운영 로그: 삭제되지 않은 댓글에 Comment.deletedAt을 기록하고, 로그를 남겨야 하면(인자) 같은 쿼리 안에서 지운 행에 대해서만 AdminLog 한 행(AdminLog.adminId, AdminLog.action `delete_comment`, AdminLog.commentId)을 넣습니다(writable CTE, plan.md 3절 "삭제와 운영 로그"). 지운 행 수를 돌려줍니다. sqlc로 생성합니다. `backend/db/queries/comments.sql`, `backend/internal/db/`
-- [ ] T014 [CB-US-9] `DeleteComment` 핸들러를 구현합니다. 로그인(401) → 하나 읽기(404) → 권한(작성자 본인이 아니고 관리자도 아니면 403) → 삭제(로그는 관리자이고 작성자가 아닐 때, data-model.md AdminLog "기록 조건", 지운 행이 없으면 404) → 그 게시글의 목록을 읽어 200. 검증: T011 통과. `backend/internal/server/comments.go`
-- [ ] T015 [CB-US-9] 댓글 영역에 삭제를 더합니다. `canDelete`인 댓글에만 시안의 "삭제" 버튼(`aria-label` "<닉네임> 님의 댓글 삭제")을 두고, 누르면 `ModalDeleteComment.dc.html`의 모달 팝업을 엽니다(문구는 plan.md 3절 "시안의 제안 문구", `role`, `aria-*`는 시안 그대로, 기본 포커스 "취소"). "취소"와 Esc, 확정 결과(200, 404, 401, 그 밖)는 plan.md 3절 "삭제 버튼과 팝업", "삭제 결과"대로입니다. 삭제 뒤 목록의 `[n]`도 등록과 같이 바뀌어야 합니다(plan.md 3절 "목록의 댓글 수"). `frontend/app/posts/[postId]/comments.tsx`, 팝업을 파일로 나누면 같은 폴더
+- [X] T013 [CB-US-9] 삭제 쿼리를 씁니다. 하나 읽기: 삭제되지 않은 게시글의 삭제되지 않은 댓글의 `post_id`, `author_id`(없으면 행 없음). 삭제와 운영 로그: 삭제되지 않은 댓글에 Comment.deletedAt을 기록하고, 로그를 남겨야 하면(인자) 같은 쿼리 안에서 지운 행에 대해서만 AdminLog 한 행(AdminLog.adminId, AdminLog.action `delete_comment`, AdminLog.commentId)을 넣습니다(writable CTE, plan.md 3절 "삭제와 운영 로그"). 지운 행 수를 돌려줍니다. sqlc로 생성합니다. `backend/db/queries/comments.sql`, `backend/internal/db/`
+- [X] T014 [CB-US-9] `DeleteComment` 핸들러를 구현합니다. 로그인(401) → 하나 읽기(404) → 권한(작성자 본인이 아니고 관리자도 아니면 403) → 삭제(로그는 관리자이고 작성자가 아닐 때, data-model.md AdminLog "기록 조건", 지운 행이 없으면 404) → 그 게시글의 목록을 읽어 200. 검증: T011 통과. `backend/internal/server/comments.go`
+- [X] T015 [CB-US-9] 댓글 영역에 삭제를 더합니다. `canDelete`인 댓글에만 시안의 "삭제" 버튼(`aria-label` "<닉네임> 님의 댓글 삭제")을 두고, 누르면 `ModalDeleteComment.dc.html`의 모달 팝업을 엽니다(문구는 plan.md 3절 "시안의 제안 문구", `role`, `aria-*`는 시안 그대로, 기본 포커스 "취소"). "취소"와 Esc, 확정 결과(200, 404, 401, 그 밖)는 plan.md 3절 "삭제 버튼과 팝업", "삭제 결과"대로입니다. 삭제 뒤 목록의 `[n]`도 등록과 같이 바뀌어야 합니다(plan.md 3절 "목록의 댓글 수"). `frontend/app/posts/[postId]/comments.tsx`, 팝업을 파일로 나누면 같은 폴더
   - 구현 시 확인: 제목 "댓글 N"이 포커스를 받으려면 `tabIndex={-1}`이 필요합니다. 시안의 `id`, `aria-labelledby`는 빼지 않습니다.
-- [ ] T016 [CB-US-9] T012 E2E를 통과시키고 `scripts/check.sh`를 실행합니다.
+- [X] T016 [CB-US-9] T012 E2E를 통과시키고 `scripts/check.sh`를 실행합니다.
 
 **체크포인트**: CB-US-9가 "완료 정의 > 시나리오"를 모두 충족합니다.
 

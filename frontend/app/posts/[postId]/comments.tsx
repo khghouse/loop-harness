@@ -21,7 +21,7 @@ type Props = {
 };
 
 // 상세의 댓글 영역(DetailMember.dc.html, DetailVisitor.dc.html의 <section aria-labelledby="c-title">).
-// 처음 목록은 page.tsx가 읽어 넘기고, 등록 뒤에는 응답의 댓글 전체로 바꾼다(plan.md 3절 "응답에 댓글 전체").
+// 처음 목록은 page.tsx가 읽어 넘기고, 등록과 삭제 뒤에는 응답의 댓글 전체로 바꾼다(plan.md 3절 "응답에 댓글 전체").
 export function Comments({ postId, initialItems, loggedIn }: Props) {
   const [items, setItems] = useState(initialItems);
   const [body, setBody] = useState("");
@@ -34,6 +34,12 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
     setBody("");
   }
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  // 삭제 팝업을 연 댓글과 누른 삭제 버튼(닫으면 포커스를 돌려준다).
+  const [target, setTarget] = useState<{ id: number; button: HTMLButtonElement } | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const router = useRouter();
   const loginPath = `/login?next=${encodeURIComponent(`/posts/${postId}`)}`;
 
@@ -65,9 +71,56 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
     setPending(false);
   }
 
+  function openDelete(id: number, button: HTMLButtonElement) {
+    setTarget({ id, button });
+    dialogRef.current?.showModal();
+    cancelRef.current?.focus();
+  }
+
+  // 취소와 Esc는 아무것도 하지 않고 닫는다(plan.md 3절 "삭제 버튼과 팝업").
+  function cancelDelete() {
+    dialogRef.current?.close();
+    target?.button.focus();
+    setTarget(null);
+  }
+
+  async function confirmDelete() {
+    if (!target) return;
+    setDeleting(true);
+    let next: Comment[] | null = null;
+    try {
+      const { data, response } = await browserApi.DELETE("/comments/{commentId}", {
+        params: { path: { commentId: target.id } },
+      });
+      if (response.status === 200 && data) {
+        next = data.items;
+      } else if (response.status === 404) {
+        // 그사이 지워진 댓글은 목록에서 뺀다(plan.md 3절 "삭제 결과").
+        next = items.filter((c) => c.id !== target.id);
+      } else if (response.status === 401) {
+        router.push(loginPath);
+        router.refresh();
+      }
+      // 그 밖의 응답은 팝업만 닫고 목록을 그대로 둔다.
+    } catch {
+      // 네트워크 오류도 목록을 그대로 둔다.
+    }
+    dialogRef.current?.close();
+    setDeleting(false);
+    setTarget(null);
+    if (next) {
+      setItems(next);
+      setCommentCount(Number(postId), next.length);
+      // 누른 버튼이 사라지므로 제목으로 포커스를 옮긴다.
+      headingRef.current?.focus();
+    } else {
+      target.button.focus();
+    }
+  }
+
   return (
     <section aria-labelledby="c-title" className="rounded-lg border border-line bg-surface px-10 pt-7 pb-8">
-      <h2 id="c-title" className="m-0 mb-1 text-lg font-bold">
+      <h2 id="c-title" ref={headingRef} tabIndex={-1} className="m-0 mb-1 text-lg font-bold">
         댓글 <span className="text-primary">{items.length}</span>
       </h2>
       {items.length > 0 && (
@@ -86,6 +139,7 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
                   <button
                     type="button"
                     aria-label={`${c.authorNickname} 님의 댓글 삭제`}
+                    onClick={(e) => openDelete(c.id, e.currentTarget)}
                     className="h-9 cursor-pointer rounded-button border border-transparent bg-transparent px-2.5 text-sm font-medium text-danger"
                   >
                     삭제
@@ -145,6 +199,45 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
           </Link>
         </div>
       )}
+      {/* ModalDeleteComment.dc.html. 네이티브 <dialog>의 showModal로 바깥을 막고 Esc를 받는다. */}
+      <dialog
+        ref={dialogRef}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="dlg-title"
+        aria-describedby="dlg-desc"
+        onCancel={(e) => {
+          e.preventDefault();
+          if (!deleting) cancelDelete();
+        }}
+        className="m-auto w-110 max-w-full rounded-lg bg-surface px-7 pt-7 pb-6 text-ink shadow-dialog backdrop:bg-scrim"
+      >
+        <h2 id="dlg-title" className="m-0 text-xl font-bold">
+          댓글을 삭제할까요?
+        </h2>
+        <p id="dlg-desc" className="m-0 mt-3 text-md leading-reading text-ink-muted">
+          삭제한 댓글은 되돌릴 수 없어요.
+        </p>
+        <div className="mt-7 flex justify-end gap-2">
+          <button
+            ref={cancelRef}
+            type="button"
+            disabled={deleting}
+            onClick={cancelDelete}
+            className="inline-flex h-11 min-w-24 cursor-pointer items-center justify-center rounded-md border border-line-strong bg-surface px-5 text-md font-bold whitespace-nowrap text-ink disabled:cursor-default"
+          >
+            취소
+          </button>
+          <button
+            type="button"
+            disabled={deleting}
+            onClick={confirmDelete}
+            className="inline-flex h-11 min-w-24 cursor-pointer items-center justify-center rounded-md border border-danger bg-danger px-5 text-md font-bold whitespace-nowrap text-surface disabled:cursor-default"
+          >
+            삭제
+          </button>
+        </div>
+      </dialog>
     </section>
   );
 }

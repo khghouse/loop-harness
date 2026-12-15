@@ -17,3 +17,22 @@ SELECT p.id, sqlc.arg('author_id'), sqlc.arg('body')
 FROM posts p
 WHERE p.id = sqlc.arg('post_id') AND p.deleted_at IS NULL
 RETURNING id;
+
+-- name: GetComment :one
+-- 삭제되지 않은 게시글의 삭제되지 않은 댓글만 읽는다.
+SELECT c.post_id, c.author_id
+FROM comments c JOIN posts p ON p.id = c.post_id
+WHERE c.id = sqlc.arg('id') AND c.deleted_at IS NULL AND p.deleted_at IS NULL;
+
+-- name: DeleteComment :one
+-- 삭제되지 않은 댓글에 deleted_at을 기록하고, log면 지운 행에 대해서만 운영 로그를 넣는다. 지운 행 수를 돌려준다.
+WITH deleted AS (
+  UPDATE comments SET deleted_at = now()
+  WHERE comments.id = sqlc.arg('comment_id') AND comments.deleted_at IS NULL
+  RETURNING comments.id
+), logged AS (
+  INSERT INTO admin_logs (admin_id, action, comment_id)
+  SELECT sqlc.arg('admin_id'), 'delete_comment', d.id FROM deleted d
+  WHERE sqlc.arg('log')::boolean
+)
+SELECT count(*) FROM deleted;
