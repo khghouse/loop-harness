@@ -234,7 +234,18 @@ test("등록 중 세션이 만료되면 로그인 화면으로 간다", async ({
   await submitButton(page).click();
   await expect(page).toHaveURL(loginPath);
   expect(commentCount(1)).toBe(0);
+  await expectVisitorAndNoExtraView(page, 1, 2);
 });
+
+// 세션 만료로 로그인 화면에 온 뒤: 머리글은 방문자이고, 뒤로 가도 상세 조회수가 오르지 않는다(CB-D-015).
+async function expectVisitorAndNoExtraView(page: Page, postId: number, views: number) {
+  await expect(page.getByRole("banner").getByRole("link", { name: "로그인" })).toBeVisible();
+  await page.goBack();
+  await expect(page).not.toHaveURL(/\/login/);
+  // eslint-disable-next-line playwright/no-networkidle -- 상세 요청이 "없음"을 보려면 남은 요청이 끝나기를 기다려야 한다.
+  await page.waitForLoadState("networkidle");
+  expect(viewCount(postId)).toBe(views);
+}
 
 test("등록하는 동안 버튼이 꺼지고, 예상하지 못한 응답이면 입력이 그대로 남는다", async ({ page }) => {
   seedPosts(1);
@@ -411,6 +422,7 @@ test("팝업을 연 사이 댓글이 지워졌으면 목록에서 빠지고, 세
   await confirmButton(page).click();
   await expect(page).toHaveURL(loginPath);
   expect(commentDeleted(ids.a)).toBe(false);
+  await expectVisitorAndNoExtraView(page, 1, 1);
 });
 
 test("확정하는 동안 팝업 버튼이 꺼지고, 예상하지 못한 응답이면 팝업이 닫히고 목록이 그대로다", async ({ page }) => {

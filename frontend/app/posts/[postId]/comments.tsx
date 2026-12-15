@@ -43,6 +43,13 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
   const router = useRouter();
   const loginPath = `/login?next=${encodeURIComponent(`/posts/${postId}`)}`;
 
+  // 세션 만료(401)이면 로그인 화면으로 간다. refresh가 숨겨 둔 상세를 버려 뒤로 가면 상세 API가 다시 불리므로(조회수 +1, CB-D-015),
+  // 상세의 기록을 로그인 화면으로 바꿔(replace) 뒤로 가기가 상세 앞 화면으로 가게 한다.
+  function goToLogin() {
+    router.replace(loginPath);
+    router.refresh();
+  }
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPending(true);
@@ -58,8 +65,7 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
       } else if (response.status === 401) {
         // 작성 중인 댓글은 남기지 않는다(plan.md 3절 "작성 중 세션 만료"). 머리글(레이아웃)도 방문자로 다시 그린다.
         setBody("");
-        router.push(loginPath);
-        router.refresh();
+        goToLogin();
       } else if (response.status === 400) {
         // 안내 문구 없이 입력창에 포커스만 옮긴다(plan.md 3절 "등록되지 않는 입력").
         inputRef.current?.focus();
@@ -98,8 +104,7 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
         // 그사이 지워진 댓글은 목록에서 뺀다(plan.md 3절 "삭제 결과").
         next = items.filter((c) => c.id !== target.id);
       } else if (response.status === 401) {
-        router.push(loginPath);
-        router.refresh();
+        goToLogin();
       }
       // 그 밖의 응답은 팝업만 닫고 목록을 그대로 둔다.
     } catch {
