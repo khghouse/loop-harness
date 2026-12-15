@@ -20,7 +20,7 @@ export function sql(query: string): string {
 }
 
 export function resetDb() {
-  sql("TRUNCATE sessions, login_attempts, comments, posts, members RESTART IDENTITY CASCADE;");
+  sql("TRUNCATE admin_logs, sessions, login_attempts, comments, posts, members RESTART IDENTITY CASCADE;");
 }
 
 // memberPassword의 Argon2id PHC 해시. backend/internal/auth.HashPassword("hiking2026")로 미리 계산했다.
@@ -36,6 +36,13 @@ export function insertMember(email: string, nickname: string): number {
       VALUES ('${email}', '${nickname}', '${memberPasswordHash}') RETURNING id;
   `);
   return Number(out.trim().split("\n")[0]);
+}
+
+// memberPassword로 로그인할 수 있는 관리자를 넣고 ID를 돌려준다.
+export function insertAdmin(email: string, nickname: string): number {
+  const id = insertMember(email, nickname);
+  sql(`UPDATE members SET role = 'admin' WHERE id = ${id};`);
+  return id;
 }
 
 // 잠긴 이메일의 잠금 시간을 지나게 한다(lockedUntil을 과거로).
@@ -71,4 +78,39 @@ export function postCount(): number {
 // 회원의 세션을 모두 지워 작성 중 세션 만료를 흉내 낸다.
 export function deleteSessions(email: string) {
   sql(`DELETE FROM sessions WHERE member_id = (SELECT id FROM members WHERE email = '${email}');`);
+}
+
+// 작성자와 작성 시각(UTC 문자열)을 정해 댓글을 넣고 ID를 돌려준다. body는 작은따옴표를 쓰지 않는다.
+export function insertComment(postId: number, authorId: number, body: string, createdAt = baseTime): number {
+  const out = sql(`
+    INSERT INTO comments (post_id, author_id, body, created_at)
+      VALUES (${postId}, ${authorId}, E'${body.replaceAll("\n", "\\n")}', timestamptz '${createdAt}') RETURNING id;
+  `);
+  return Number(out.trim().split("\n")[0]);
+}
+
+// 댓글 하나를 삭제됨으로 바꾼다(그사이 다른 곳에서 지운 경우).
+export function deleteComment(commentId: number) {
+  sql(`UPDATE comments SET deleted_at = now() WHERE id = ${commentId};`);
+}
+
+// 게시글의 삭제되지 않은 댓글 수.
+export function commentCount(postId: number): number {
+  return Number(sql(`SELECT count(*) FROM comments WHERE post_id = ${postId} AND deleted_at IS NULL;`).trim());
+}
+
+export function commentDeleted(commentId: number): boolean {
+  return sql(`SELECT deleted_at IS NOT NULL FROM comments WHERE id = ${commentId};`).trim() === "t";
+}
+
+// 운영 로그를 ID 순으로 읽는다.
+export function adminLogs(): { adminId: number; action: string; commentId: number }[] {
+  return sql("SELECT admin_id, action, comment_id FROM admin_logs ORDER BY id;")
+    .trim()
+    .split("\n")
+    .filter((line) => line !== "")
+    .map((line) => {
+      const [adminId, action, commentId] = line.split("|");
+      return { adminId: Number(adminId), action, commentId: Number(commentId) };
+    });
 }

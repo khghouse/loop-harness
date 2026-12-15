@@ -1,0 +1,176 @@
+# 댓글 리소스. 필드 제약의 원본은 comments 기능 폴더의 data-model.md다(Comment, AdminLog).
+openapi: 3.1.0
+info:
+  title: 커뮤니티 게시판 API - 댓글
+  version: 0.1.0
+paths:
+  /posts/{postId}/comments:
+    get:
+      operationId: listComments
+      summary: 게시글의 댓글 전체 (오래된 순, 페이지 나눔 없음)
+      description: |
+        삭제된 댓글은 빠진다. 세션 쿠키는 없어도 된다. 있으면 canDelete를 그 회원 기준으로 정한다.
+        조회수를 올리지 않는다.
+      parameters:
+        - $ref: "#/components/parameters/PostId"
+        - $ref: "./common.yaml#/components/parameters/SessionCookie"
+      responses:
+        "200":
+          description: 댓글 전체
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommentList"
+        "400":
+          description: postId가 정수가 아니다
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+        "404":
+          description: 없거나 삭제된 게시글
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+    post:
+      operationId: createComment
+      summary: 댓글 작성. 로그인한 회원이 작성자가 된다. 작성 뒤의 댓글 전체를 준다
+      description: |
+        요청의 Origin 헤더가 앱 출처(APP_ORIGIN)와 다르거나 없으면 403이다(docs ADR-0003).
+        본문이 올바른 JSON이면 로그인 확인, 입력값 검사, 게시글 확인 순으로 한다.
+        JSON으로 읽을 수 없는 본문은 로그인 확인 전에 400이다(fields 없음).
+      parameters:
+        - $ref: "#/components/parameters/PostId"
+        - $ref: "./common.yaml#/components/parameters/SessionCookie"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCommentRequest"
+      responses:
+        "201":
+          description: 댓글을 만들었다. 새 댓글이 들어간 그 게시글의 댓글 전체
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommentList"
+        "400":
+          description: postId가 정수가 아니거나 입력값 오류. 입력값 오류는 fields에 field body, reason invalid를 담는다
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+        "401":
+          description: 로그인하지 않았다(세션 쿠키가 없거나, 없는 세션이거나, 만료되었다)
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+        "403":
+          description: Origin이 맞지 않는다
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+        "404":
+          description: 없거나 삭제된 게시글
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+  /comments/{commentId}:
+    delete:
+      operationId: deleteComment
+      summary: 댓글 삭제. 댓글 작성자 본인과 관리자만 할 수 있다. 삭제 뒤 그 게시글의 댓글 전체를 준다
+      description: |
+        요청의 Origin 헤더가 앱 출처(APP_ORIGIN)와 다르거나 없으면 403이다(docs ADR-0003).
+        로그인 확인, 댓글 확인, 권한 확인 순으로 한다.
+        영구 삭제하지 않고 삭제 시각만 남긴다(CB-FR-040). 관리자가 남의 댓글을 지우면 운영 로그를 남긴다(CB-D-024).
+      parameters:
+        - name: commentId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - $ref: "./common.yaml#/components/parameters/SessionCookie"
+      responses:
+        "200":
+          description: 댓글을 지웠다. 지운 댓글이 빠진 그 게시글의 댓글 전체
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommentList"
+        "400":
+          description: commentId가 정수가 아니다
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+        "401":
+          description: 로그인하지 않았다(세션 쿠키가 없거나, 없는 세션이거나, 만료되었다)
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+        "403":
+          description: Origin이 맞지 않거나, 댓글 작성자도 관리자도 아니다
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+        "404":
+          description: 없거나 이미 삭제된 댓글, 또는 삭제된 게시글의 댓글
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+components:
+  parameters:
+    PostId:
+      name: postId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+  schemas:
+    Comment:
+      type: object
+      required: [id, authorNickname, body, createdAt, canDelete]
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Comment.id
+        authorNickname:
+          type: string
+          description: 작성자의 Member.nickname
+        body:
+          type: string
+          description: Comment.body. 입력한 그대로다
+        createdAt:
+          type: string
+          format: date-time
+          description: Comment.createdAt
+        canDelete:
+          type: boolean
+          description: 요청한 회원이 이 댓글을 지울 수 있다(작성자 본인이거나 관리자). 로그인하지 않았으면 false
+    CommentList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          description: 삭제되지 않은 댓글 전체. 오래된 순(Comment.createdAt, 같으면 Comment.id 오름차순). 개수가 화면의 댓글 수다
+          items:
+            $ref: "#/components/schemas/Comment"
+    CreateCommentRequest:
+      type: object
+      description: 값의 규칙은 comments data-model.md Comment.body
+      required: [body]
+      properties:
+        body:
+          type: string

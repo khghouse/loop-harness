@@ -12,6 +12,10 @@ paths:
     $ref: './posts.yaml#/paths/~1posts'
   /posts/{postId}:
     $ref: './posts.yaml#/paths/~1posts~1{postId}'
+  /posts/{postId}/comments:
+    $ref: './comments.yaml#/paths/~1posts~1{postId}~1comments'
+  /comments/{commentId}:
+    $ref: './comments.yaml#/paths/~1comments~1{commentId}'
   /members:
     $ref: './members.yaml#/paths/~1members'
   /members/me:

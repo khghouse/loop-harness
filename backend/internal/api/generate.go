@@ -11,6 +11,7 @@ package api
 //go:generate go tool -modfile=../../tools.mod oapi-codegen -config models.cfg.yaml -o posts.gen.go ../../../docs/specs/community-board/contracts/posts.yaml
 //go:generate go tool -modfile=../../tools.mod oapi-codegen -config models.cfg.yaml -o members.gen.go ../../../docs/specs/community-board/contracts/members.yaml
 //go:generate go tool -modfile=../../tools.mod oapi-codegen -config models.cfg.yaml -o sessions.gen.go ../../../docs/specs/community-board/contracts/sessions.yaml
+//go:generate go tool -modfile=../../tools.mod oapi-codegen -config models.cfg.yaml -o comments.gen.go ../../../docs/specs/community-board/contracts/comments.yaml
 
 // common.yaml은 경로가 없어 skip-prune을 둔 설정으로 만든다.
 //go:generate go tool -modfile=../../tools.mod oapi-codegen -config common.cfg.yaml -o common.gen.go ../../../docs/specs/community-board/contracts/common.yaml

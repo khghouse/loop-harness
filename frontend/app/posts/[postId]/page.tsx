@@ -1,12 +1,16 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { api } from "@/lib/api/client";
 import { formatDateTime } from "@/lib/format";
+import { getMe } from "@/lib/me";
 import { isSafePositiveInt, maxPostId } from "@/lib/params";
 
-// 수정, 삭제 버튼과 댓글 영역은 다른 기능에서 만든다(plan.md 1절).
+import { Comments } from "./comments";
+
+// 수정, 삭제 버튼은 다른 기능에서 만든다(comments plan.md 1절).
 export default function PostPage({ params }: PageProps<"/posts/[postId]">) {
   return (
     <Suspense>
@@ -31,6 +35,23 @@ async function PostDetail({ params }: Pick<PageProps<"/posts/[postId]">, "params
   }
   if (!data) {
     throw new Error(`GET /posts/${postId} failed: ${response.status}`);
+  }
+
+  // 게시글을 읽은 뒤 쿠키를 실어 댓글과 로그인 여부를 읽는다(comments plan.md 3절 "상세 화면의 데이터").
+  const cookie = (await cookies()).toString();
+  const [comments, me] = await Promise.all([
+    api.GET("/posts/{postId}/comments", {
+      params: { path: { postId: postId as unknown as number } },
+      headers: { cookie },
+    }),
+    getMe(),
+  ]);
+  // 그사이 게시글이 지워졌으면 찾을 수 없음 화면이다.
+  if (comments.response.status === 404) {
+    notFound();
+  }
+  if (!comments.data) {
+    throw new Error(`GET /posts/${postId}/comments failed: ${comments.response.status}`);
   }
 
   return (
@@ -60,6 +81,7 @@ async function PostDetail({ params }: Pick<PageProps<"/posts/[postId]">, "params
           </p>
         )}
       </article>
+      <Comments postId={postId} initialItems={comments.data.items} loggedIn={me !== null} />
     </main>
   );
 }

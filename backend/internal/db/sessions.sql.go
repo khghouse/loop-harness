@@ -26,7 +26,7 @@ func (q *Queries) CreateSession(ctx context.Context, arg CreateSessionParams) er
 }
 
 const getSessionMember = `-- name: GetSessionMember :one
-SELECT m.id, m.nickname
+SELECT m.id, m.nickname, m.role
 FROM sessions s
 JOIN members m ON m.id = s.member_id
 WHERE s.token_hash = $1 AND s.expires_at > now()
@@ -35,12 +35,13 @@ WHERE s.token_hash = $1 AND s.expires_at > now()
 type GetSessionMemberRow struct {
 	ID       int64
 	Nickname string
+	Role     string
 }
 
 // 유효한 세션(data-model.md Session "유효한 세션")의 회원을 읽는다. 만료 판정은 DB 시각으로 한다.
 func (q *Queries) GetSessionMember(ctx context.Context, tokenHash []byte) (GetSessionMemberRow, error) {
 	row := q.db.QueryRow(ctx, getSessionMember, tokenHash)
 	var i GetSessionMemberRow
-	err := row.Scan(&i.ID, &i.Nickname)
+	err := row.Scan(&i.ID, &i.Nickname, &i.Role)
 	return i, err
 }
