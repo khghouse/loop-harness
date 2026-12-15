@@ -35,3 +35,4 @@
 - 2026-12-15 [결정] 사용자 / 명세 확정. 명세 확정 커밋 6d5eee48150fa6828ad1acfec3c0db08369668f6 / plan.md / PM
 - 2026-12-15 [상태 변경] 구현 시작. 기능 브랜치 `feature/comments`, PR https://github.com/khghouse/loop-harness/pull/20, 명세 확정 커밋 6d5eee4 확인. 출발 상태의 `scripts/check.sh`는 Docker 데몬이 꺼져 있어 실패했고, 켠 뒤에는 "생성 코드가 원본과 맞는지 확인"에서 exit 1(PM이 고친 계약을 아직 생성하지 않음, T001 대상) / 구현
 - 2026-12-15 [상태 변경] 1, 2단계(T001~T004) 완료. `go generate ./...`, `npm run generate:api`, `go vet ./...` 통과, `schema.gen.ts`에 `listComments` 등 10건. 마이그레이션 00003 goose `up`, `down`, `up` 통과(테스트 DB). 체크포인트 `scripts/check.sh` exit 0(백엔드 테스트 통과, Vitest 58 passed, E2E 34 passed) / 구현
+- 2026-12-15 [상태 변경] QA 테스트 케이스 작성(qa-cases.md, QC-001~QC-027과 탐색 12개). 근거는 CB-US-6, CB-US-9 수용 시나리오, plan.md 3절, data-model.md, 계약, 시안. PM에게 스펙 밖 요구사항 확인 요청 / QA
