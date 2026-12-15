@@ -71,10 +71,10 @@ Chromium 계열 브라우저 창 셋을 씁니다. 일반 창은 1번 회원, �
 3. 1번 회원 창에서 입력창을 비운 채, 다음으로 띄어쓰기와 줄바꿈만 넣고 "등록"을 누릅니다. 다음으로 501자를 붙여 넣습니다.
    - 기대 결과: 빈 입력과 공백만 넣은 입력은 등록되지 않고 댓글 수가 그대로이며 입력창에 포커스가 있습니다(CB-D-023). 501자는 500자까지만 남고 글자 수가 "500 / 500"입니다. 그 상태로 "등록"하면 등록됩니다.
    - API: `-d '{"body":"  \n "}'` → `400`, `fields`에 `{"field":"body","reason":"invalid"}`. 501자 → `400`. 쿠키 없이 → `401`. `Origin` 없이 → `403`.
-4. 방문자 창의 `/posts/1`에서 입력창 자리의 "댓글을 쓰려면 로그인해 주세요. 누르면 로그인 화면으로 이동해요."를 누릅니다. 돌아와서 "등록"도 누릅니다.
-   - 기대 결과: 둘 다 주소가 `/login?next=%2Fposts%2F1`인 로그인 화면입니다. 2번 회원으로 로그인하면 `/posts/1`로 돌아오고 입력창이 보입니다.
-5. 2번 글(`/posts/2`)을 방문자 창에서 엽니다.
+4. 2번 글(`/posts/2`)을 방문자 창에서 엽니다.
    - 기대 결과: "댓글 0"과 입력 자리만 보이고 빈 목록은 없습니다.
+5. 방문자 창의 `/posts/1`에서 입력창 자리의 "댓글을 쓰려면 로그인해 주세요. 누르면 로그인 화면으로 이동해요."를 누릅니다. 돌아와서 "등록"도 누릅니다.
+   - 기대 결과: 둘 다 주소가 `/login?next=%2Fposts%2F1`인 로그인 화면입니다. 2번 회원으로 로그인하면 `/posts/1`로 돌아오고 입력창이 보입니다.
 
 ### CB-US-9 댓글 삭제
 
@@ -82,7 +82,7 @@ Chromium 계열 브라우저 창 셋을 씁니다. 일반 창은 1번 회원, �
 
 1. 1번 회원 창의 `/posts/1`에서 자기 댓글의 "삭제"를 누릅니다. 팝업에서 "취소"를 누르고, 다시 "삭제"를 눌러 팝업의 "삭제"를 누릅니다.
    - 기대 결과: 팝업 제목 "댓글을 삭제할까요?", 설명 "삭제한 댓글은 되돌릴 수 없어요."가 보이고 포커스는 "취소"에 있습니다. "취소"는 아무것도 지우지 않습니다. 확정하면 그 댓글이 사라지고 댓글 수가 1 줄어듭니다. 조회수는 그대로입니다. 운영 로그는 남지 않습니다.
-   - DB: `docker compose exec -T db psql -U community_board -d community_board_quickstart -c "SELECT id, deleted_at IS NOT NULL AS deleted FROM comments WHERE author_id = 1"` → 그 행이 남아 있고 `deleted` `t`(CB-FR-040).
+   - DB: `docker compose exec -T db psql -U community_board -d community_board_quickstart -c "SELECT body, deleted_at IS NOT NULL AS deleted FROM comments WHERE author_id = 1 ORDER BY id"` → 지운 댓글(본문으로 찾습니다)의 행이 남아 있고 `deleted` `t`, 나머지는 `f`(CB-FR-040).
 2. 1번 회원 창에서 2번 회원("커피한잔")의 댓글을 봅니다.
    - 기대 결과: 삭제 버튼이 없습니다.
    - API: 1번 회원 쿠키로 `curl -si -X DELETE localhost:8080/comments/1 -H 'Origin: http://localhost:3000' -H 'Cookie: __Host-session=<값>'` → `403`. 이미 삭제한 댓글이나 없는 댓글 → `404`. 쿠키 없이 → `401`.
