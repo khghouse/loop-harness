@@ -1,115 +1,198 @@
 # loop-harness
 
-어떤 AI 코딩 에이전트(Claude Code, Codex, Gemini CLI 등)를 쓰든, 기획서에서 구현까지 같은 규칙과 같은 절차로 일하게 만드는 이식 가능한 하네스입니다.
+AI 코딩 에이전트가 기획서에서 출발해 동작하는 기능까지 만들게 하는 작업 틀(하네스)입니다. 어떤 에이전트(Claude Code, Codex, Gemini CLI 등)를 쓰든 같은 규칙과 같은 절차로 일하도록, 규칙과 기록을 모두 이 저장소 안에 둡니다.
 
-## 만든 이유
+샘플 프로젝트 "커뮤니티 게시판"을 실제로 만들어 가며 하네스를 다듬고 있습니다.
 
-AI 에이전트에게 일을 맡기면 결과가 세션마다, 도구마다 달라집니다. 이 하네스는 그 차이를 줄이기 위해 세 가지를 저장소 안에 둡니다.
+## 왜 시작했나
 
-- **규칙:** 에이전트가 따를 작성 가이드와 템플릿
-- **기록:** 결정과 진행 상황. 대화가 끝나도 저장소에 남습니다
-- **역할:** 계획, 구현, 검증을 서로 다른 세션이 맡는 구조
+AI 에이전트에게 개발을 맡기면 금방 한계가 드러납니다.
 
-설계 근거는 업계 조사 보고서(`reports/`)와 결정 기록(`harness/decisions/`)에 있습니다. 구조와 규칙은 공식 문서와 표준(AGENTS.md, Agent Skills, GitHub Spec Kit, MADR 등)을 먼저 찾아 근거로 삼고, 근거가 없는 부분은 "자체 판단"으로 따로 표시합니다.
+- **결과가 매번 다릅니다.** 같은 요청도 세션마다, 도구마다 다른 방식으로 만듭니다.
+- **결정이 사라집니다.** 대화가 길어져 압축되거나 세션이 끝나면, 왜 그렇게 정했는지가 남지 않습니다.
+- **스스로 쓴 것을 스스로 검사합니다.** 코드를 쓴 에이전트가 검사까지 하면 자기 실수를 잘 놓칩니다.
+- **"다 됐습니다"를 믿을 근거가 없습니다.** 테스트를 돌렸는지, 화면에서 실제로 되는지 보고만으로는 알 수 없습니다.
 
-## 상태
+그래서 사람이 팀을 꾸려 일하는 방식을 에이전트에게 옮겼습니다.
 
-개발 중입니다. 샘플 프로젝트(커뮤니티 게시판)에 적용하며 다듬고 있습니다.
-
-| 영역 | 상태 |
+| 문제 | 이 하네스의 해법 |
 |---|---|
-| 프로젝트 스펙 (기획서 → 스펙) | 완료. 샘플 기획서로 3회 검증 |
-| ADR, 기술 스택, 아키텍처, 컨벤션 문서 | 완료 |
-| 역할(PM, 구현, QA), 명세 리뷰, 코드 리뷰 | 완료. 첫 기능에 적용해 한 사이클 검증 |
-| 통합 검증 | 작성 완료, 검증 전 |
-| hook, 검증 게이트 스크립트 | 보류 |
+| 결과가 매번 다름 | 문서마다 작성 가이드와 서식을 두고, 에이전트는 그것을 따릅니다 |
+| 결정이 사라짐 | 결정은 ADR과 스펙의 결정 사항으로, 진행은 `progress.md`로 저장소에 남깁니다 |
+| 스스로 검사함 | PM, 구현, QA를 서로 다른 세션이 맡고, 리뷰는 분리된 서브에이전트가 합니다 |
+| 보고를 믿을 수 없음 | 완료 보고에는 실행한 명령, 출력, 커밋 해시, CI 결과를 붙입니다. 사용자가 마지막에 직접 확인합니다 |
 
-## 작업 흐름
+규칙을 정할 때는 공식 문서와 표준(AGENTS.md, Agent Skills, GitHub Spec Kit, MADR 등)과 업계 사례를 먼저 찾아 근거로 삼고, 근거가 없는 부분은 "자체 판단"으로 따로 표시합니다. 근거는 결정 기록(`harness/decisions/`)에 있습니다.
 
-### 프로젝트 준비 (한 번)
+## 한눈에 보는 흐름
 
-프로젝트 스펙(`/project-spec`) → 기술 스택과 ADR → 세팅(`/role-dev <세팅 폴더>`) → 디자인 시안 → 아키텍처와 컨벤션 문서
+### 1. 프로젝트 준비 (한 번)
 
-### 기능 사이클
+```mermaid
+flowchart LR
+  A[기획서 PDF] --> B[프로젝트 스펙<br>/project-spec]
+  B --> C[기술 스택과 ADR]
+  C --> D[세팅<br>/role-dev]
+  D --> E[디자인 시안]
+  E --> F[아키텍처와 컨벤션]
+```
+
+기획서를 요구사항과 사용자 시나리오로 정리하고, 기술 스택을 정해 빈 프로젝트를 세팅합니다. 이 단계의 산출물이 이후 모든 기능의 기준이 됩니다.
+
+### 2. 기능 사이클 (기능마다)
+
+사용자 시나리오 몇 개를 묶어 기능 하나로 만듭니다. 기능마다 PR 하나에 명세와 구현을 담습니다.
+
+```mermaid
+flowchart TD
+  S[PM: 기능 명세 작성] --> R1[명세 리뷰<br>서브에이전트]
+  R1 -->|지적 반영| S
+  R1 --> U1{사용자: 명세 확정}
+  U1 --> Q1[QA: 테스트 케이스 작성]
+  U1 --> I[구현: 테스트 먼저, 작업 하나씩]
+  I --> R2[코드 리뷰<br>서브에이전트]
+  R2 -->|지적 수정| I
+  R2 --> Q2[QA: 실행 중인 앱을 브라우저로 검증]
+  Q1 --> Q2
+  Q2 -->|결함| I
+  Q2 --> U2{사용자: 완료 확인}
+  U2 --> M[PM: 완료 기록, PR 준비 완료]
+  M --> U3[사용자: PR 머지]
+```
 
 | 단계 | 담당 | 시작 방법 | 하는 일 |
 |---|---|---|---|
-| 1. 명세 | PM 세션 | `/role-pm <기능 폴더>` | `/feature-spec`으로 명세를 쓰고, 명세 리뷰 서브에이전트(`feature-spec-reviewer`)에게 리뷰를 받습니다 |
-| 2. QA 케이스 | QA 세션 | `/role-qa <기능 폴더>` | 확정된 명세로 `qa-cases.md`를 씁니다. 구현과 병행할 수 있습니다 |
-| 3. 구현 | 구현 세션 | `/role-dev <기능 폴더>` | `tasks.md`의 작업을 하나씩 처리합니다. 테스트를 먼저 쓰고 구현하며, 체크포인트마다 커밋합니다 |
-| 4. 코드 리뷰 | 코드 리뷰 서브에이전트(`code-reviewer`) | 구현 세션이 호출 | 기능 구현을 모두 마친 뒤 기능 전체의 변경을 한 번 리뷰합니다. 지적 사항은 구현 세션이 새 커밋으로 고칩니다 |
-| 5. QA 검증 | QA 세션 | 구현 세션의 완료 보고 | 실행 중인 앱을 브라우저로 검증합니다. 결함이 나오면 구현 세션이 재현 테스트를 쓰고 고친 뒤, QA가 다시 검증합니다 |
-| 6. 사용자 확인 | 사용자 | QA 통과 보고 | 실행 중인 앱을 직접 확인하고 기능 완료를 판정합니다 |
+| 1. 명세 | PM 세션 | `/role-pm <기능 폴더>` | 기능 브랜치와 draft PR을 만들고 명세(plan, data-model, API 계약, quickstart, tasks)를 씁니다. 명세 리뷰 서브에이전트에게 리뷰를 받고, 해석이 필요한 판단은 사용자에게 묻습니다 |
+| 2. QA 케이스 | QA 세션 | `/role-qa <기능 폴더>` | 확정된 명세로 `qa-cases.md`를 씁니다. 구현과 동시에 진행합니다 |
+| 3. 구현 | 구현 세션 | `/role-dev <기능 폴더>` | `tasks.md`의 작업을 하나씩 처리합니다. 실패하는 테스트를 먼저 확인한 뒤 구현하고, 체크포인트마다 커밋합니다 |
+| 4. 코드 리뷰 | 코드 리뷰 서브에이전트 | 구현 세션이 호출 | 기능 전체의 변경을 한 번 리뷰합니다. 리뷰 뒤 바뀐 코드는 바뀐 부분만 다시 리뷰받습니다 |
+| 5. QA 검증 | QA 세션 | 구현의 완료 보고 | 완료 보고의 커밋으로 별도 작업 폴더(worktree)와 별도 포트, DB에서 앱을 띄워 검증합니다 |
+| 6. 사용자 확인 | 사용자 | QA 통과 보고 | 기능 완료를 판정하고, PM이 완료 기록을 넣은 PR을 머지합니다 |
 
-- 사용자가 기능마다 역할 세션(PM, 구현, QA)을 새로 엽니다. 리뷰는 서브에이전트가 맡습니다. 요청한 세션과 분리된 컨텍스트에서 읽기 전용으로 리뷰합니다.
-- 세션끼리는 세션 간 메시지로 소통하고, 결정과 진행 상황은 기능 폴더의 `progress.md`에 남깁니다.
-- 완료 보고에는 실행한 명령과 출력을 붙입니다. 증거가 없는 보고는 완료로 보지 않습니다.
-- 명세로 판단할 수 없는 일은 PM에게 올립니다. 스펙을 바꾸거나 요구사항의 해석을 바꾸는 판단은 PM이 사용자에게 올립니다.
+- 세션끼리는 세션 간 메시지로 소통하고, 결정과 진행은 기능 폴더의 `progress.md`에 남깁니다.
+- 기능에서 하지 않기로 한 일은 `follow-ups.md`에 남겨 다음 기능을 시작할 때 다시 봅니다.
+- main은 PR로만 받고, CI(`scripts/check.sh`)가 통과해야 머지를 요청합니다. 머지는 사용자가 합니다.
 
-자세한 규칙은 `harness/roles/`에 있습니다.
+### 3. 통합 검증 (기능 묶음마다)
 
-## 패키지 구조
+우선순위 묶음(예: P1)의 기능이 모두 끝나면, QA가 기능을 가로지르는 흐름과 기능별 회귀를 최신 main에서 다시 검증합니다. 결함은 결함마다 수정 PR로 고칩니다.
+
+자세한 규칙은 `harness/roles/`(역할)와 `harness/integration/`(브랜치와 PR)에 있습니다.
+
+## 지금까지
+
+| 날짜 | 한 일 |
+|---|---|
+| 2026-11 | 하네스 뼈대, 프로젝트 스펙, 기술 스택과 ADR, 세팅 |
+| 2026-12-08 | 첫 기능 `post-reading`(게시글 목록과 상세) 완료. 기능 사이클 첫 한 바퀴 |
+| 2026-12-10 | `member-auth`(회원 가입과 로그인) 완료 |
+| 2026-12-14 | `post-writing`(게시글 작성) 완료. PR 방식과 CI 도입 |
+| 2026-12-15 | P1 통합 검증 통과 |
+| 2026-12-16 | `comments`(댓글 작성, 열람, 삭제) 완료. P2 시작 |
+
+다음은 `post-manage`(게시글 수정과 삭제)입니다. 하네스 자체의 남은 일은 `harness/progress.md`에 있습니다.
+
+## 샘플 프로젝트 빌드와 실행
+
+샘플 프로젝트 "커뮤니티 게시판"은 Go 백엔드, Next.js 프론트엔드, PostgreSQL로 되어 있습니다. 기술 스택은 `docs/tech-stack.md`, 명령의 원본은 `AGENTS.md`의 "검증 명령"에 있습니다.
+
+### 필요한 것
+
+- Docker(데몬이 켜져 있어야 합니다)
+- Go: 버전은 `backend/go.mod`
+- Node.js: 버전은 `.node-version`(fnm으로 맞춥니다)
+- Playwright 브라우저(E2E를 돌릴 때만)
+
+### 처음 한 번
+
+```bash
+docker compose up -d --wait
+```
+
+```bash
+cd backend && go tool -modfile=tools.mod goose -dir db/migrations postgres postgres://community_board:community_board@localhost:5432/community_board up
+```
+
+```bash
+cd frontend && npm ci && npx playwright install chromium
+```
+
+`docker compose`는 PostgreSQL을 5432 포트로 띄우고 개발 DB `community_board`를 만듭니다. 두 번째 명령은 개발 DB에 테이블을 만듭니다. Go 개발 도구(sqlc, goose, oapi-codegen, golangci-lint)는 `go tool -modfile=tools.mod <도구>`로 실행하므로 따로 설치하지 않습니다.
+
+### 서버 실행
+
+터미널 두 개에서 각각 실행합니다.
+
+```bash
+cd backend && DATABASE_URL=postgres://community_board:community_board@localhost:5432/community_board go run ./cmd/server
+```
+
+```bash
+cd frontend && npm run dev
+```
+
+브라우저에서 http://localhost:3000 을 엽니다. 백엔드는 8080 포트이고, 프론트엔드가 `/api` 요청을 백엔드로 넘깁니다.
+
+### 빌드
+
+```bash
+cd backend && go build -o bin/server ./cmd/server
+```
+
+```bash
+cd frontend && npm run build
+```
+
+### 전체 검증
+
+```bash
+scripts/check.sh
+```
+
+생성 코드 확인, 린트, 백엔드 테스트, 프론트엔드 테스트, E2E를 차례로 실행합니다. exit code 0이면 통과입니다. 테스트 DB와 E2E DB는 이 스크립트가 만듭니다. CI도 PR마다 같은 스크립트를 실행합니다.
+
+## 저장소 구조
 
 저장소는 세 층으로 나뉩니다.
 
-| 층 | 위치 | 한 줄 설명 | 옮겨 쓸 때 |
+| 층 | 위치 | 설명 | 다른 프로젝트로 옮길 때 |
 |---|---|---|---|
-| **진입 파일** | 루트, `.agents/`, `.claude/` | 에이전트 도구가 정해진 위치에서 읽는 파일 | 함께 복사 |
-| **하네스** | `harness/` | 규칙집과 양식: 작성 가이드, 템플릿, 하네스 자체의 결정 | 함께 복사 |
-| **프로젝트 산출물** | `docs/` | 그 양식으로 쓴 이 프로젝트의 기록 | 복사하지 않음 |
+| 진입 파일 | 루트, `.agents/`, `.claude/` | 에이전트 도구가 정해진 위치에서 읽는 파일 | 함께 복사 |
+| 하네스 | `harness/` | 규칙집과 서식: 작성 가이드, 템플릿, 하네스 자체의 결정 | 함께 복사 |
+| 프로젝트 산출물 | `docs/`, `backend/`, `frontend/` | 그 서식으로 만든 이 프로젝트의 문서와 코드 | 복사하지 않음 |
 
-비유하면 `harness/`는 회사의 업무 매뉴얼과 서식 모음이고, `docs/`는 그 서식으로 작성한 이 프로젝트의 문서철입니다. 하네스를 다른 프로젝트로 옮길 때는 `docs/`를 빼고 나머지를 복사합니다.
-
-### 전체 트리
+`harness/`는 회사의 업무 매뉴얼과 서식 모음이고, `docs/`는 그 서식으로 쓴 이 프로젝트의 문서철입니다.
 
 ```
 loop-harness/
-├── AGENTS.md                     # 에이전트 지시의 원본. 각 가이드로 안내합니다
-├── CLAUDE.md                     # "@AGENTS.md" 한 줄. Claude Code용 연결
-├── .node-version                 # Node.js 버전 고정 (26 LTS)
-│
-├── .agents/skills/               # 스킬 원본 (Codex, Gemini CLI, Copilot이 읽는 위치)
-│   ├── project-spec/             #   /project-spec  기획서 → 프로젝트 스펙
-│   ├── feature-spec/             #   /feature-spec  프로젝트 스펙 → 기능 명세
-│   ├── role-pm/                  #   /role-pm       PM 역할로 세션 시작
-│   ├── role-dev/                 #   /role-dev      구현 역할로 세션 시작
-│   └── role-qa/                  #   /role-qa       QA 역할로 세션 시작
+├── AGENTS.md                     # 에이전트 지시의 원본. 각 가이드로 안내하고 검증, 실행 명령을 둡니다
+├── CLAUDE.md                     # "@AGENTS.md". Claude Code용 연결
+├── .agents/skills/               # 스킬(진입 명령): project-spec, feature-spec, role-pm, role-dev, role-qa
 ├── .claude/
-│   ├── settings.json             # 출력 언어(한국어) 설정
 │   ├── skills -> ../.agents/skills   # 심볼릭 링크. Claude Code가 같은 스킬을 읽습니다
-│   └── agents/                   # 읽기 전용 리뷰어 (Claude Code 전용)
-│       ├── feature-spec-reviewer.md  #   명세 리뷰
-│       └── code-reviewer.md          #   코드 리뷰
+│   └── agents/                   # 읽기 전용 리뷰어: feature-spec-reviewer, code-reviewer
+├── .github/workflows/check.yml   # CI. PR과 main push에서 scripts/check.sh 실행
 │
-├── harness/                      # ── 하네스: 규칙집과 양식 ──
+├── harness/                      # ── 하네스: 규칙집과 서식 ──
 │   ├── progress.md               # 하네스 설계 작업의 진행 기록
-│   ├── decisions/                # 하네스 자체의 결정 기록 (ADR 0001~0016)
-│   │   ├── README.md             #   ADR 작성 가이드 (프로젝트 ADR에도 공통)
-│   │   └── template.md           #   ADR 서식 (MADR 4.0 기반)
-│   ├── specs/
-│   │   ├── project/              # 프로젝트 스펙의 가이드와 서식
-│   │   └── feature/              # 기능 명세의 가이드와 서식
-│   │       ├── README.md         #   작성 가이드
-│   │       ├── REVIEW.md         #   명세 리뷰 가이드
-│   │       └── plan.md, data-model.md, quickstart.md, tasks.md, progress.md, qa-cases.md  # 서식
+│   ├── decisions/                # 하네스 자체의 결정 기록(ADR)과 ADR 서식
+│   ├── specs/                    # 프로젝트 스펙, 기능 명세, 세팅의 가이드와 서식
 │   ├── tech-stack/               # 기술 스택 문서의 가이드와 서식
 │   ├── architecture/             # 아키텍처 문서의 가이드와 서식
-│   ├── conventions/              # 패키지별 코드 컨벤션의 가이드와 서식
-│   └── roles/                    # 역할 체계와 역할별 가이드 (PM, 구현, QA, 코드 리뷰)
+│   ├── conventions/              # 코드 컨벤션의 가이드와 서식
+│   ├── roles/                    # 역할 체계와 역할별 가이드(PM, 구현, QA, 코드 리뷰)
+│   └── integration/              # 브랜치, PR, 통합 검증 절차
 │
-├── docs/                         # ── 프로젝트 산출물: 샘플 프로젝트의 기록 ──
-│   ├── references/
-│   │   ├── product/              # 기획서 원본 (수정하지 않음)
-│   │   └── design/               # 디자인 시안 원본
-│   ├── specs/
-│   │   ├── README.md             # 스펙 인덱스
-│   │   └── community-board/      # 프로젝트 하나
-│   │       ├── spec.md           #   프로젝트 스펙
-│   │       ├── assets/           #   화면 시안, 흐름도
-│   │       ├── contracts/        #   API 계약 (OpenAPI)
-│   │       ├── setup/            #   프로젝트 세팅
-│   │       └── <feature>/        #   기능 명세 (예: post-reading)
-│   ├── decisions/                # 프로젝트의 기술 결정 (ADR 0001~0007)
+├── docs/                         # ── 프로젝트 산출물 ──
+│   ├── references/               # 기획서와 디자인 시안 원본
+│   ├── specs/community-board/
+│   │   ├── spec.md               #   프로젝트 스펙(요구사항, 시나리오, 결정 사항)
+│   │   ├── contracts/            #   API 계약(OpenAPI)
+│   │   ├── follow-ups.md         #   기능 범위 밖으로 미룬 일
+│   │   ├── setup/                #   프로젝트 세팅
+│   │   ├── qa/                   #   통합 검증 기록
+│   │   └── <feature>/            #   기능 명세와 진행 기록(post-reading, comments 등)
+│   ├── decisions/                # 프로젝트의 기술 결정(ADR)
 │   ├── architecture.md           # 저장소 구조와 불변 조건
 │   └── tech-stack.md             # 현재 기술 스택
 │
@@ -121,57 +204,19 @@ loop-harness/
 └── research_notes/               # 조사 보고서의 원자료
 ```
 
-### 하네스와 산출물의 짝
+### 알아 둘 규칙
 
-`harness/`의 각 폴더에는 `docs/`에 대응하는 산출물이 있습니다. 문서를 쓸 때는 가이드를 읽고, 서식을 복사해 산출물 위치에 씁니다.
-
-**기획서로 프로젝트 스펙 작성** (진입점: `/project-spec`)
-- 가이드와 서식: `harness/specs/project/`
-- 산출물: `docs/specs/<project>/spec.md`
-
-**프로젝트 스펙으로 기능 명세 작성** (진입점: `/feature-spec`)
-- 가이드와 서식: `harness/specs/feature/`
-- 산출물: `docs/specs/<project>/<feature>/`
-
-**기능 명세 리뷰** (진입점: 명세 리뷰 서브에이전트)
-- 가이드: `harness/specs/feature/REVIEW.md`
-- 산출물: 리뷰 보고는 대화로 받고, 처리 결과는 `progress.md`에 남깁니다
-
-**결정 기록**
-- 가이드와 서식: `harness/decisions/`
-- 산출물: 하네스의 결정은 `harness/decisions/`, 프로젝트의 결정은 `docs/decisions/`
-
-**기술 스택 정리**
-- 가이드와 서식: `harness/tech-stack/`
-- 산출물: `docs/tech-stack.md`
-
-**아키텍처 정리**
-- 가이드와 서식: `harness/architecture/`
-- 산출물: `docs/architecture.md`
-
-**코드 컨벤션 정리**
-- 가이드와 서식: `harness/conventions/`
-- 산출물: 패키지 폴더의 `AGENTS.md` (예: `backend/AGENTS.md`)
-
-**역할 맡기** (진입점: `/role-pm`, `/role-dev`, `/role-qa`)
-- 가이드: `harness/roles/`
-- 산출물: 기능 폴더의 `progress.md`. QA는 `qa-cases.md`도 씁니다
-
-### 폴더를 볼 때 알아 둘 규칙
-
-- **원본은 한 곳에만 둡니다.** 요구사항은 프로젝트 스펙, 필드 제약은 `data-model.md`, 기술 결정은 ADR, API 계약은 프로젝트의 `contracts/`에만 있습니다. 다른 문서는 ID나 경로로 가리킵니다.
+- **원본은 한 곳에만 둡니다.** 요구사항은 프로젝트 스펙, 필드 제약은 `data-model.md`, 기술 결정은 ADR, API 계약은 `contracts/`에만 있습니다. 다른 문서는 ID나 경로로 가리킵니다.
 - **스킬은 진입점일 뿐입니다.** 규칙은 `harness/`의 가이드에 있고, 스킬은 그 가이드로 안내만 합니다.
 - **결정은 덧붙이기만 합니다.** 수락한 ADR은 고치지 않고 새 ADR로 대체합니다. `progress.md`의 로그도 덧붙이기만 합니다.
-- **이름 규칙:** 폴더와 파일 이름은 영문 kebab-case를 씁니다. ADR만 `NNNN-` 번호를 붙입니다.
+- **하네스에는 프로젝트의 값을 쓰지 않습니다.** 포트, DB 이름 같은 값과 실행 명령은 루트 `AGENTS.md`에 둡니다(harness ADR-0027).
 
-## 사용 방법
+## 다른 프로젝트에 적용하기
 
-### 다른 프로젝트에 적용하기
-
-1. `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`, `harness/`를 프로젝트 루트에 복사합니다. `docs/`는 복사하지 않습니다.
-2. `AGENTS.md`에 그 프로젝트의 고유 내용을 더합니다.
-3. 기획서를 `docs/references/product/<YYYY-MM-DD>-<이름>.pdf`로 넣습니다.
-4. 이후에는 "작업 흐름" 순서대로 진행합니다. 첫 명령은 다음과 같습니다.
+1. `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`, `harness/`를 프로젝트 루트에 복사합니다. `docs/`와 샘플 코드는 복사하지 않습니다.
+2. `AGENTS.md`에서 샘플 프로젝트의 검증 명령과 QA 실행 절을 지우고, 세팅 때 그 프로젝트의 것으로 채웁니다.
+3. `harness/progress.md`를 비웁니다.
+4. 기획서를 `docs/references/product/<YYYY-MM-DD>-<이름>.pdf`로 넣고 첫 명령을 실행합니다.
 
 ```text
 /project-spec docs/references/product/<기획서>.pdf
@@ -183,14 +228,8 @@ loop-harness/
 
 | 위치 | 내용 |
 |---|---|
-| `harness/decisions/` | 하네스의 구조와 규칙에 대한 결정. 예: AGENTS.md를 원본으로 둠, 스펙 서식, 명세 단위, 역할 체계, 코드 리뷰 시점 |
-| `docs/decisions/` | 샘플 프로젝트의 기술 결정. 예: 저장소 구성, 데이터 저장, 인증, API 계약, 테스트 |
-
-## 샘플 프로젝트
-
-`docs/`와 `backend/`, `frontend/`에는 하네스를 검증하기 위한 샘플 프로젝트 "커뮤니티 게시판"이 들어 있습니다. 프로젝트 스펙, 기술 결정, 세팅을 마쳤고, 첫 기능(게시글 목록과 상세 열람)을 구현했습니다.
-
-기술 스택은 Go, PostgreSQL(sqlc, goose), Next.js, OpenAPI 3.1입니다. 자세한 내용은 `docs/tech-stack.md`에 있습니다. 검증과 실행 명령은 `AGENTS.md`의 "검증 명령" 절에 있습니다.
+| `harness/decisions/` | 하네스의 구조와 규칙. 예: AGENTS.md를 원본으로 둠, 역할 체계, 코드 리뷰 시점, PR 방식, 통합 검증 |
+| `docs/decisions/` | 샘플 프로젝트의 기술 결정. 예: 저장소 구성, 데이터 저장, 인증, API 계약, 테스트와 린트 |
 
 ## 라이선스
 

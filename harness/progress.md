@@ -4,7 +4,7 @@
 하네스 총괄 세션이 대화를 압축하거나 새로 시작할 때 이 파일부터 읽습니다. 결정의 원본은 `harness/decisions/`, 기능의 진행 기록은 각 기능 폴더의 `progress.md`입니다.
 하네스를 다른 프로젝트로 옮길 때는 이 파일을 비웁니다.
 
-- 최종 갱신: 2026-12-15
+- 최종 갱신: 2026-12-16
 
 ## 현재 상태
 
@@ -13,7 +13,8 @@
 - 첫 기능 `post-reading`(CB-US-1, CB-US-2)이 기능 사이클(명세 → QA 케이스 → 구현 → 코드 리뷰 → QA 검증 → 사용자 확인)을 한 바퀴 돌았습니다. 2026-12-08 완료.
 - 두 번째 기능 `member-auth`(CB-US-3, CB-US-4)가 2026-12-10에 완료됐습니다(0fd1763, 검증 대상 9ac25da). QA는 1회차(ccf7ffd)에서 차단 결함 QC-013을 찾았고, 수정 뒤 2회차(9ac25da)에서 QC-001~QC-031을 모두 통과시켰습니다. 시안 차이(QC-029, QC-030)는 사용자 결정 CB-D-021로 정했습니다. 역할 표는 PM이 종료로 바꿨고, QA worktree는 정리됐습니다.
 - 세 번째 기능 `post-writing`(CB-US-5)이 2026-12-14에 사용자 확인으로 완료됐습니다(PR khghouse/loop-harness#6, 검증 대상 `b1c8d0b`). ADR-0020의 기능 PR 하나 방식을 처음 썼습니다. PR 하나, 명세 확정 커밋 `a452e3b`, 리뷰 범위 `a452e3b..81ded93`과 `81ded93..18be9a1`, 구현과 QA의 CI 확인, PR 안의 완료 처리가 모두 지켜졌습니다. PR #6 머지(34e3934) 뒤 main CI가 통과했고, PM과 QA가 브랜치와 worktree를 정리했습니다.
-- 하네스 ADR은 0027까지 있습니다.
+- 네 번째 기능 `comments`(CB-US-6, CB-US-9, P2 첫 기능)가 2026-12-16에 완료됐습니다(PR khghouse/loop-harness#20, #21, 검증 대상 `9ea3bc7`). 코드 리뷰는 두 번 모두 지적 0건이었지만, 리뷰어가 `[검증 필요]`로 남긴 위험을 구현이 확인해 실제 결함(세션 만료 뒤 뒤로 가면 조회수가 오름, CB-D-015 위반)을 찾아 고쳤습니다(`bd6309e`). PR #20이 완료 기록 전에 머지돼 PR #21을 따로 열었습니다(ADR-0028로 대응).
+- 하네스 ADR은 0028까지 있습니다.
 - main은 PR로만 받습니다(ADR-0019). 적용 순서: 1) 하네스 PR 머지(khghouse/loop-harness#1, #2, 2026-12-14 완료), 2) 사용자가 main ruleset 켜기(보류), 3) CI 워크플로 PR(khghouse/loop-harness#3, 2026-12-14 완료), 4) 사용자가 `check`를 필수 상태 검사로 추가(ruleset과 함께 보류), 5) CB-US-5(PR #6, 2026-12-14 머지).
 - CB-US-5 명세 PR(khghouse/loop-harness#4)에서 CI가 실패했습니다. 계약 변경은 구현 없이 생성 코드와 컴파일이 맞지 않습니다. 그래서 명세와 구현을 기능 PR 하나에 담도록 바꿨습니다(ADR-0020). PR #4는 닫았습니다.
 - ruleset은 사용자가 미뤘습니다(2026-12-14). 켜기 전까지 GitHub가 main push를 막지 않으므로, 에이전트는 `AGENTS.md`의 "main은 PR로만 받습니다"를 지켜야 합니다.
@@ -38,6 +39,9 @@
 - PM은 이 기능에서 하지 않기로 정한 일을 `docs/specs/<project>/follow-ups.md`에 남기고, 기능을 시작할 때 관련 항목을 사용자에게 보입니다(ADR-0022). post-writing의 QC-018 4단계와 리뷰 D1은 기능 로그에만 남았습니다.
 - quickstart는 개발 DB 대신 검증 전용 DB를 씁니다(`harness/specs/feature/README.md`). post-writing 구현 세션은 개발 DB `TRUNCATE`가 권한 검사에 막혀 기존 데이터 위에서 quickstart를 돌렸습니다. 이미 끝난 세 기능의 quickstart는 개발 DB를 비우는 그대로라, 다음 PM이 그것을 베끼지 않는지 봅니다.
 - 수용 시나리오에 연결한 테스트는 시나리오의 화면 이동을 사용자 조작으로 따르고, 코드 리뷰는 이동을 주소 직접 열기로 건너뛴 테스트를 T(HIGH)로 봅니다(ADR-0026, `specs/feature/README.md`, `roles/code-review.md`). post-writing QC-003은 E2E가 `page.goto("/")`로 목록을 새로 불러와 테스트, 코드 리뷰, CI를 모두 통과했습니다. P2 코드 리뷰의 "수용 시나리오와 테스트" 표에서 봅니다.
+- 기능 PR의 draft는 구현이 아니라 PM이 완료 기록을 push하고 CI를 확인한 뒤 풉니다(ADR-0028, `integration/pr.md`). comments에서 구현이 완료 보고 때 draft를 풀어 PR #20이 QA 최종 판정과 완료 기록 없이 머지됐습니다. post-manage의 구현 완료 보고 뒤 PR이 draft인지, 머지 커밋에 완료 기록이 있는지 봅니다.
+- 공유 체크아웃에서는 커밋할 파일을 경로로 지정하고, `git add -A`와 `--amend`, `reset`을 쓰지 않습니다(`roles/README.md` 진행 기록). comments 구현이 `git add -A`로 QA의 커밋 안 된 `qa-cases.md`를 자기 커밋 `7a493ef`에 넣었고, 이어서 `--amend`로 QA 커밋 `a0d275e`를 덮었다가 되돌렸습니다.
+- 컨텍스트 사용량은 도구 기능(Claude 데스크톱 앱의 `mcp__ccd_session_mgmt__get_usage`)으로 확인합니다(루트 `AGENTS.md`). comments 구현은 이 도구로 64%를 보고 압축했지만, PM과 QA는 "볼 수 없다"며 사용자에게 물었습니다.
 - 이 저장소는 PR 방식을 씁니다(ADR-0020, `harness/integration/pr.md`). PM이 명세 단계에 기능 브랜치와 draft PR을 만들고 명세 확정 커밋을 기록하는지, 리뷰 범위가 `<명세 확정 커밋>..HEAD`인지, 기능 PR 머지 뒤 main CI가 통과하는지, 구현과 QA가 CI 통과를 확인하는지, PM이 완료 처리를 PR 안에서 하는지 봅니다.
 
 ## 남은 작업
@@ -48,7 +52,7 @@
 - `post-writing` 회고 남은 항목: PR #6에서 CI가 12번 돌았고 대부분 문서만 바꾼 커밋이었습니다. 연속 push의 이전 실행 취소는 ADR-0024로 해결했습니다. 코드 리뷰 2회차 기록은 E2E를 "프로덕션 빌드"라고 했지만 실제로는 `npm run dev`입니다(`frontend/playwright.config.ts`).
 - 통합 검증: CB-US-5로 P1 기능이 모두 끝나 처음 합니다(`roles/qa.md` "통합 검증"). PR 방식의 절차는 ADR-0023(`integration/pr.md` "통합 검증"): 기록은 `qa/p1` 문서 전용 PR, 결함은 `fix/<주제>` PR마다. main에 PR 밖 커밋이 없는지, `qa/p1` PR이 문서만인지, 수정마다 수정 base와 리뷰 범위가 남는지 봅니다. 통합 검증 중에도 기능 개발을 이어 가고, 결함 수정은 `fix-<주제>` worktree에서, 재검증은 최신 main으로 합니다(ADR-0025). worktree에서 `scripts/check.sh`를 돌리려면 세팅 작업(`compose.yaml` 프로젝트 이름 고정, `scripts/check.sh` 잠금)이 먼저 머지돼야 합니다. P1 통합 검증은 2026-12-15에 통과했습니다(PR khghouse/loop-harness#12, 머지 `1e09cb7`, 검증 대상 `837d482`). 교차 흐름 3건과 기능별 회귀 25건이 모두 통과했고 결함은 없었습니다. ADR-0025 전에 시작해 포트 3100, 8180과 `community_board_qa`를 썼습니다. ADR-0025의 세팅 작업(`compose.yaml` 프로젝트 이름 고정, `scripts/check.sh` 잠금)은 PR khghouse/loop-harness#14로 머지됐습니다(2026-12-15, `78e3b39`). 하네스 총괄 세션이 diff를 검토했고 지적은 없었습니다.
 - 스택 킷: 다음 프로젝트가 같은 기술 스택(Go, Next.js, PostgreSQL)을 쓰면 세팅을 다시 하지 않도록, 하네스와 스택 킷을 템플릿으로 떼어 내려 합니다(사용자 요청, 2026-12-15). 조사 결과 Copier가 맞습니다. 질문으로 값을 채우고, 답 파일을 나눠 한 프로젝트에 템플릿 여러 개를 적용하며, `copier update`로 템플릿 개선을 반영합니다. 순서: 1) 하네스 가이드에서 스택과 프로젝트의 값을 뺌(ADR-0027, 명령과 값은 루트 AGENTS.md "QA 실행"), 2)와 3)은 P2 기능이 끝난 뒤 합니다(사용자 결정, 2026-12-15). 샘플 하나만 보고 일찍 뽑으면 그 샘플에만 맞는 것까지 굳어지고, P2에서 스택 파일이 더 바뀔 수 있기 때문입니다. 2) 층 경계(하네스, 스택, 프로젝트)와 템플릿 변수(프로젝트 이름, Go 모듈 경로, DB 이름, 포트), 세팅 가이드의 "같은 스택이면 킷 적용" 분기를 ADR로 정함, 3) 킷을 추출하고, 기본 답으로 만든 프로젝트에서 `scripts/check.sh`를 돌리는 CI를 둠. 정하지 않은 것: 킷 도구의 버전이 낡는 문제(세팅 가이드는 "세팅할 때 최신 안정 버전"을 씀). 확인하지 못한 것: 한 프로젝트에 템플릿 여러 개를 적용하는 Copier 기능은 문서 요약으로만 봤습니다.
-- 루트 `README.md` 갱신: 세팅, 구현, QA, 코드 리뷰, 컨벤션, 아키텍처 문서, 통합 방식(`harness/integration/`), CI, 후속 일 목록, ADR-0011~0022를 반영합니다.
+- 루트 `README.md` 갱신: 시작한 이유, 준비와 기능 사이클과 통합 검증 흐름(mermaid), 지금까지의 기능, 샘플 프로젝트 빌드와 실행 방법으로 다시 썼습니다(2026-12-16, 사용자 요청). 기능이 끝날 때마다 "지금까지" 표를 고칩니다.
 - 조사 자료 이동: `reports/`, `research_notes/`를 `docs/references/research/`로 옮깁니다(ADR-0004).
 - "레퍼런스 우선" 원칙을 AGENTS.md에 넣을지 정합니다.
 - 역할별 모델 표 아티팩트(https://claude.ai/artifact/5tri4THdvTXYTgYC5XG1kb)를 지금 QA 구조(세션 하나가 케이스 작성과 검증)에 맞게 고칩니다.
