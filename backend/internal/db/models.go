@@ -8,6 +8,14 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type AdminLog struct {
+	ID        int64
+	AdminID   int64
+	Action    string
+	CommentID pgtype.Int8
+	CreatedAt pgtype.Timestamptz
+}
+
 type Comment struct {
 	ID        int64
 	PostID    int64

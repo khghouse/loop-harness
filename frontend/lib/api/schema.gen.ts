@@ -47,6 +47,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/posts/{postId}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 게시글의 댓글 전체 (오래된 순, 페이지 나눔 없음)
+         * @description 삭제된 댓글은 빠진다. 세션 쿠키는 없어도 된다. 있으면 canDelete를 그 회원 기준으로 정한다.
+         *     조회수를 올리지 않는다.
+         */
+        get: operations["listComments"];
+        put?: never;
+        /**
+         * 댓글 작성. 로그인한 회원이 작성자가 된다. 작성 뒤의 댓글 전체를 준다
+         * @description 요청의 Origin 헤더가 앱 출처(APP_ORIGIN)와 다르거나 없으면 403이다(docs ADR-0003).
+         *     본문이 올바른 JSON이면 로그인 확인, 입력값 검사, 게시글 확인 순으로 한다.
+         *     JSON으로 읽을 수 없는 본문은 로그인 확인 전에 400이다(fields 없음).
+         */
+        post: operations["createComment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/comments/{commentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * 댓글 삭제. 댓글 작성자 본인과 관리자만 할 수 있다. 삭제 뒤 그 게시글의 댓글 전체를 준다
+         * @description 요청의 Origin 헤더가 앱 출처(APP_ORIGIN)와 다르거나 없으면 403이다(docs ADR-0003).
+         *     로그인 확인, 댓글 확인, 권한 확인 순으로 한다.
+         *     영구 삭제하지 않고 삭제 시각만 남긴다(CB-FR-040). 관리자가 남의 댓글을 지우면 운영 로그를 남긴다(CB-D-024).
+         */
+        delete: operations["deleteComment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/members": {
         parameters: {
             query?: never;
@@ -136,7 +185,7 @@ export interface components {
             /** @enum {string} */
             field: "email" | "nickname" | "password" | "passwordConfirm" | "title" | "body";
             /**
-             * @description invalid는 형식, 길이, 규칙 위반(게시글 제목과 내용은 비었거나 길 때). duplicate는 이미 쓰이는 값. mismatch는 비밀번호 확인 불일치
+             * @description invalid는 형식, 길이, 규칙 위반(게시글 제목과 내용, 댓글 내용은 비었거나 길 때). duplicate는 이미 쓰이는 값. mismatch는 비밀번호 확인 불일치
              * @enum {string}
              */
             reason: "invalid" | "duplicate" | "mismatch";
@@ -145,7 +194,7 @@ export interface components {
         Error: {
             /** @description 개발용 설명. 화면에 그대로 보이지 않는다 */
             message: string;
-            /** @description 입력창별 오류. 회원가입의 400(형식, 규칙, 확인 불일치)과 409(중복), 게시글 작성의 400에서 준다. 입력창마다 하나씩 준다 */
+            /** @description 입력창별 오류. 회원가입의 400(형식, 규칙, 확인 불일치)과 409(중복), 게시글 작성과 댓글 작성의 400에서 준다. 입력창마다 하나씩 준다 */
             fields?: components["schemas"]["FieldError"][];
             /** @description 로그인 실패 뒤 잠기기 전까지 남은 횟수(1~4) */
             remainingAttempts?: number;
@@ -183,6 +232,32 @@ export interface components {
              */
             updatedAt?: string;
         };
+        Comment: {
+            /**
+             * Format: int64
+             * @description Comment.id
+             */
+            id: number;
+            /** @description 작성자의 Member.nickname */
+            authorNickname: string;
+            /** @description Comment.body. 입력한 그대로다 */
+            body: string;
+            /**
+             * Format: date-time
+             * @description Comment.createdAt
+             */
+            createdAt: string;
+            /** @description 요청한 회원이 이 댓글을 지울 수 있다(작성자 본인이거나 관리자). 로그인하지 않았으면 false */
+            canDelete: boolean;
+        };
+        CommentList: {
+            /** @description 삭제되지 않은 댓글 전체. 오래된 순(Comment.createdAt, 같으면 Comment.id 오름차순). 개수가 화면의 댓글 수다 */
+            items: components["schemas"]["Comment"][];
+        };
+        /** @description 값의 규칙은 comments data-model.md Comment.body */
+        CreateCommentRequest: {
+            body: string;
+        };
         /** @description 값의 규칙은 data-model.md Member.email, Member.nickname, "입력값 규칙" */
         SignUpRequest: {
             email: string;
@@ -209,6 +284,7 @@ export interface components {
     parameters: {
         /** @description 세션 ID (docs ADR-0003). 없거나 만료되었으면 로그인하지 않은 것이다 */
         SessionCookie: string;
+        PostId: number;
     };
     requestBodies: never;
     headers: {
@@ -334,6 +410,175 @@ export interface operations {
                 };
             };
             /** @description 없거나 삭제된 게시글 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listComments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: components["parameters"]["PostId"];
+            };
+            cookie?: {
+                /** @description 세션 ID (docs ADR-0003). 없거나 만료되었으면 로그인하지 않은 것이다 */
+                "__Host-session"?: components["parameters"]["SessionCookie"];
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 댓글 전체 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentList"];
+                };
+            };
+            /** @description postId가 정수가 아니다 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description 없거나 삭제된 게시글 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: components["parameters"]["PostId"];
+            };
+            cookie?: {
+                /** @description 세션 ID (docs ADR-0003). 없거나 만료되었으면 로그인하지 않은 것이다 */
+                "__Host-session"?: components["parameters"]["SessionCookie"];
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCommentRequest"];
+            };
+        };
+        responses: {
+            /** @description 댓글을 만들었다. 새 댓글이 들어간 그 게시글의 댓글 전체 */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentList"];
+                };
+            };
+            /** @description postId가 정수가 아니거나 입력값 오류. 입력값 오류는 fields에 field body, reason invalid를 담는다 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description 로그인하지 않았다(세션 쿠키가 없거나, 없는 세션이거나, 만료되었다) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Origin이 맞지 않는다 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description 없거나 삭제된 게시글 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                commentId: number;
+            };
+            cookie?: {
+                /** @description 세션 ID (docs ADR-0003). 없거나 만료되었으면 로그인하지 않은 것이다 */
+                "__Host-session"?: components["parameters"]["SessionCookie"];
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 댓글을 지웠다. 지운 댓글이 빠진 그 게시글의 댓글 전체 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentList"];
+                };
+            };
+            /** @description commentId가 정수가 아니다 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description 로그인하지 않았다(세션 쿠키가 없거나, 없는 세션이거나, 만료되었다) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Origin이 맞지 않거나, 댓글 작성자도 관리자도 아니다 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description 없거나 이미 삭제된 댓글, 또는 삭제된 게시글의 댓글 */
             404: {
                 headers: {
                     [name: string]: unknown;

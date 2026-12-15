@@ -60,7 +60,7 @@ func (e FieldErrorReason) Valid() bool {
 
 // Error 모든 오류 응답의 본문. message 밖의 필드는 해당하는 오류에서만 준다.
 type Error struct {
-	// Fields 입력창별 오류. 회원가입의 400(형식, 규칙, 확인 불일치)과 409(중복), 게시글 작성의 400에서 준다. 입력창마다 하나씩 준다
+	// Fields 입력창별 오류. 회원가입의 400(형식, 규칙, 확인 불일치)과 409(중복), 게시글 작성과 댓글 작성의 400에서 준다. 입력창마다 하나씩 준다
 	Fields *[]FieldError `json:"fields,omitempty"`
 
 	// LockedUntil 로그인 잠금이 풀리는 시각
@@ -77,14 +77,14 @@ type Error struct {
 type FieldError struct {
 	Field FieldErrorField `json:"field"`
 
-	// Reason invalid는 형식, 길이, 규칙 위반(게시글 제목과 내용은 비었거나 길 때). duplicate는 이미 쓰이는 값. mismatch는 비밀번호 확인 불일치
+	// Reason invalid는 형식, 길이, 규칙 위반(게시글 제목과 내용, 댓글 내용은 비었거나 길 때). duplicate는 이미 쓰이는 값. mismatch는 비밀번호 확인 불일치
 	Reason FieldErrorReason `json:"reason"`
 }
 
 // FieldErrorField defines model for FieldError.Field.
 type FieldErrorField string
 
-// FieldErrorReason invalid는 형식, 길이, 규칙 위반(게시글 제목과 내용은 비었거나 길 때). duplicate는 이미 쓰이는 값. mismatch는 비밀번호 확인 불일치
+// FieldErrorReason invalid는 형식, 길이, 규칙 위반(게시글 제목과 내용, 댓글 내용은 비었거나 길 때). duplicate는 이미 쓰이는 값. mismatch는 비밀번호 확인 불일치
 type FieldErrorReason string
 
 // Me 로그인한 회원

@@ -7,6 +7,8 @@
 | 역할 | 세션 이름 | 세션 ID | 시작일 | 상태 |
 |---|---|---|---|---|
 | PM | PM comments | local_39af6301-e3d2-45cd-bc49-2e40d7772493 | 2026-12-15 | 진행 중 |
+| 구현 | 구현 comments | local_2b304311-c27d-49ae-9553-740c54c4b50f | 2026-12-15 | 진행 중 |
+| QA | QA comments | local_00324c00-bb9b-44f8-8e56-d61d65bb4644 | 2026-12-15 | 진행 중 |
 
 ## 로그
 
@@ -31,3 +33,5 @@
 - 2026-12-15 [리뷰 처리] 명세 리뷰 2회차 / CRITICAL 0, HIGH 0, MEDIUM 2, LOW 0, Q 1. 종료 조건 충족 / C1(응답별 화면 동작 일부에 검증 없음) 부분 수용: 삭제 중 401, 등록과 삭제의 500(`page.route`), 정수가 아닌 `postId`의 400을 T005, T006, T012에 더함. 403, 404 등록 응답은 500과 같은 처리라 따로 두지 않음. 게시글을 읽은 뒤 댓글 API가 404인 경우는 재현이 어려워 테스트하지 않고 T009 메모로 남김. B1(뒤로 가기로 돌아온 상세의 댓글 상태 미정) 수용: 떠나기 전 상태이고 조회수 그대로로 plan.md 3절 "목록의 댓글 수"에 정하고 T006에 단언 추가. Q1은 사용자 결정으로 해소. "구현 시 확인" 3건(클라이언트 캐시, 제목 포커스, 전각 공백)을 T009, T015, T008 메모로 옮김 / plan.md, tasks.md / PM
 - 2026-12-15 [상태 변경] 명세 리뷰 종료, draft PR https://github.com/khghouse/loop-harness/pull/20 생성. 사용자 명세 검토 요청 / PM
 - 2026-12-15 [결정] 사용자 / 명세 확정. 명세 확정 커밋 6d5eee48150fa6828ad1acfec3c0db08369668f6 / plan.md / PM
+- 2026-12-15 [상태 변경] 구현 시작. 기능 브랜치 `feature/comments`, PR https://github.com/khghouse/loop-harness/pull/20, 명세 확정 커밋 6d5eee4 확인. 출발 상태의 `scripts/check.sh`는 Docker 데몬이 꺼져 있어 실패했고, 켠 뒤에는 "생성 코드가 원본과 맞는지 확인"에서 exit 1(PM이 고친 계약을 아직 생성하지 않음, T001 대상) / 구현
+- 2026-12-15 [상태 변경] 1, 2단계(T001~T004) 완료. `go generate ./...`, `npm run generate:api`, `go vet ./...` 통과, `schema.gen.ts`에 `listComments` 등 10건. 마이그레이션 00003 goose `up`, `down`, `up` 통과(테스트 DB). 체크포인트 `scripts/check.sh` exit 0(백엔드 테스트 통과, Vitest 58 passed, E2E 34 passed) / 구현

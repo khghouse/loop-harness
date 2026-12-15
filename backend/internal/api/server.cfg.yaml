@@ -10,3 +10,4 @@ import-mapping:
   ./common.yaml: "-"
   ./members.yaml: "-"
   ./sessions.yaml: "-"
+  ./comments.yaml: "-"
