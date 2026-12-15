@@ -61,16 +61,15 @@
 1. 구현 역할의 완료 보고에서 검증 대상 커밋과 그 커밋의 `scripts/check.sh` 결과(exit 0)를 확인합니다. PR 방식이면 그 커밋이 기능 브랜치에 push되었고 CI가 통과했는지도 확인합니다(`harness/integration/pr.md` "검증 대상"). 없거나 실패면 검증하지 않고 구현 역할에 돌려보냅니다. QA는 `scripts/check.sh`를 다시 돌리지 않습니다. E2E 포트와 E2E DB를 구현 역할과 함께 써서, 동시에 돌리면 서로 깨집니다.
 2. 검증 대상 커밋으로 검증용 worktree를 만들고 앱을 띄웁니다. 구현 역할의 작업과 섞이지 않게 폴더, 포트, DB를 모두 따로 씁니다.
    - worktree: `git worktree add --detach .claude/worktrees/qa-<feature> <커밋>`. 다시 검증할 때는 `git -C .claude/worktrees/qa-<feature> checkout --detach <새 커밋>`.
-   - 의존성: worktree의 `frontend`에서 `npm ci`.
-   - DB: `community_board_qa`. 없으면 `docker compose exec -T db createdb -U community_board community_board_qa`로 만들고, worktree의 `backend`에서 `go tool -modfile=tools.mod goose -dir db/migrations postgres <QA DB URL> up`. 데이터 준비는 `quickstart.md`를 따르되 DB만 QA DB로 바꿉니다.
-   - 포트: 백엔드 8180(`DATABASE_URL=<QA DB URL> PORT=8180 APP_ORIGIN=http://localhost:3100 go run ./cmd/server`), 프론트엔드 3100(`API_ORIGIN=http://localhost:8180 npm run dev -- --port 3100`). 포트를 바꾸면 `APP_ORIGIN`도 바꿉니다. 다르면 POST가 403이 됩니다.
+   - 의존성 설치, QA DB 만들기, 앱 띄우기는 루트 `AGENTS.md`의 "QA 실행"을 따릅니다. 포트와 DB는 그 절의 "기능 QA" 행을 씁니다(ADR-0027).
+   - 데이터 준비는 `quickstart.md`를 따르되 DB만 QA DB로 바꿉니다.
 3. 브라우저 도구로 케이스를 하나씩 실행합니다. 케이스마다 통과, 실패, 미확인을 적고, 실패에는 스크린샷이나 응답을 붙입니다.
 4. 케이스 밖으로 탐색합니다. 경계값, 뒤로 가기, 새로고침, 주소 직접 입력, 빈 상태를 봅니다.
 5. 결과를 `qa-cases.md`의 결과 표와 `progress.md` 로그에 남기고, 구현 역할과 PM에게 알립니다. 결과에 검증한 커밋 해시를 적습니다.
 
 **재검증:** 결함 수정 보고를 받으면 1, 2단계를 거친 뒤 3단계 대신 다음 순서로 검증합니다(ADR-0021).
 1. **확인 테스트:** 실패했던 케이스를 모두 다시 실행합니다.
-2. **영향 분석:** `git diff --stat <이전 검증 커밋>..<새 커밋>`으로 바뀐 파일을 보고, 그 파일이 관여하는 케이스를 고릅니다. 공통 부분(레이아웃, `proxy.ts`, API 클라이언트, 마이그레이션, 계약)이 바뀌었으면 모든 케이스를 고릅니다.
+2. **영향 분석:** `git diff --stat <이전 검증 커밋>..<새 커밋>`으로 바뀐 파일을 보고, 그 파일이 관여하는 케이스를 고릅니다. 공통 부분(레이아웃, 요청 미들웨어, API 클라이언트, 마이그레이션, 계약)이 바뀌었으면 모든 케이스를 고릅니다.
 3. **회귀 테스트:** 고른 케이스를 다시 실행합니다. 나머지는 이전 회차 결과를 쓰고, 결과 표의 회차에 그 결과를 얻은 회차와 커밋을 적습니다.
 4. 로그에 바뀐 파일, 다시 실행한 케이스, 이전 결과를 쓴 케이스를 남깁니다.
 
@@ -106,7 +105,7 @@
   - 사용자 흐름도(`../assets/`)를 따라 기능을 가로지르는 흐름. 예: 가입 → 글쓰기 → 목록 → 상세 → 댓글
   - 완료한 기능들의 `qa-cases.md` 중 수용 시나리오 케이스를 다시 실행합니다
 - **위치:** `docs/specs/<project>/qa/integration.md`. 서식은 `qa-cases.md`와 같고, 흐름마다 지나가는 시나리오 ID를 적습니다.
-- **실행 환경:** 기능 QA와 동시에 앱을 띄울 수 있으므로 포트와 DB를 따로 씁니다. 백엔드 8280, 프론트엔드 3200(`APP_ORIGIN=http://localhost:3200`), DB `community_board_qa_<묶음>`. 만드는 방법은 "검증 루프" 2단계와 같습니다(ADR-0025).
+- **실행 환경:** 기능 QA와 동시에 앱을 띄울 수 있으므로 포트와 DB를 따로 씁니다. 루트 `AGENTS.md` "QA 실행"의 "통합 검증 QA" 행을 씁니다. 만드는 방법은 "검증 루프" 2단계와 같습니다(ADR-0025, ADR-0027).
 - **브랜치와 기록 위치:** 통합 방식의 "통합 검증"을 따릅니다. 기능 검증과 달리 통합 검증에는 PM이 없으므로, 완료 보고와 결정 요청은 사용자에게 합니다.
 - **결함:** `qa/progress.md`에 `[이슈]`로 남기고, 원인으로 보이는 기능과 함께 사용자에게 보고합니다. 사용자가 구현 세션을 열어 고칩니다. 고치지 않기로 정한 결함은 `follow-ups.md`에 남깁니다(ADR-0022).
 - **역할 분담:** 회귀의 1차 방어선은 `scripts/check.sh`의 자동 테스트입니다. 통합 검증은 자동 테스트가 다루지 않는, 사용자가 실제로 이어서 쓰는 흐름을 맡습니다. 통합 검증에서 찾은 결함도 재현 테스트로 남겨 자동 테스트에 더합니다.
@@ -125,14 +124,13 @@
 
 브라우저는 프로젝트에 설치된 Playwright의 CLI로 조작합니다. 셸이 있는 모든 에이전트에서 같은 명령을 씁니다.
 
-- 명령: `frontend/`에서 `npx playwright cli <명령>`. 버전의 원본은 `frontend/package.json`입니다.
-- 사용법: 처음 쓰기 전에 `frontend/node_modules/playwright-core/lib/tools/skills/playwright-cli/SKILL.md`를 읽습니다. 이 파일을 다른 곳에 복사하지 않습니다. Playwright를 올리면 내용이 어긋납니다.
+- 명령과 사용법 문서의 위치는 루트 `AGENTS.md`의 "QA 실행"에 있습니다. 사용법 문서는 처음 쓰기 전에 읽고, 다른 곳에 복사하지 않습니다. Playwright를 올리면 내용이 어긋납니다.
 - 세션: `-s=qa`를 붙입니다. 구현 역할의 E2E와 브라우저를 섞지 않습니다.
 - CLI로 할 수 없는 탐색이 생기면 Playwright MCP를 쓸지 PM에게 올립니다.
 
 디자인 시안은 파일로 직접 열면 스크립트가 막혀 보이지 않습니다. 시안 폴더를 로컬 웹 서버로 띄워 같은 브라우저 도구로 엽니다.
 
-- 명령: `python3 -I -m http.server 8765 --bind 127.0.0.1 --directory docs/references/design/<project>`. 앱 포트(개발 3000, 8080, QA 3100, 8180, E2E 13000, 18080)와 겹치지 않는 포트를 씁니다.
+- 명령: `python3 -I -m http.server 8765 --bind 127.0.0.1 --directory docs/references/design/<project>`. 루트 `AGENTS.md` "QA 실행"의 포트와 겹치지 않는 포트를 씁니다.
 - 서버를 띄우는 명령이 도구의 권한 설정에서 막히면 사용자에게 허락을 받습니다. 권한 설정을 스스로 바꾸지 않습니다.
 - 검증이 끝나면 서버를 내립니다.
 
@@ -148,4 +146,4 @@
 - [Next.js, isolatedDevBuild](https://nextjs.org/docs/app/api-reference/config/next-config-js/isolatedDevBuild), [Next.js 16.2](https://nextjs.org/blog/next-16-2-ai): `next dev`는 폴더마다 잠금 파일을 두어 같은 폴더에 두 번째 개발 서버를 띄우지 못합니다
 - [ISTQB CTFL v4.0.1](https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf) 2.2.3절: 확인 테스트(실패했던 테스트 재실행)와 회귀 테스트, 회귀 범위는 영향 분석으로 정하고 회귀는 자동화해 CI에 넣음(ADR-0021)
 - PR 방식의 검증 대상 확인은 ADR-0020과 `harness/integration/pr.md`를 따릅니다
-- 이 하네스의 판단: 재검증에서 공통 부분이 바뀌면 모든 케이스를 다시 실행하는 것과 그 목록, QA 포트(3100, 8180)와 QA DB, QA가 `scripts/check.sh`를 다시 돌리지 않는 것, 기능마다 QA 세션 하나, 케이스를 명세 확정 직후에 씀, 기능 검증은 기능 단위로 한 번, 차단 결함 기준, 결함을 재현 테스트로 남김, 세 번 넘으면 PM, 통합 검증의 시점(우선순위 묶음 완료와 릴리스 전)과 위치
+- 이 하네스의 판단: 재검증에서 공통 부분이 바뀌면 모든 케이스를 다시 실행하는 것과 그 목록, QA 전용 포트와 DB, QA가 `scripts/check.sh`를 다시 돌리지 않는 것, 기능마다 QA 세션 하나, 케이스를 명세 확정 직후에 씀, 기능 검증은 기능 단위로 한 번, 차단 결함 기준, 결함을 재현 테스트로 남김, 세 번 넘으면 PM, 통합 검증의 시점(우선순위 묶음 완료와 릴리스 전)과 위치

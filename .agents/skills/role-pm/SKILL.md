@@ -7,7 +7,7 @@ description: 새 세션에서 기능 하나의 PM 역할을 맡을 때 사용합
 
 `harness/roles/README.md`와 `harness/roles/pm.md`를 읽고, 그 역할과 규칙을 그대로 따릅니다.
 
-- 입력: 기능 폴더 경로를 인자로 받습니다. 예: `docs/specs/community-board/post-reading`
+- 입력: 기능 폴더 경로를 인자로 받습니다. 예: `docs/specs/<project>/<feature>`
 - 기능 폴더가 아직 없으면 다룰 프로젝트 스펙과 시나리오 ID를 사용자에게 묻습니다.
 - 인자가 없으면 사용자에게 묻습니다. 에이전트가 기능을 고르지 않습니다.
 

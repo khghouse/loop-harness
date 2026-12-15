@@ -20,3 +20,20 @@
 - Go 개발 도구(sqlc, goose, oapi-codegen, golangci-lint)는 `backend/`에서 `go tool -modfile=tools.mod <도구>`로 실행합니다.
 - 부분 검증: 백엔드 `cd backend && go tool -modfile=tools.mod golangci-lint run ./... && DATABASE_URL=postgres://community_board:community_board@localhost:5432/community_board_test go test -count=1 ./...`(테스트 DB를 쓰므로 캐시를 끕니다), 프론트엔드 `cd frontend && npm run lint && npm test`, E2E `cd frontend && npx playwright test`.
 - 실행: 백엔드 `cd backend && DATABASE_URL=postgres://community_board:community_board@localhost:5432/community_board go run ./cmd/server`(8080), 프론트엔드 `cd frontend && npm run dev`(3000, `/api`를 8080으로 넘깁니다).
+
+## QA 실행
+
+QA 역할이 검증용 worktree에서 앱을 띄울 때 씁니다(`harness/roles/qa.md`, harness ADR-0027). 구현 역할의 개발 서버, E2E와 겹치지 않게 포트와 DB를 따로 씁니다.
+
+| 용도 | 백엔드 | 프론트엔드 | DB |
+|---|---|---|---|
+| 개발 | 8080 | 3000 | `community_board` |
+| E2E(`scripts/check.sh`) | 18080 | 13000 | `community_board_e2e` |
+| 기능 QA | 8180 | 3100 | `community_board_qa` |
+| 통합 검증 QA | 8280 | 3200 | `community_board_qa_<묶음>` |
+
+- 의존성: worktree의 `frontend`에서 `npm ci`.
+- QA DB: 없으면 `docker compose exec -T db createdb -U community_board <DB>`로 만들고, worktree의 `backend`에서 `go tool -modfile=tools.mod goose -dir db/migrations postgres <DB URL> up`. DB URL은 `postgres://community_board:community_board@localhost:5432/<DB>`.
+- 앱: 백엔드 `DATABASE_URL=<DB URL> PORT=<백엔드 포트> APP_ORIGIN=http://localhost:<프론트엔드 포트> go run ./cmd/server`, 프론트엔드 `API_ORIGIN=http://localhost:<백엔드 포트> npm run dev -- --port <프론트엔드 포트>`. `APP_ORIGIN`이 프론트엔드 주소와 다르면 POST가 403이 됩니다.
+- 브라우저: `frontend/`에서 `npx playwright cli -s=qa <명령>`. 사용법은 `frontend/node_modules/playwright-core/lib/tools/skills/playwright-cli/SKILL.md`.
+- 디자인 시안 서버는 위 포트와 겹치지 않는 8765를 씁니다.
