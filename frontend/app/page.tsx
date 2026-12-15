@@ -7,6 +7,7 @@ import type { components } from "@/lib/api/schema.gen";
 import { formatListDate } from "@/lib/format";
 import { parsePage } from "@/lib/params";
 
+import { CommentCount, CommentCountReset } from "./comment-count";
 import { Pagination } from "./pagination";
 
 type PostSummary = components["schemas"]["PostSummary"];
@@ -19,6 +20,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main className="mx-auto flex max-w-content flex-col gap-5 px-10 pt-8 pb-14">
       <h1 className="sr-only">게시글 목록</h1>
+      <CommentCountReset />
       {/* 시안의 정렬 줄 오른쪽 자리다. 방문자는 proxy가 로그인 화면으로 보낸다(post-writing plan.md 3절 "글쓰기 버튼"). */}
       <div className="flex justify-end">
         <Link
@@ -115,14 +117,7 @@ function PostTable({ caption, items, children }: { caption: string; items?: Post
                     <Link href={`/posts/${post.id}`} prefetch={false} className="min-w-0 truncate text-ink no-underline hover:text-primary-hover">
                       {post.title}
                     </Link>
-                    {post.commentCount > 0 && (
-                      <>
-                        <span aria-hidden="true" className="shrink-0 text-sm font-bold text-primary">
-                          [{post.commentCount}]
-                        </span>
-                        <span className="sr-only">댓글 {post.commentCount}개</span>
-                      </>
-                    )}
+                    <CommentCount postId={post.id} count={post.commentCount} />
                   </div>
                 </td>
                 <td className={`${tdClass} truncate`}>{post.authorNickname}</td>
