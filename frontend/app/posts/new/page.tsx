@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { PostForm } from "./post-form";
+import { PostForm } from "@/app/_components/post-form";
 
 export const metadata: Metadata = {
   title: "글 작성",
@@ -11,7 +11,7 @@ export default function NewPostPage() {
   return (
     <main className="mx-auto flex max-w-reading flex-col gap-5 px-10 pt-8 pb-14">
       <h1 className="m-0 text-2xl font-bold">글 작성</h1>
-      <PostForm />
+      <PostForm submitLabel="등록" cancelHref="/" loginPath="/login?next=%2Fposts%2Fnew" />
     </main>
   );
 }

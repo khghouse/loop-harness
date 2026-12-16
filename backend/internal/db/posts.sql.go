@@ -43,6 +43,56 @@ func (q *Queries) CreatePost(ctx context.Context, arg CreatePostParams) (int64, 
 	return id, err
 }
 
+const deletePost = `-- name: DeletePost :one
+WITH deleted AS (
+  UPDATE posts SET deleted_at = now()
+  WHERE posts.id = $1 AND posts.deleted_at IS NULL
+  RETURNING posts.id, posts.deleted_at
+), deleted_comments AS (
+  UPDATE comments SET deleted_at = d.deleted_at
+  FROM deleted d
+  WHERE comments.post_id = d.id AND comments.deleted_at IS NULL
+), logged AS (
+  INSERT INTO admin_logs (admin_id, action, post_id)
+  SELECT $2, 'delete_post', d.id FROM deleted d
+  WHERE $3::boolean
+)
+SELECT count(*) FROM deleted
+`
+
+type DeletePostParams struct {
+	PostID  int64
+	AdminID int64
+	Log     bool
+}
+
+// 삭제되지 않은 게시글에 deleted_at을 기록하고, 그 게시글의 게시됨 댓글에 같은 시각을 기록한다(data-model.md Post "상태 전이").
+// log면 지운 행에 대해서만 운영 로그 delete_post 한 행을 넣는다. 한 문장이라 모두 되거나 모두 안 된다. 지운 게시글 행 수를 돌려준다.
+func (q *Queries) DeletePost(ctx context.Context, arg DeletePostParams) (int64, error) {
+	row := q.db.QueryRow(ctx, deletePost, arg.PostID, arg.AdminID, arg.Log)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const getPostForAuthor = `-- name: GetPostForAuthor :one
+SELECT author_id, title, body FROM posts WHERE id = $1 AND deleted_at IS NULL
+`
+
+type GetPostForAuthorRow struct {
+	AuthorID int64
+	Title    string
+	Body     string
+}
+
+// 삭제되지 않은 게시글의 작성자와 제목, 내용을 읽는다. 수정, 삭제 권한 확인과 수정 화면의 처음 값에 쓴다. 조회수를 올리지 않는다.
+func (q *Queries) GetPostForAuthor(ctx context.Context, id int64) (GetPostForAuthorRow, error) {
+	row := q.db.QueryRow(ctx, getPostForAuthor, id)
+	var i GetPostForAuthorRow
+	err := row.Scan(&i.AuthorID, &i.Title, &i.Body)
+	return i, err
+}
+
 const listPosts = `-- name: ListPosts :many
 SELECT
     p.id,
@@ -100,16 +150,38 @@ func (q *Queries) ListPosts(ctx context.Context, arg ListPostsParams) ([]ListPos
 	return items, nil
 }
 
+const updatePost = `-- name: UpdatePost :execrows
+UPDATE posts
+SET title = $1, body = $2, updated_at = now()
+WHERE id = $3 AND deleted_at IS NULL
+`
+
+type UpdatePostParams struct {
+	Title string
+	Body  string
+	ID    int64
+}
+
+// 삭제되지 않은 게시글의 제목과 내용을 바꾸고 수정 시각을 기록한다. 값이 같아도 기록한다. 바뀐 행 수를 돌려준다.
+func (q *Queries) UpdatePost(ctx context.Context, arg UpdatePostParams) (int64, error) {
+	result, err := q.db.Exec(ctx, updatePost, arg.Title, arg.Body, arg.ID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const viewPost = `-- name: ViewPost :one
 UPDATE posts p
 SET view_count = p.view_count + 1
 FROM members m
 WHERE p.id = $1 AND p.deleted_at IS NULL AND m.id = p.author_id
-RETURNING p.id, p.title, p.body, m.nickname AS author_nickname, p.created_at, p.updated_at, p.view_count
+RETURNING p.id, p.author_id, p.title, p.body, m.nickname AS author_nickname, p.created_at, p.updated_at, p.view_count
 `
 
 type ViewPostRow struct {
 	ID             int64
+	AuthorID       int64
 	Title          string
 	Body           string
 	AuthorNickname string
@@ -124,6 +196,7 @@ func (q *Queries) ViewPost(ctx context.Context, id int64) (ViewPostRow, error) {
 	var i ViewPostRow
 	err := row.Scan(
 		&i.ID,
+		&i.AuthorID,
 		&i.Title,
 		&i.Body,
 		&i.AuthorNickname,

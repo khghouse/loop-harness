@@ -526,3 +526,485 @@ func TestCreatePost_Unauthenticated(t *testing.T) {
 		t.Errorf("posts count after rejected CreatePost = %d, want 0", n)
 	}
 }
+
+// postPath는 게시글 상세, 수정, 삭제 경로다.
+func postPath(id int64) string {
+	return fmt.Sprintf("/posts/%d", id)
+}
+
+// getPostAs는 sessionID(비어 있으면 쿠키 없음)로 상세를 읽고 상태 코드와 상세를 돌려준다.
+func getPostAs(t *testing.T, ts *httptest.Server, id int64, sessionID string) (int, api.PostDetail) {
+	t.Helper()
+	var got api.PostDetail
+	res := send(t, ts, http.MethodGet, postPath(id), nil, "", sessionID, &got)
+	return res.StatusCode, got
+}
+
+// managedPosts는 게시글 관리 테스트의 데이터다. 회원 A, B와 관리자, A의 글과 관리자의 글.
+type managedPosts struct {
+	aID, adminID                     int64
+	aSession, bSession, adminSession string
+	expiredSession                   string
+	aPost, adminPost                 int64
+}
+
+func seedManagedPosts(t *testing.T, pool *pgxpool.Pool) managedPosts {
+	t.Helper()
+	var m managedPosts
+	m.aID, m.aSession = loggedIn(t, pool, "회원A")
+	_, m.bSession = loggedIn(t, pool, "회원B")
+	m.adminID, m.adminSession = loggedInAdmin(t, pool, "관리자")
+	m.expiredSession = testdb.InsertSession(t, pool, m.aID, time.Now().Add(-time.Second))
+	m.aPost = testdb.InsertPost(t, pool, testdb.Post{AuthorID: m.aID, Title: "A의 글", Body: "A의 본문", ViewCount: 3, CreatedAt: baseTime})
+	m.adminPost = testdb.InsertPost(t, pool, testdb.Post{AuthorID: m.adminID, Title: "관리자의 글", Body: "관리자의 본문", CreatedAt: baseTime})
+	return m
+}
+
+func TestGetPost_Permissions(t *testing.T) {
+	ts, pool := newTestServer(t)
+	m := seedManagedPosts(t, pool)
+
+	tests := []struct {
+		name                 string
+		postID               int64
+		sessionID            string
+		wantEdit, wantDelete bool
+	}{
+		{"author", m.aPost, m.aSession, true, true},
+		{"other member", m.aPost, m.bSession, false, false},
+		{"admin, other's post", m.aPost, m.adminSession, false, true},
+		{"admin, own post", m.adminPost, m.adminSession, true, true},
+		{"no cookie", m.aPost, "", false, false},
+		{"expired session", m.aPost, m.expiredSession, false, false},
+	}
+	for _, tt := range tests {
+		before := testdb.ViewCount(t, pool, tt.postID)
+		code, got := getPostAs(t, ts, tt.postID, tt.sessionID)
+		if code != http.StatusOK {
+			t.Errorf("GetPost(%s) status = %d, want %d", tt.name, code, http.StatusOK)
+			continue
+		}
+		if got.CanEdit != tt.wantEdit || got.CanDelete != tt.wantDelete {
+			t.Errorf("GetPost(%s) canEdit, canDelete = %v, %v, want %v, %v", tt.name, got.CanEdit, got.CanDelete, tt.wantEdit, tt.wantDelete)
+		}
+		if got.ViewCount != before+1 {
+			t.Errorf("GetPost(%s) viewCount = %d, want %d", tt.name, got.ViewCount, before+1)
+		}
+	}
+}
+
+// getPostForEdit는 sessionID로 수정용 읽기를 하고 응답을 돌려준다. out에 본문을 읽는다.
+func getPostForEdit(t *testing.T, ts *httptest.Server, path, sessionID string, out any) int {
+	t.Helper()
+	return send(t, ts, http.MethodGet, path+"/edit", nil, "", sessionID, out).StatusCode
+}
+
+func TestGetPostForEdit_Author(t *testing.T) {
+	ts, pool := newTestServer(t)
+	m := seedManagedPosts(t, pool)
+
+	tests := []struct {
+		name      string
+		postID    int64
+		sessionID string
+		want      api.PostEditSource
+	}{
+		{"author", m.aPost, m.aSession, api.PostEditSource{Title: "A의 글", Body: "A의 본문"}},
+		// 관리자도 자기 글은 회원과 같다(CB-D-004).
+		{"admin, own post", m.adminPost, m.adminSession, api.PostEditSource{Title: "관리자의 글", Body: "관리자의 본문"}},
+	}
+	for _, tt := range tests {
+		before := testdb.ViewCount(t, pool, tt.postID)
+		var got api.PostEditSource
+		if code := getPostForEdit(t, ts, postPath(tt.postID), tt.sessionID, &got); code != http.StatusOK {
+			t.Errorf("GetPostForEdit(%s) status = %d, want %d", tt.name, code, http.StatusOK)
+			continue
+		}
+		if got != tt.want {
+			t.Errorf("GetPostForEdit(%s) = %+v, want %+v", tt.name, got, tt.want)
+		}
+		if n := testdb.ViewCount(t, pool, tt.postID); n != before {
+			t.Errorf("GetPostForEdit(%s) view_count = %d, want %d (unchanged)", tt.name, n, before)
+		}
+	}
+}
+
+func TestGetPostForEdit_Forbidden(t *testing.T) {
+	ts, pool := newTestServer(t)
+	m := seedManagedPosts(t, pool)
+	deleted := time.Now()
+	deletedPost := testdb.InsertPost(t, pool, testdb.Post{AuthorID: m.aID, Title: "삭제된 글", Body: "본문", DeletedAt: &deleted})
+
+	tests := []struct {
+		name      string
+		path      string
+		sessionID string
+		want      int
+	}{
+		{"other member", postPath(m.aPost), m.bSession, http.StatusForbidden},
+		{"admin, other's post", postPath(m.aPost), m.adminSession, http.StatusForbidden},
+		{"no cookie", postPath(m.aPost), "", http.StatusUnauthorized},
+		{"expired session", postPath(m.aPost), m.expiredSession, http.StatusUnauthorized},
+		{"no post", postPath(9999), m.aSession, http.StatusNotFound},
+		{"deleted post", postPath(deletedPost), m.aSession, http.StatusNotFound},
+		{"non-integer id", "/posts/abc", m.aSession, http.StatusBadRequest},
+	}
+	for _, tt := range tests {
+		var e api.Error
+		if code := getPostForEdit(t, ts, tt.path, tt.sessionID, &e); code != tt.want || e.Message == "" {
+			t.Errorf("GetPostForEdit(%s) status = %d, want %d with Error", tt.name, code, tt.want)
+		}
+	}
+}
+
+// updatePost는 sessionID와 origin으로 게시글을 수정하고 응답을 돌려준다. 오류면 out에 Error를 읽는다.
+func updatePost(t *testing.T, ts *httptest.Server, path string, body any, origin, sessionID string, out *api.Error) *http.Response {
+	t.Helper()
+	var o any
+	if out != nil {
+		o = out
+	}
+	return send(t, ts, http.MethodPut, path, body, origin, sessionID, o)
+}
+
+func TestUpdatePost_Success(t *testing.T) {
+	ts, pool := newTestServer(t)
+	m := seedManagedPosts(t, pool)
+	before := testdb.ReadPost(t, pool, m.aPost)
+
+	req := api.UpdatePostRequest{Title: "  새 제목  ", Body: "\n 첫 줄\n둘째 줄 "}
+	if res := updatePost(t, ts, postPath(m.aPost), req, testOrigin, m.aSession, nil); res.StatusCode != http.StatusNoContent {
+		t.Fatalf("UpdatePost() status = %d, want %d", res.StatusCode, http.StatusNoContent)
+	}
+	got := testdb.ReadPost(t, pool, m.aPost)
+	if got.Title != "새 제목" || got.Body != req.Body {
+		t.Errorf("UpdatePost() stored title %q body %q, want %q %q", got.Title, got.Body, "새 제목", req.Body)
+	}
+	if got.UpdatedAt == nil {
+		t.Errorf("UpdatePost() stored updated_at = nil, want set")
+	}
+	if got.AuthorID != before.AuthorID || !got.CreatedAt.Equal(before.CreatedAt) || got.ViewCount != before.ViewCount || got.DeletedAt != nil {
+		t.Errorf("UpdatePost() stored %+v, want author, created_at, view_count of %+v and not deleted", got, before)
+	}
+
+	code, detail := getPostAs(t, ts, m.aPost, "")
+	if code != http.StatusOK || detail.Title != "새 제목" || detail.Body != req.Body || detail.UpdatedAt == nil || !detail.UpdatedAt.Equal(*got.UpdatedAt) {
+		t.Errorf("GetPost() after update = %d %+v, want new title, body and updatedAt %v", code, detail, got.UpdatedAt)
+	}
+
+	// 같은 값으로 다시 저장해도 수정 시각을 기록한다(사용자 결정, data-model.md Post.updatedAt).
+	first := *got.UpdatedAt
+	if res := updatePost(t, ts, postPath(m.aPost), api.UpdatePostRequest{Title: "새 제목", Body: req.Body}, testOrigin, m.aSession, nil); res.StatusCode != http.StatusNoContent {
+		t.Fatalf("UpdatePost(same values) status = %d, want %d", res.StatusCode, http.StatusNoContent)
+	}
+	if again := testdb.ReadPost(t, pool, m.aPost); again.UpdatedAt == nil || !again.UpdatedAt.After(first) {
+		t.Errorf("UpdatePost(same values) updated_at = %v, want after %v", again.UpdatedAt, first)
+	}
+
+	tests := []struct {
+		name      string
+		postID    int64
+		sessionID string
+		body      api.UpdatePostRequest
+	}{
+		{"title 50 chars", m.aPost, m.aSession, api.UpdatePostRequest{Title: strings.Repeat("가", 50), Body: "본문"}},
+		// 코드 포인트 5,000, UTF-16 길이는 더 길다.
+		{"emoji body 5000 code points", m.aPost, m.aSession, api.UpdatePostRequest{Title: "제목", Body: strings.Repeat("🏔", 2500) + strings.Repeat("가", 2500)}},
+		// 관리자도 자기 글은 수정한다(CB-D-004).
+		{"admin, own post", m.adminPost, m.adminSession, api.UpdatePostRequest{Title: "관리자 새 제목", Body: "관리자 새 본문"}},
+	}
+	for _, tt := range tests {
+		if res := updatePost(t, ts, postPath(tt.postID), tt.body, testOrigin, tt.sessionID, nil); res.StatusCode != http.StatusNoContent {
+			t.Errorf("UpdatePost(%s) status = %d, want %d", tt.name, res.StatusCode, http.StatusNoContent)
+			continue
+		}
+		if got := testdb.ReadPost(t, pool, tt.postID); got.Title != tt.body.Title || got.Body != tt.body.Body {
+			t.Errorf("UpdatePost(%s) stored title %q body len %d, want as sent", tt.name, got.Title, len(got.Body))
+		}
+	}
+}
+
+func TestUpdatePost_InvalidInput(t *testing.T) {
+	ts, pool := newTestServer(t)
+	m := seedManagedPosts(t, pool)
+	before := testdb.ReadPost(t, pool, m.aPost)
+
+	title, body := api.Title, api.Body
+	tests := []struct {
+		name string
+		body any
+		want []api.FieldErrorField
+	}{
+		{"empty title", api.UpdatePostRequest{Title: "", Body: "본문"}, []api.FieldErrorField{title}},
+		{"spaces title", api.UpdatePostRequest{Title: "  ", Body: "본문"}, []api.FieldErrorField{title}},
+		{"ideographic space title", api.UpdatePostRequest{Title: "　", Body: "본문"}, []api.FieldErrorField{title}},
+		{"title 51 chars", api.UpdatePostRequest{Title: strings.Repeat("가", 51), Body: "본문"}, []api.FieldErrorField{title}},
+		{"spaces body", api.UpdatePostRequest{Title: "제목", Body: " \n "}, []api.FieldErrorField{body}},
+		{"ideographic space body", api.UpdatePostRequest{Title: "제목", Body: "　"}, []api.FieldErrorField{body}},
+		{"body 5001 chars", api.UpdatePostRequest{Title: "제목", Body: strings.Repeat("가", 5001)}, []api.FieldErrorField{body}},
+		{"both invalid", api.UpdatePostRequest{Title: " ", Body: ""}, []api.FieldErrorField{title, body}},
+	}
+	for _, tt := range tests {
+		var e api.Error
+		res := updatePost(t, ts, postPath(m.aPost), tt.body, testOrigin, m.aSession, &e)
+		if res.StatusCode != http.StatusBadRequest {
+			t.Errorf("UpdatePost(%s) status = %d, want %d", tt.name, res.StatusCode, http.StatusBadRequest)
+			continue
+		}
+		var got []api.FieldErrorField
+		for _, f := range fieldsOf(e) {
+			if f.Reason != api.Invalid {
+				t.Errorf("UpdatePost(%s) field %s reason = %s, want %s", tt.name, f.Field, f.Reason, api.Invalid)
+			}
+			got = append(got, f.Field)
+		}
+		if !slices.Equal(got, tt.want) {
+			t.Errorf("UpdatePost(%s) fields = %v, want %v", tt.name, got, tt.want)
+		}
+	}
+	if got := testdb.ReadPost(t, pool, m.aPost); !samePost(got, before) {
+		t.Errorf("post after invalid UpdatePost = %+v, want unchanged %+v", got, before)
+	}
+}
+
+func TestUpdatePost_Forbidden(t *testing.T) {
+	ts, pool := newTestServer(t)
+	m := seedManagedPosts(t, pool)
+	before := testdb.ReadPost(t, pool, m.aPost)
+
+	tests := []struct {
+		name      string
+		sessionID string
+		body      api.UpdatePostRequest
+	}{
+		{"other member", m.bSession, api.UpdatePostRequest{Title: "제목", Body: "본문"}},
+		{"admin", m.adminSession, api.UpdatePostRequest{Title: "제목", Body: "본문"}},
+		// 권한 확인이 입력값 검사보다 먼저다(plan.md 3절 "검사 순서와 응답").
+		{"other member, invalid input", m.bSession, api.UpdatePostRequest{}},
+		{"admin, invalid input", m.adminSession, api.UpdatePostRequest{}},
+	}
+	for _, tt := range tests {
+		var e api.Error
+		if res := updatePost(t, ts, postPath(m.aPost), tt.body, testOrigin, tt.sessionID, &e); res.StatusCode != http.StatusForbidden || e.Message == "" {
+			t.Errorf("UpdatePost(%s) status = %d, want %d with Error", tt.name, res.StatusCode, http.StatusForbidden)
+		}
+	}
+	if got := testdb.ReadPost(t, pool, m.aPost); !samePost(got, before) {
+		t.Errorf("post after forbidden UpdatePost = %+v, want unchanged %+v", got, before)
+	}
+}
+
+func TestUpdatePost_Unauthenticated(t *testing.T) {
+	ts, pool := newTestServer(t)
+	m := seedManagedPosts(t, pool)
+	before := testdb.ReadPost(t, pool, m.aPost)
+	valid := api.UpdatePostRequest{Title: "제목", Body: "본문"}
+
+	tests := []struct {
+		name              string
+		origin, sessionID string
+		body              api.UpdatePostRequest
+		want              int
+	}{
+		{"no cookie", testOrigin, "", valid, http.StatusUnauthorized},
+		{"expired session", testOrigin, m.expiredSession, valid, http.StatusUnauthorized},
+		// 로그인 확인이 입력값 검사보다 먼저다.
+		{"no cookie, invalid input", testOrigin, "", api.UpdatePostRequest{}, http.StatusUnauthorized},
+		{"no Origin", "", m.aSession, valid, http.StatusForbidden},
+	}
+	for _, tt := range tests {
+		var e api.Error
+		if res := updatePost(t, ts, postPath(m.aPost), tt.body, tt.origin, tt.sessionID, &e); res.StatusCode != tt.want || e.Message == "" {
+			t.Errorf("UpdatePost(%s) status = %d, want %d with Error", tt.name, res.StatusCode, tt.want)
+		}
+	}
+	if got := testdb.ReadPost(t, pool, m.aPost); !samePost(got, before) {
+		t.Errorf("post after rejected UpdatePost = %+v, want unchanged %+v", got, before)
+	}
+}
+
+func TestUpdatePost_NotFound(t *testing.T) {
+	ts, pool := newTestServer(t)
+	m := seedManagedPosts(t, pool)
+	deleted := time.Now()
+	deletedPost := testdb.InsertPost(t, pool, testdb.Post{AuthorID: m.aID, Title: "삭제된 글", Body: "본문", DeletedAt: &deleted})
+	valid := api.UpdatePostRequest{Title: "제목", Body: "본문"}
+
+	for _, id := range []int64{9999, deletedPost} {
+		var e api.Error
+		if res := updatePost(t, ts, postPath(id), valid, testOrigin, m.aSession, &e); res.StatusCode != http.StatusNotFound || e.Message == "" {
+			t.Errorf("UpdatePost(post %d) status = %d, want %d with Error", id, res.StatusCode, http.StatusNotFound)
+		}
+	}
+	if got := testdb.ReadPost(t, pool, deletedPost); got.UpdatedAt != nil || got.Title != "삭제된 글" {
+		t.Errorf("deleted post after UpdatePost = %+v, want unchanged", got)
+	}
+}
+
+// samePost는 저장된 게시글 두 행의 값이 모두 같은지 본다.
+func samePost(a, b testdb.PostRow) bool {
+	sameTime := func(x, y *time.Time) bool { return (x == nil && y == nil) || (x != nil && y != nil && x.Equal(*y)) }
+	return a.AuthorID == b.AuthorID && a.Title == b.Title && a.Body == b.Body && a.ViewCount == b.ViewCount &&
+		a.CreatedAt.Equal(b.CreatedAt) && sameTime(a.UpdatedAt, b.UpdatedAt) && sameTime(a.DeletedAt, b.DeletedAt)
+}
+
+// deletePost는 sessionID와 origin으로 게시글을 지우고 응답을 돌려준다. 오류면 out에 Error를 읽는다.
+func deletePost(t *testing.T, ts *httptest.Server, path, origin, sessionID string, out *api.Error) *http.Response {
+	t.Helper()
+	var o any
+	if out != nil {
+		o = out
+	}
+	return send(t, ts, http.MethodDelete, path, nil, origin, sessionID, o)
+}
+
+// threeComments는 게시글에 댓글 셋(셋째는 이미 삭제됨)을 단다.
+func threeComments(t *testing.T, pool *pgxpool.Pool, postID, authorID int64) (live1, live2, gone int64) {
+	t.Helper()
+	live1 = testdb.InsertCommentAt(t, pool, testdb.Comment{PostID: postID, AuthorID: authorID, Body: "댓글 1"})
+	live2 = testdb.InsertCommentAt(t, pool, testdb.Comment{PostID: postID, AuthorID: authorID, Body: "댓글 2"})
+	gone = testdb.InsertCommentAt(t, pool, testdb.Comment{PostID: postID, AuthorID: authorID, Body: "댓글 3", Deleted: true})
+	return live1, live2, gone
+}
+
+func TestDeletePost_Author(t *testing.T) {
+	ts, pool := newTestServer(t)
+	m := seedManagedPosts(t, pool)
+	live1, live2, gone := threeComments(t, pool, m.aPost, m.aID)
+	goneAt := testdb.CommentDeletedAt(t, pool, gone)
+
+	if res := deletePost(t, ts, postPath(m.aPost), testOrigin, m.aSession, nil); res.StatusCode != http.StatusNoContent {
+		t.Fatalf("DeletePost() status = %d, want %d", res.StatusCode, http.StatusNoContent)
+	}
+	post := testdb.ReadPost(t, pool, m.aPost)
+	if post.DeletedAt == nil {
+		t.Fatalf("DeletePost() stored deleted_at = nil, want set")
+	}
+	for _, id := range []int64{live1, live2} {
+		if at := testdb.CommentDeletedAt(t, pool, id); at == nil || !at.Equal(*post.DeletedAt) {
+			t.Errorf("DeletePost() comment %d deleted_at = %v, want %v (same as post)", id, at, *post.DeletedAt)
+		}
+	}
+	if at := testdb.CommentDeletedAt(t, pool, gone); at == nil || !at.Equal(*goneAt) {
+		t.Errorf("DeletePost() already deleted comment %d deleted_at = %v, want unchanged %v", gone, at, goneAt)
+	}
+	if logs := testdb.AdminLogs(t, pool); len(logs) != 0 {
+		t.Errorf("admin_logs after author DeletePost = %+v, want none", logs)
+	}
+
+	var page api.PostPage
+	if code := get(t, ts, "/posts", &page); code != http.StatusOK {
+		t.Fatalf("ListPosts() status = %d, want %d", code, http.StatusOK)
+	}
+	for _, p := range page.Items {
+		if p.Id == m.aPost {
+			t.Errorf("ListPosts() has deleted post %d", m.aPost)
+		}
+	}
+	var e api.Error
+	if code, _ := getPostAs(t, ts, m.aPost, m.aSession); code != http.StatusNotFound {
+		t.Errorf("GetPost(deleted) status = %d, want %d", code, http.StatusNotFound)
+	}
+	if code, _ := listComments(t, ts, m.aPost, m.aSession); code != http.StatusNotFound {
+		t.Errorf("ListComments(deleted post) status = %d, want %d", code, http.StatusNotFound)
+	}
+	if code := getPostForEdit(t, ts, postPath(m.aPost), m.aSession, &e); code != http.StatusNotFound {
+		t.Errorf("GetPostForEdit(deleted) status = %d, want %d", code, http.StatusNotFound)
+	}
+	if res := updatePost(t, ts, postPath(m.aPost), api.UpdatePostRequest{Title: "제목", Body: "본문"}, testOrigin, m.aSession, &e); res.StatusCode != http.StatusNotFound {
+		t.Errorf("UpdatePost(deleted) status = %d, want %d", res.StatusCode, http.StatusNotFound)
+	}
+	if res := deletePost(t, ts, postPath(m.aPost), testOrigin, m.aSession, &e); res.StatusCode != http.StatusNotFound || e.Message == "" {
+		t.Errorf("DeletePost(again) status = %d, want %d with Error", res.StatusCode, http.StatusNotFound)
+	}
+
+	// 관리자가 자기 글을 지우면 운영 로그를 남기지 않는다(CB-D-024).
+	if res := deletePost(t, ts, postPath(m.adminPost), testOrigin, m.adminSession, nil); res.StatusCode != http.StatusNoContent {
+		t.Errorf("DeletePost(admin, own post) status = %d, want %d", res.StatusCode, http.StatusNoContent)
+	}
+	if logs := testdb.AdminLogs(t, pool); len(logs) != 0 {
+		t.Errorf("admin_logs after admin deleted own post = %+v, want none", logs)
+	}
+}
+
+func TestDeletePost_Admin(t *testing.T) {
+	ts, pool := newTestServer(t)
+	m := seedManagedPosts(t, pool)
+	live1, live2, _ := threeComments(t, pool, m.aPost, m.aID)
+
+	if res := deletePost(t, ts, postPath(m.aPost), testOrigin, m.adminSession, nil); res.StatusCode != http.StatusNoContent {
+		t.Fatalf("DeletePost(admin) status = %d, want %d", res.StatusCode, http.StatusNoContent)
+	}
+	if testdb.ReadPost(t, pool, m.aPost).DeletedAt == nil {
+		t.Errorf("DeletePost(admin) post deleted_at = nil, want set")
+	}
+	for _, id := range []int64{live1, live2} {
+		if testdb.CommentDeletedAt(t, pool, id) == nil {
+			t.Errorf("DeletePost(admin) comment %d deleted_at = nil, want set", id)
+		}
+	}
+	// 함께 지운 댓글의 행은 없고, 게시글 삭제 한 행만 있다.
+	want := []testdb.AdminLog{{AdminID: m.adminID, Action: "delete_post", PostID: m.aPost}}
+	if logs := testdb.AdminLogs(t, pool); fmt.Sprint(logs) != fmt.Sprint(want) {
+		t.Errorf("admin_logs = %+v, want %+v", logs, want)
+	}
+}
+
+func TestDeletePost_Forbidden(t *testing.T) {
+	ts, pool := newTestServer(t)
+	m := seedManagedPosts(t, pool)
+	live1, _, _ := threeComments(t, pool, m.aPost, m.aID)
+
+	var e api.Error
+	if res := deletePost(t, ts, postPath(m.aPost), testOrigin, m.bSession, &e); res.StatusCode != http.StatusForbidden || e.Message == "" {
+		t.Errorf("DeletePost(other member) status = %d, want %d with Error", res.StatusCode, http.StatusForbidden)
+	}
+	if testdb.ReadPost(t, pool, m.aPost).DeletedAt != nil || testdb.CommentDeletedAt(t, pool, live1) != nil {
+		t.Errorf("post or comment deleted after forbidden DeletePost, want unchanged")
+	}
+}
+
+func TestDeletePost_NotFound(t *testing.T) {
+	ts, pool := newTestServer(t)
+	m := seedManagedPosts(t, pool)
+
+	tests := []struct {
+		name string
+		path string
+		want int
+	}{
+		{"no post", postPath(9999), http.StatusNotFound},
+		{"non-integer id", "/posts/abc", http.StatusBadRequest},
+	}
+	for _, tt := range tests {
+		var e api.Error
+		if res := deletePost(t, ts, tt.path, testOrigin, m.adminSession, &e); res.StatusCode != tt.want || e.Message == "" {
+			t.Errorf("DeletePost(%s) status = %d, want %d with Error", tt.name, res.StatusCode, tt.want)
+		}
+	}
+}
+
+func TestDeletePost_Unauthenticated(t *testing.T) {
+	ts, pool := newTestServer(t)
+	m := seedManagedPosts(t, pool)
+	live1, _, _ := threeComments(t, pool, m.aPost, m.aID)
+
+	tests := []struct {
+		name              string
+		origin, sessionID string
+		want              int
+	}{
+		{"no cookie", testOrigin, "", http.StatusUnauthorized},
+		{"expired session", testOrigin, m.expiredSession, http.StatusUnauthorized},
+		{"no Origin", "", m.aSession, http.StatusForbidden},
+	}
+	for _, tt := range tests {
+		var e api.Error
+		if res := deletePost(t, ts, postPath(m.aPost), tt.origin, tt.sessionID, &e); res.StatusCode != tt.want || e.Message == "" {
+			t.Errorf("DeletePost(%s) status = %d, want %d with Error", tt.name, res.StatusCode, tt.want)
+		}
+		if testdb.ReadPost(t, pool, m.aPost).DeletedAt != nil || testdb.CommentDeletedAt(t, pool, live1) != nil {
+			t.Errorf("DeletePost(%s) changed post or comment, want unchanged", tt.name)
+		}
+	}
+}

@@ -15,6 +15,7 @@
   --color-primary-soft: #EEF2FE;
   --color-danger: #B42318;
   --color-danger-soft: #FDECEA;
+  --color-danger-line: #E8B4AE;  /* 게시글 삭제 버튼 테두리(DetailAuthor.dc.html) */
   --color-notice: #8A5A00;
   --color-notice-soft: #FFF7E6;
   --color-scrim: rgb(17 20 26 / 0.55);  /* 팝업 뒤 가림막(ModalDeleteComment.dc.html) */
