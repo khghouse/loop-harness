@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
+import { ConfirmDialog } from "@/app/_components/confirm-dialog";
 import { browserApi } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema.gen";
 import { countChars, formatCount, limitChars } from "@/lib/char-count";
@@ -33,6 +34,11 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
     setItems(initialItems);
     setBody("");
   }
+  // 지금 보이는 댓글 수를 목록의 [n]과 게시글 삭제 팝업이 읽게 알린다(lib/comment-counts.ts, post-manage plan.md 3절 "시안의 제안 문구").
+  // Activity로 숨겼다가 다시 보일 때도 layout effect가 다시 돌아, 보이는 상세의 수가 된다.
+  useLayoutEffect(() => {
+    setCommentCount(Number(postId), items.length);
+  }, [postId, items]);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -61,7 +67,6 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
       if (response.status === 201 && data) {
         setItems(data.items);
         setBody("");
-        setCommentCount(Number(postId), data.items.length);
       } else if (response.status === 401) {
         // 작성 중인 댓글은 남기지 않는다(plan.md 3절 "작성 중 세션 만료"). 머리글(레이아웃)도 방문자로 다시 그린다.
         setBody("");
@@ -115,7 +120,6 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
     setTarget(null);
     if (next) {
       setItems(next);
-      setCommentCount(Number(postId), next.length);
       // 누른 버튼이 사라지므로 제목으로 포커스를 옮긴다.
       headingRef.current?.focus();
     } else {
@@ -204,45 +208,16 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
           </Link>
         </div>
       )}
-      {/* ModalDeleteComment.dc.html. 네이티브 <dialog>의 showModal로 바깥을 막고 Esc를 받는다. */}
-      <dialog
-        ref={dialogRef}
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="dlg-title"
-        aria-describedby="dlg-desc"
-        onCancel={(e) => {
-          e.preventDefault();
-          if (!deleting) cancelDelete();
-        }}
-        className="m-auto w-110 max-w-full rounded-lg bg-surface px-7 pt-7 pb-6 text-ink shadow-dialog backdrop:bg-scrim"
-      >
-        <h2 id="dlg-title" className="m-0 text-xl font-bold">
-          댓글을 삭제할까요?
-        </h2>
-        <p id="dlg-desc" className="m-0 mt-3 text-md leading-reading text-ink-muted">
-          삭제한 댓글은 되돌릴 수 없어요.
-        </p>
-        <div className="mt-7 flex justify-end gap-2">
-          <button
-            ref={cancelRef}
-            type="button"
-            disabled={deleting}
-            onClick={cancelDelete}
-            className="inline-flex h-11 min-w-24 cursor-pointer items-center justify-center rounded-md border border-line-strong bg-surface px-5 text-md font-bold whitespace-nowrap text-ink disabled:cursor-default"
-          >
-            취소
-          </button>
-          <button
-            type="button"
-            disabled={deleting}
-            onClick={confirmDelete}
-            className="inline-flex h-11 min-w-24 cursor-pointer items-center justify-center rounded-md border border-danger bg-danger px-5 text-md font-bold whitespace-nowrap text-surface disabled:cursor-default"
-          >
-            삭제
-          </button>
-        </div>
-      </dialog>
+      {/* ModalDeleteComment.dc.html */}
+      <ConfirmDialog
+        dialogRef={dialogRef}
+        cancelRef={cancelRef}
+        title="댓글을 삭제할까요?"
+        description="삭제한 댓글은 되돌릴 수 없어요."
+        pending={deleting}
+        onCancel={cancelDelete}
+        onConfirm={confirmDelete}
+      />
     </section>
   );
 }

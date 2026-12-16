@@ -75,7 +75,7 @@ async function PostDetail({ params }: Pick<PageProps<"/posts/[postId]">, "params
               조회 {data.viewCount}
             </p>
           </div>
-          <PostActions postId={postId} canEdit={data.canEdit} canDelete={data.canDelete} />
+          <PostActions postId={postId} canEdit={data.canEdit} canDelete={data.canDelete} commentCount={comments.data.items.length} />
         </header>
         <div className="pt-7 pb-2 text-base break-words whitespace-pre-wrap">{data.body}</div>
         {data.updatedAt && (

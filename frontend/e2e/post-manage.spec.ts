@@ -1,7 +1,22 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { logIn } from "./auth";
-import { deleteSessions, insertAdmin, insertMember, insertPost, memberPassword, resetDb, sql, viewCount } from "./db";
+import {
+  adminLogs,
+  commentCount,
+  deletedCommentCount,
+  deletePost,
+  deleteSessions,
+  insertAdmin,
+  insertComment,
+  insertMember,
+  insertPost,
+  memberPassword,
+  postDeleted,
+  resetDb,
+  sql,
+  viewCount,
+} from "./db";
 
 const aEmail = "a@example.com";
 const aNickname = "산책하는곰";
@@ -274,4 +289,190 @@ test("저장을 누르면 응답 전까지 저장 버튼이 꺼지고, 예상하
   await expect(titleInput(page)).toHaveValue("고친 제목");
   await expect(bodyInput(page)).toHaveValue(aBody);
   expect(sql(`SELECT title FROM posts WHERE id = ${aPost};`).trim()).toBe(aTitle);
+});
+
+// CB-US-8: A의 댓글 셋인 글, A의 댓글 없는 글, B의 글을 넣는다.
+const noCommentTitle = "댓글 없는 메모";
+const bTitle = "주말 산행 기록";
+const deleteWithComments = "이 글에 달린 댓글 3개도 함께 삭제돼요. 삭제한 뒤에는 되돌릴 수 없어요.";
+const deleteNoComments = "삭제한 뒤에는 되돌릴 수 없어요.";
+
+function seedDelete() {
+  const aId = insertMember(aEmail, aNickname);
+  const bId = insertMember(bEmail, bNickname);
+  const adminId = insertAdmin(adminEmail, adminNickname);
+  const bPost = insertPost(bId, bTitle, "B의 본문");
+  const noCommentPost = insertPost(aId, noCommentTitle, "메모 본문");
+  const aPost = insertPost(aId, aTitle, aBody);
+  insertComment(aPost, bId, "B의 댓글");
+  insertComment(aPost, aId, "A의 댓글");
+  insertComment(aPost, adminId, "관리자의 댓글");
+  return { adminId, aPost, bPost, noCommentPost };
+}
+
+function postDialog(page: Page) {
+  return page.getByRole("alertdialog", { name: "게시글을 삭제할까요?" });
+}
+
+function postConfirm(page: Page) {
+  return postDialog(page).getByRole("button", { name: "삭제", exact: true });
+}
+
+function postCancel(page: Page) {
+  return postDialog(page).getByRole("button", { name: "취소" });
+}
+
+function commentsSection(page: Page) {
+  return page.getByRole("region", { name: /^댓글/ });
+}
+
+function listPath() {
+  return /:\d+\/$/;
+}
+
+test("작성자가 삭제를 누르면 확인 팝업이 뜬다", async ({ page }) => {
+  const { aPost } = seedDelete();
+  await logIn(page, aEmail, aNickname);
+  await openPost(page, aTitle);
+  const banner = await page.getByRole("banner").getByRole("link").first().boundingBox();
+
+  await deleteButton(page).click();
+  await expect(postDialog(page)).toBeVisible();
+  await expect(postDialog(page)).toHaveAccessibleDescription(deleteWithComments);
+  await expect(postCancel(page)).toBeFocused();
+  // 팝업이 화면 전체를 덮어 머리글을 누를 수 없다(CB-D-025).
+  await page.mouse.click(banner!.x + banner!.width / 2, banner!.y + banner!.height / 2);
+  await expect(postDialog(page)).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/posts/${aPost}$`));
+
+  await postCancel(page).click();
+  await expect(postDialog(page)).toBeHidden();
+  await expect(deleteButton(page)).toBeFocused();
+  await deleteButton(page).click();
+  await expect(postDialog(page)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(postDialog(page)).toBeHidden();
+  await expect(deleteButton(page)).toBeFocused();
+  expect(postDeleted(aPost)).toBe(false);
+
+  // 팝업의 수는 상세의 "댓글 N"과 같다(plan.md 3절 "시안의 제안 문구").
+  await commentsSection(page).getByLabel("댓글 입력").fill("새 댓글");
+  await commentsSection(page).getByRole("button", { name: "등록" }).click();
+  await expect(commentsSection(page).getByRole("heading", { name: "댓글 4" })).toBeVisible();
+  await deleteButton(page).click();
+  await expect(postDialog(page)).toHaveAccessibleDescription(deleteWithComments.replace("3개", "4개"));
+  await postCancel(page).click();
+
+  await commentsSection(page).getByRole("button", { name: `${aNickname} 님의 댓글 삭제` }).first().click();
+  await page.getByRole("alertdialog", { name: "댓글을 삭제할까요?" }).getByRole("button", { name: "삭제", exact: true }).click();
+  await expect(commentsSection(page).getByRole("heading", { name: "댓글 3" })).toBeVisible();
+  await deleteButton(page).click();
+  await expect(postDialog(page)).toHaveAccessibleDescription(deleteWithComments);
+  await postCancel(page).click();
+
+  await page.getByRole("link", { name: "목록으로" }).click();
+  await openPost(page, noCommentTitle);
+  await deleteButton(page).click();
+  await expect(postDialog(page)).toHaveAccessibleDescription(deleteNoComments);
+});
+
+test("삭제를 확정하면 글과 댓글이 목록과 상세에서 바로 보이지 않는다", async ({ page }) => {
+  const { aPost, bPost, noCommentPost } = seedDelete();
+  await logIn(page, aEmail, aNickname);
+  await openPost(page, noCommentTitle);
+  await page.getByRole("link", { name: "목록으로" }).click();
+  await openPost(page, aTitle);
+  await settle(page);
+  expect(viewCount(noCommentPost)).toBe(1);
+
+  await deleteButton(page).click();
+  await postConfirm(page).click();
+  await expect(page).toHaveURL(listPath());
+  await expect(page.getByRole("link", { name: bTitle })).toBeVisible();
+  await expect(page.getByRole("link", { name: aTitle }).filter({ visible: true })).toHaveCount(0);
+
+  // 뒤로 가면 삭제 전에 보던 목록이고, 거기에도 지운 글이 없다(plan.md 3절 "삭제 뒤 남은 화면").
+  await page.goBack();
+  await expect(page).toHaveURL(listPath());
+  await expect(page.getByRole("link", { name: noCommentTitle }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: aTitle }).filter({ visible: true })).toHaveCount(0);
+  await settle(page);
+  expect(viewCount(noCommentPost)).toBe(1);
+  expect(viewCount(bPost)).toBe(0);
+
+  expect(postDeleted(aPost)).toBe(true);
+  expect(commentCount(aPost)).toBe(0);
+  expect(deletedCommentCount(aPost)).toBe(3);
+  expect(adminLogs()).toEqual([]);
+
+  await page.goto(`/posts/${aPost}`);
+  await expect(page.getByRole("status").getByRole("heading", { name: "게시글을 찾을 수 없어요" })).toBeVisible();
+});
+
+test("관리자는 남의 글을 삭제할 수 있고 운영 로그가 남는다", async ({ page }) => {
+  const { adminId, bPost } = seedDelete();
+  await logIn(page, adminEmail, adminNickname);
+  await openPost(page, bTitle);
+  await expect(editLink(page)).toHaveCount(0);
+  await expect(deleteButton(page)).toBeVisible();
+
+  await deleteButton(page).click();
+  await postConfirm(page).click();
+  await expect(page).toHaveURL(listPath());
+  await expect(page.getByRole("link", { name: aTitle })).toBeVisible();
+  await expect(page.getByRole("link", { name: bTitle }).filter({ visible: true })).toHaveCount(0);
+  expect(postDeleted(bPost)).toBe(true);
+  expect(adminLogs()).toEqual([{ adminId, action: "delete_post", postId: bPost }]);
+});
+
+test("팝업을 연 사이 글이 지워졌으면 목록으로 가고, 세션이 만료됐으면 로그인 화면으로 간다", async ({ page }) => {
+  const { aPost, noCommentPost } = seedDelete();
+  await logIn(page, aEmail, aNickname);
+  await openPost(page, noCommentTitle);
+  await deleteButton(page).click();
+  deletePost(noCommentPost);
+  await postConfirm(page).click();
+  await expect(page).toHaveURL(listPath());
+  await expect(page.getByRole("link", { name: noCommentTitle }).filter({ visible: true })).toHaveCount(0);
+
+  await openPost(page, aTitle);
+  await deleteButton(page).click();
+  deleteSessions(aEmail);
+  await postConfirm(page).click();
+  await expect(page).toHaveURL(new RegExp(`/login\\?next=%2Fposts%2F${aPost}$`));
+  expect(postDeleted(aPost)).toBe(false);
+});
+
+test("확정하는 동안 팝업 버튼이 꺼지고, 예상하지 못한 응답이면 팝업이 닫히고 상세가 그대로다", async ({ page }) => {
+  const { aPost } = seedDelete();
+  await logIn(page, aEmail, aNickname);
+  await openPost(page, aTitle);
+  const deleteRoute = `**/api/posts/${aPost}`;
+
+  await page.route(deleteRoute, (route) =>
+    route.request().method() === "DELETE" ? route.fulfill({ status: 500, json: { message: "서버 오류" } }) : route.continue(),
+  );
+  await deleteButton(page).click();
+  await postConfirm(page).click();
+  await expect(postDialog(page)).toBeHidden();
+  await expect(deleteButton(page)).toBeFocused();
+  await expect(article(page).getByRole("heading", { level: 1, name: aTitle })).toBeVisible();
+  expect(postDeleted(aPost)).toBe(false);
+  await page.unroute(deleteRoute);
+
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(deleteRoute, async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await deleteButton(page).click();
+  await postConfirm(page).click();
+  await expect(postConfirm(page)).toBeDisabled();
+  await expect(postCancel(page)).toBeDisabled();
+  release();
+  await expect(page).toHaveURL(listPath());
+  expect(postDeleted(aPost)).toBe(true);
 });

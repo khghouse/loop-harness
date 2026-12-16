@@ -100,7 +100,7 @@
   - `TestDeletePost_NotFound`: 없는 글 → 404. 정수가 아닌 `postId` → 400.
   - `TestDeletePost_Unauthenticated`: 쿠키 없음, 만료된 세션 → 401. `Origin` 없음 → 403. 각 경우 그대로.
   - `backend/internal/server/posts_test.go`
-- [ ] T012 [CB-US-8] 게시글 삭제 E2E를 씁니다. 회원 A, B와 관리자, A의 글(댓글 셋), A의 댓글 없는 글, B의 글을 넣고, 상세는 목록에서 제목을 눌러 엽니다.
+- [X] T012 [CB-US-8] 게시글 삭제 E2E를 씁니다. 회원 A, B와 관리자, A의 글(댓글 셋), A의 댓글 없는 글, B의 글을 넣고, 상세는 목록에서 제목을 눌러 엽니다.
   - "작성자가 삭제를 누르면 확인 팝업이 뜬다": A로 로그인 → 댓글 셋인 글 상세 → "삭제" → `alertdialog` "게시글을 삭제할까요?", 설명 "이 글에 달린 댓글 3개도 함께 삭제돼요. 삭제한 뒤에는 되돌릴 수 없어요.", 포커스 "취소". "취소" → 팝업 닫힘, 글 그대로, 포커스가 "삭제" 버튼. 다시 "삭제" → Esc → 같음. 그 상세에서 댓글 하나를 더 등록한 뒤 "삭제" → 설명의 수가 4. 팝업을 닫고 댓글 하나를 지운 뒤 "삭제" → 설명의 수가 3. 댓글 없는 글의 팝업 설명은 "삭제한 뒤에는 되돌릴 수 없어요."만(plan.md 3절 "시안의 제안 문구"). 팝업이 열린 동안 머리글을 누를 수 없음(CB-D-025).
   - "삭제를 확정하면 글과 댓글이 목록과 상세에서 바로 보이지 않는다": 위에 이어 팝업의 "삭제" → 주소 `/`, 목록에 그 제목 없음. `page.goBack()` → 돌아간 화면(삭제 전 목록)에도 그 제목 없음(plan.md 3절 "삭제 뒤 남은 화면"). 다른 글의 조회수는 그대로. DB의 그 글 `deleted_at` 있음, 댓글 모두 삭제됨, 운영 로그 없음. 지운 글의 상세 주소를 열면 찾을 수 없는 게시글 화면.
   - "관리자는 남의 글을 삭제할 수 있고 운영 로그가 남는다": 관리자로 로그인 → B의 글 상세 → "수정" 없고 "삭제" 있음 → 확정 → 주소 `/`, 그 제목 없음. 운영 로그에 관리자, `delete_post`, 그 글 ID 한 행.
@@ -110,11 +110,11 @@
 ### 구현
 
 - [X] T013 [CB-US-8] 삭제 쿼리를 씁니다. 삭제되지 않은 게시글에 Post.deletedAt을 기록하고, 같은 쿼리 안에서 그 게시글의 게시됨 댓글에 Comment.deletedAt을 Post.deletedAt과 같은 시각으로 기록하며, 로그를 남겨야 하면(인자) 지운 행에 대해서만 AdminLog 한 행(AdminLog.adminId, AdminLog.action `delete_post`, AdminLog.postId)을 넣습니다(writable CTE, plan.md 3절 "삭제와 운영 로그"). 지운 게시글 행 수를 돌려줍니다. sqlc로 생성합니다. `backend/db/queries/posts.sql`, `backend/internal/db/`
-- [ ] T014 [P] [CB-US-8] 삭제 팝업이 보일 댓글 수를 상세의 "댓글 N"과 맞춥니다. 댓글 영역이 등록, 삭제 뒤 바꾼 수를 팝업이 읽을 수 있게 합니다(data-model.md "계산 값" 함께 삭제되는 댓글 수, plan.md 3절 "시안의 제안 문구"). 댓글 기능의 동작은 바뀌지 않아야 합니다. 검증: 기존 `frontend/e2e/comments.spec.ts` 통과. `frontend/app/posts/[postId]/comments.tsx`, `frontend/lib/comment-counts.ts`(쓰면)
+- [X] T014 [P] [CB-US-8] 삭제 팝업이 보일 댓글 수를 상세의 "댓글 N"과 맞춥니다. 댓글 영역이 등록, 삭제 뒤 바꾼 수를 팝업이 읽을 수 있게 합니다(data-model.md "계산 값" 함께 삭제되는 댓글 수, plan.md 3절 "시안의 제안 문구"). 댓글 기능의 동작은 바뀌지 않아야 합니다. 검증: 기존 `frontend/e2e/comments.spec.ts` 통과. `frontend/app/posts/[postId]/comments.tsx`, `frontend/lib/comment-counts.ts`(쓰면)
 - [X] T015 [CB-US-8] `DeletePost` 핸들러를 구현합니다. 로그인(401) → 작성자 읽기(404) → 권한(작성자 본인도 관리자도 아니면 403) → 삭제(로그는 관리자이고 작성자가 아닐 때, data-model.md AdminLog "기록 조건", 지운 행이 없으면 404) → 204. 검증: T011 통과. `backend/internal/server/posts.go`
-- [ ] T016 [CB-US-8] 상세의 "삭제"에 팝업을 붙입니다. `ModalDeletePost.dc.html`의 모달 팝업(문구는 plan.md 3절 "시안의 제안 문구", `role`, `aria-*`는 시안 그대로, 기본 포커스 "취소", 화면 전체를 덮음)을 열고, "취소"와 Esc, 확정 결과(204, 404, 401, 그 밖)는 plan.md 3절 "삭제 팝업", "삭제 결과"대로입니다. 삭제 뒤 목록과 뒤로 가기로 돌아간 화면에 지운 글이 없어야 합니다(plan.md 3절 "삭제 뒤 남은 화면"). `frontend/app/posts/[postId]/post-actions.tsx`, 팝업을 댓글과 함께 쓰면 `frontend/app/_components/`
+- [X] T016 [CB-US-8] 상세의 "삭제"에 팝업을 붙입니다. `ModalDeletePost.dc.html`의 모달 팝업(문구는 plan.md 3절 "시안의 제안 문구", `role`, `aria-*`는 시안 그대로, 기본 포커스 "취소", 화면 전체를 덮음)을 열고, "취소"와 Esc, 확정 결과(204, 404, 401, 그 밖)는 plan.md 3절 "삭제 팝업", "삭제 결과"대로입니다. 삭제 뒤 목록과 뒤로 가기로 돌아간 화면에 지운 글이 없어야 합니다(plan.md 3절 "삭제 뒤 남은 화면"). `frontend/app/posts/[postId]/post-actions.tsx`, 팝업을 댓글과 함께 쓰면 `frontend/app/_components/`
   - 구현 시 확인: 삭제 뒤 `page.goBack()`으로 돌아간 이전 목록에 지운 글이 남지 않게 하는 방법이, 상세 API를 다시 부르지 않고 Next.js 16 클라이언트 캐시에서 실제로 되는지 확인합니다. 안 되면 PM에게 올립니다.
-- [ ] T017 [CB-US-8] T012 E2E를 통과시키고 `scripts/check.sh`를 실행합니다.
+- [X] T017 [CB-US-8] T012 E2E를 통과시키고 `scripts/check.sh`를 실행합니다.
 
 **체크포인트**: CB-US-8이 "완료 정의 > 시나리오"를 모두 충족합니다.
 
