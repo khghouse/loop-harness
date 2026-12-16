@@ -122,3 +122,21 @@ func validatePost(title, body string) []api.FieldError {
 	}
 	return fields
 }
+
+// errNotImplemented는 아직 구현하지 않은 핸들러가 돌려준다(post-manage T008, T015에서 구현).
+var errNotImplemented = errors.New("not implemented")
+
+// GetPostForEdit는 GET /posts/{postId}/edit다.
+func (s *Server) GetPostForEdit(ctx context.Context, req api.GetPostForEditRequestObject) (api.GetPostForEditResponseObject, error) {
+	return nil, errNotImplemented
+}
+
+// UpdatePost는 PUT /posts/{postId}다.
+func (s *Server) UpdatePost(ctx context.Context, req api.UpdatePostRequestObject) (api.UpdatePostResponseObject, error) {
+	return nil, errNotImplemented
+}
+
+// DeletePost는 DELETE /posts/{postId}다.
+func (s *Server) DeletePost(ctx context.Context, req api.DeletePostRequestObject) (api.DeletePostResponseObject, error) {
+	return nil, errNotImplemented
+}

@@ -37,8 +37,41 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** 게시글 상세. 조회수를 1 올리고 올린 값을 준다 */
+        /**
+         * 게시글 상세. 조회수를 1 올리고 올린 값을 준다
+         * @description 세션 쿠키는 없어도 된다. 있으면 canEdit, canDelete를 그 회원 기준으로 정한다.
+         */
         get: operations["getPost"];
+        /**
+         * 게시글 수정. 작성자 본인만 한다. 제목과 내용을 바꾸고 수정 시각을 기록한다
+         * @description 요청의 Origin 헤더가 앱 출처(APP_ORIGIN)와 다르거나 없으면 403이다(docs ADR-0003).
+         *     본문이 올바른 JSON이면 로그인 확인, 게시글 확인, 권한 확인, 입력값 검사 순으로 한다.
+         *     JSON으로 읽을 수 없는 본문은 로그인 확인 전에 400이다(fields 없음).
+         *     제목과 내용이 전과 같아도 수정 시각을 기록한다.
+         */
+        put: operations["updatePost"];
+        post?: never;
+        /**
+         * 게시글 삭제. 작성자 본인이나 관리자가 한다. 게시글과 그 댓글을 삭제됨으로 바꾼다
+         * @description 요청의 Origin 헤더가 앱 출처(APP_ORIGIN)와 다르거나 없으면 403이다(docs ADR-0003).
+         *     로그인 확인, 게시글 확인, 권한 확인 순으로 한다.
+         *     관리자가 남의 글을 지우면 운영 로그를 남긴다(post-manage data-model.md AdminLog).
+         */
+        delete: operations["deletePost"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/posts/{postId}/edit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 수정 화면에 채울 게시글의 제목과 내용. 작성자 본인만 읽는다. 조회수를 올리지 않는다 */
+        get: operations["getPostForEdit"];
         put?: never;
         post?: never;
         delete?: never;
@@ -185,7 +218,7 @@ export interface components {
             /** @enum {string} */
             field: "email" | "nickname" | "password" | "passwordConfirm" | "title" | "body";
             /**
-             * @description invalid는 형식, 길이, 규칙 위반(게시글 제목과 내용, 댓글 내용은 비었거나 길 때). duplicate는 이미 쓰이는 값. mismatch는 비밀번호 확인 불일치
+             * @description invalid는 형식, 길이, 규칙 위반(게시글 제목과 내용, 댓글 내용은 비었거나 길 때. 게시글은 작성과 수정이 같다). duplicate는 이미 쓰이는 값. mismatch는 비밀번호 확인 불일치
              * @enum {string}
              */
             reason: "invalid" | "duplicate" | "mismatch";
@@ -194,7 +227,7 @@ export interface components {
         Error: {
             /** @description 개발용 설명. 화면에 그대로 보이지 않는다 */
             message: string;
-            /** @description 입력창별 오류. 회원가입의 400(형식, 규칙, 확인 불일치)과 409(중복), 게시글 작성과 댓글 작성의 400에서 준다. 입력창마다 하나씩 준다 */
+            /** @description 입력창별 오류. 회원가입의 400(형식, 규칙, 확인 불일치)과 409(중복), 게시글 작성, 게시글 수정, 댓글 작성의 400에서 준다. 입력창마다 하나씩 준다 */
             fields?: components["schemas"]["FieldError"][];
             /** @description 로그인 실패 뒤 잠기기 전까지 남은 횟수(1~4) */
             remainingAttempts?: number;
@@ -231,6 +264,21 @@ export interface components {
              * @description Post.updatedAt. 수정된 적이 없으면 없다
              */
             updatedAt?: string;
+            /** @description 요청한 회원이 수정할 수 있는지(post-manage data-model.md "계산 값"). 로그인하지 않았으면 false */
+            canEdit: boolean;
+            /** @description 요청한 회원이 삭제할 수 있는지(post-manage data-model.md "계산 값"). 로그인하지 않았으면 false */
+            canDelete: boolean;
+        };
+        /** @description 값의 규칙은 post-writing data-model.md Post.title, Post.body(post-manage data-model.md Post) */
+        UpdatePostRequest: {
+            title: string;
+            body: string;
+        };
+        PostEditSource: {
+            /** @description Post.title */
+            title: string;
+            /** @description Post.body */
+            body: string;
         };
         Comment: {
             /**
@@ -385,9 +433,12 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                postId: number;
+                postId: components["parameters"]["PostId"];
             };
-            cookie?: never;
+            cookie?: {
+                /** @description 세션 ID (docs ADR-0003). 없거나 만료되었으면 로그인하지 않은 것이다 */
+                "__Host-session"?: components["parameters"]["SessionCookie"];
+            };
         };
         requestBody?: never;
         responses: {
@@ -402,6 +453,189 @@ export interface operations {
             };
             /** @description postId가 정수가 아니다 */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description 없거나 삭제된 게시글 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updatePost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: components["parameters"]["PostId"];
+            };
+            cookie?: {
+                /** @description 세션 ID (docs ADR-0003). 없거나 만료되었으면 로그인하지 않은 것이다 */
+                "__Host-session"?: components["parameters"]["SessionCookie"];
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePostRequest"];
+            };
+        };
+        responses: {
+            /** @description 수정했다 */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description postId가 정수가 아니거나 입력값 오류. 입력값 오류는 fields에 잘못된 입력창을 모두 담는다(field title, body, reason invalid) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description 로그인하지 않았다(세션 쿠키가 없거나, 없는 세션이거나, 만료되었다) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Origin이 맞지 않거나, 작성자 본인이 아니다(관리자도 남의 글은 수정할 수 없다) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description 없거나 삭제된 게시글 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deletePost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: components["parameters"]["PostId"];
+            };
+            cookie?: {
+                /** @description 세션 ID (docs ADR-0003). 없거나 만료되었으면 로그인하지 않은 것이다 */
+                "__Host-session"?: components["parameters"]["SessionCookie"];
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 삭제했다 */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description postId가 정수가 아니다 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description 로그인하지 않았다(세션 쿠키가 없거나, 없는 세션이거나, 만료되었다) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Origin이 맞지 않거나, 작성자 본인도 관리자도 아니다 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description 없거나 이미 삭제된 게시글 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getPostForEdit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: components["parameters"]["PostId"];
+            };
+            cookie?: {
+                /** @description 세션 ID (docs ADR-0003). 없거나 만료되었으면 로그인하지 않은 것이다 */
+                "__Host-session"?: components["parameters"]["SessionCookie"];
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 지금 저장된 제목과 내용 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostEditSource"];
+                };
+            };
+            /** @description postId가 정수가 아니다 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description 로그인하지 않았다(세션 쿠키가 없거나, 없는 세션이거나, 만료되었다) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description 작성자 본인이 아니다 */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

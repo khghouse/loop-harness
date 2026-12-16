@@ -36,9 +36,6 @@ type CreateCommentRequest struct {
 	Body string `json:"body"`
 }
 
-// PostId defines model for PostId.
-type PostId = int64
-
 // DeleteCommentParams defines parameters for DeleteComment.
 type DeleteCommentParams struct {
 	// UnderscoreUnderscoreHostSession 세션 ID (docs ADR-0003). 없거나 만료되었으면 로그인하지 않은 것이다

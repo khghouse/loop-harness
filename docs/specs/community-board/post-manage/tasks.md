@@ -12,13 +12,13 @@
 
 ## 1단계: 준비
 
-- [ ] T001 계약에서 코드를 다시 생성합니다. 계약(`posts.yaml`의 `PUT`, `DELETE /posts/{postId}`, `GET /posts/{postId}/edit`, `PostDetail.canEdit`, `PostDetail.canDelete`, `common.yaml`로 옮긴 `PostId`, `openapi.yaml`의 새 경로)은 PM이 고쳤습니다. 새 리소스 파일이 없으므로 생성 설정은 바꾸지 않습니다. 생성하면 `api.StrictServerInterface`에 `UpdatePost`, `DeletePost`, `GetPostForEdit`가 생겨 `internal/server`가 컴파일되지 않으므로, 같은 작업에서 `posts.go`에 오류(`not implemented`)만 돌려주는 세 자리를 둡니다(T008, T015에서 구현). `GetPost`는 `CanEdit`, `CanDelete`를 `false`로 채워 둡니다(T008에서 구현). 검증: `go vet ./...` 통과, `frontend/lib/api/schema.gen.ts`에 `updatePost`, `deletePost`, `getPostForEdit`, `canEdit`이 있고 기존 테스트가 그대로 통과합니다. `backend/internal/api/*.gen.go`, `backend/internal/server/posts.go`, `frontend/lib/api/schema.gen.ts`
+- [X] T001 계약에서 코드를 다시 생성합니다. 계약(`posts.yaml`의 `PUT`, `DELETE /posts/{postId}`, `GET /posts/{postId}/edit`, `PostDetail.canEdit`, `PostDetail.canDelete`, `common.yaml`로 옮긴 `PostId`, `openapi.yaml`의 새 경로)은 PM이 고쳤습니다. 새 리소스 파일이 없으므로 생성 설정은 바꾸지 않습니다. 생성하면 `api.StrictServerInterface`에 `UpdatePost`, `DeletePost`, `GetPostForEdit`가 생겨 `internal/server`가 컴파일되지 않으므로, 같은 작업에서 `posts.go`에 오류(`not implemented`)만 돌려주는 세 자리를 둡니다(T008, T015에서 구현). `GetPost`는 `CanEdit`, `CanDelete`를 `false`로 채워 둡니다(T008에서 구현). 검증: `go vet ./...` 통과, `frontend/lib/api/schema.gen.ts`에 `updatePost`, `deletePost`, `getPostForEdit`, `canEdit`이 있고 기존 테스트가 그대로 통과합니다. `backend/internal/api/*.gen.go`, `backend/internal/server/posts.go`, `frontend/lib/api/schema.gen.ts`
   - 구현 시 확인: PM이 scratchpad에서 같은 계약으로 생성해 `go vet ./internal/api/` 통과와 openapi-typescript 생성을 봤습니다. `PostId`를 옮겨 `comments.go`가 생성 타입 이름을 쓰는 곳이 있으면 함께 고칩니다.
-- [ ] T002 운영 로그에 게시글 삭제를 더하는 마이그레이션을 씁니다. data-model.md AdminLog.postId(Post.id 참조)를 더하고, AdminLog.action CHECK에 `delete_post`를 더하며, AdminLog.commentId와 AdminLog.postId의 `action`별 필수 CHECK를 data-model.md 표대로 바꿉니다. Down은 되돌립니다(data-model.md AdminLog의 Down 조건). 검증: goose `up`, `down`, `up`이 테스트 DB에서 통과하고, `delete_post` 행에 `post_id`가 없거나 `delete_comment` 행에 `comment_id`가 없으면 DB가 거절합니다. `backend/db/migrations/00004_add_post_to_admin_logs.sql`
+- [X] T002 운영 로그에 게시글 삭제를 더하는 마이그레이션을 씁니다. data-model.md AdminLog.postId(Post.id 참조)를 더하고, AdminLog.action CHECK에 `delete_post`를 더하며, AdminLog.commentId와 AdminLog.postId의 `action`별 필수 CHECK를 data-model.md 표대로 바꿉니다. Down은 되돌립니다(data-model.md AdminLog의 Down 조건). 검증: goose `up`, `down`, `up`이 테스트 DB에서 통과하고, `delete_post` 행에 `post_id`가 없거나 `delete_comment` 행에 `comment_id`가 없으면 DB가 거절합니다. `backend/db/migrations/00004_add_post_to_admin_logs.sql`
 
 ## 2단계: 기반
 
-- [ ] T003 [P] 테스트 데이터 도우미를 더합니다. 백엔드: 게시글이 삭제됐는지 읽기, 게시글의 제목, 내용, `updated_at` 읽기, 운영 로그 읽기에 `post_id` 더하기(기존 `AdminLogs`의 호출부는 그대로 동작). E2E: 게시글 하나 넣기(작성자, 제목, 내용을 정해 ID를 돌려줌), 게시글이 삭제됐는지, 게시글의 삭제되지 않은 댓글 수와 삭제된 댓글 수, `adminLogs`에 `postId` 더하기. 기존 도우미의 동작은 바꾸지 않습니다. 검증: 기존 테스트 통과. `backend/internal/testdb/`, `frontend/e2e/db.ts`
+- [X] T003 [P] 테스트 데이터 도우미를 더합니다. 백엔드: 게시글이 삭제됐는지 읽기, 게시글의 제목, 내용, `updated_at` 읽기, 운영 로그 읽기에 `post_id` 더하기(기존 `AdminLogs`의 호출부는 그대로 동작). E2E: 게시글 하나 넣기(작성자, 제목, 내용을 정해 ID를 돌려줌), 게시글이 삭제됐는지, 게시글의 삭제되지 않은 댓글 수와 삭제된 댓글 수, `adminLogs`에 `postId` 더하기. 기존 도우미의 동작은 바꾸지 않습니다. 검증: 기존 테스트 통과. `backend/internal/testdb/`, `frontend/e2e/db.ts`
 
 **체크포인트**: 기반이 준비되어 시나리오 구현을 시작할 수 있습니다. `scripts/check.sh` exit 0.
 
