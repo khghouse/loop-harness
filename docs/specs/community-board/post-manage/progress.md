@@ -32,3 +32,4 @@
 - 2026-12-16 [리뷰 처리] 명세 리뷰 1회차 / CRITICAL 0, HIGH 0, MEDIUM 5, LOW 1, Q 0. 종료 조건 충족 / 모두 수용. A1(작성자 읽기와 수정용 읽기 표현이 다름) plan.md 5절을 "작성자 읽기(수정용 읽기 겸)"로 맞춤. C1(`ViewPost`가 `author_id`를 돌려주지 않아 `canEdit` 판정 불가) T006에 RETURNING 추가. C2(T014, T001이 고칠 파일이 소스 구조에 없음) plan.md 5절에 `comments.tsx`, `comment-counts.ts`, `comments.go` 추가. C3(댓글 `deleted_at`이 게시글과 같은 시각인지 확인 없음) T013, T011에 명시. E1(처음 값이 최대 글자 수일 때의 안내 검증 없음) T005에 추가. E2(댓글을 지운 뒤 팝업의 댓글 수 검증 없음) T012에 추가. "구현 시 확인" 2건(정수가 아닌 수정 주소의 방문자, 쿠키를 실은 상세의 뒤로 가기 조회수)은 T009 메모로 옮김 / plan.md, tasks.md / PM
 - 2026-12-16 [상태 변경] 명세 리뷰 종료, draft PR https://github.com/khghouse/loop-harness/pull/23 생성. 사용자 명세 검토 요청 / PM
 - 2026-12-16 [결정] 사용자 / 명세 확정. 명세 확정 커밋 a55a7da33286c774ff7b679afc0abca03c2e3cad / plan.md / PM
+- 2026-12-16 [상태 변경] QA 세션 시작, `qa-cases.md` 작성(QC-001~QC-034: CB-US-7 20건, CB-US-8 13건, 시안 1건, 탐색 12항목). PM에게 스펙 밖 요구사항 확인 요청 / QA
