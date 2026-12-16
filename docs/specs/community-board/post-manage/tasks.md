@@ -53,14 +53,14 @@
   - "작성자가 수정을 누르면 기존 제목과 내용이 채워진 수정 화면이 열린다": A로 로그인 → 목록에서 제목 클릭 → 조회수 확인 → "수정" 클릭 → 주소 `/posts/<id>/edit`, 문서 제목 "글 수정", 입력창에 저장된 제목과 내용, 글자 수 표시가 그 길이. DB 조회수 그대로.
   - "수정해 저장하면 상세에 바뀐 내용과 수정됨이 보인다": 위에 이어 제목과 내용을 바꿔 "저장" → 주소 `/posts/<id>`, 바뀐 제목과 내용, "수정됨"과 수정 시각, 조회수가 수정 화면에 들어가기 전보다 1 많음(plan.md 3절 "저장 성공"). `page.goBack()` → 수정 화면이 아니고 수정 전 제목과 내용이 보이지 않음. 목록으로 가면 바뀐 제목.
   - "다른 회원과 관리자에게는 남의 글 수정 버튼이 보이지 않는다": B로 로그인해 A의 글 상세 → "수정", "삭제" 없음. 관리자로 → "수정" 없고 "삭제" 있음. 관리자 자기 글 → 둘 다 있음. 방문자 → 둘 다 없음. B와 관리자가 `/posts/<id>/edit`을 열면 찾을 수 없는 게시글 화면(plan.md 3절 "수정 화면을 열 수 없는 경우").
-  - 이 밖에: 제목을 비우고 내용에 공백만 남겨 "저장" → 작성 화면과 같은 빈 항목 안내와 제목 칸 포커스, DB 그대로. 내용에 5,001자 `fill` → 5,000자와 최대치 안내. "취소" → 주소 `/posts/<id>`, DB 그대로. 방문자가 `/posts/<id>/edit`을 열면 주소 `/login?next=%2Fposts%2F<id>%2Fedit`, A로 로그인하면 수정 화면(CB-FR-037). 수정 화면을 연 뒤 DB에서 A의 세션을 지우고 "저장" → 주소 `/login?next=%2Fposts%2F<id>%2Fedit`. "저장"을 누른 뒤 응답 전까지 버튼 비활성(`page.route`로 응답을 늦춤). `page.route`로 `PUT`이 500을 주게 하면 입력이 그대로이고 버튼이 다시 켜짐(plan.md 3절 "예상하지 못한 저장 응답").
+  - 이 밖에: 제목을 비우고 내용에 공백만 남겨 "저장" → 작성 화면과 같은 빈 항목 안내와 제목 칸 포커스, DB 그대로. 내용에 5,001자 `fill` → 5,000자와 최대치 안내. "취소" → 주소 `/posts/<id>`, DB 그대로. 50자 제목과 5,000자 내용인 글로 수정 화면을 열면 처음부터 두 칸의 최대치 안내가 보임(plan.md 3절 "수정 화면"). 방문자가 `/posts/<id>/edit`을 열면 주소 `/login?next=%2Fposts%2F<id>%2Fedit`, A로 로그인하면 수정 화면(CB-FR-037). 수정 화면을 연 뒤 DB에서 A의 세션을 지우고 "저장" → 주소 `/login?next=%2Fposts%2F<id>%2Fedit`. "저장"을 누른 뒤 응답 전까지 버튼 비활성(`page.route`로 응답을 늦춤). `page.route`로 `PUT`이 500을 주게 하면 입력이 그대로이고 버튼이 다시 켜짐(plan.md 3절 "예상하지 못한 저장 응답").
   - `frontend/e2e/post-manage.spec.ts`
 
 ### 구현
 
 <!-- 순서: 모델 → 서비스 → 엔드포인트 → 화면 → 통합 -->
 
-- [ ] T006 [CB-US-7] 게시글 쿼리를 씁니다. 작성자 읽기: 삭제되지 않은 게시글의 Post.authorId와 Post.title, Post.body(없으면 행 없음). 수정: 삭제되지 않은 게시글의 Post.title, Post.body를 바꾸고 Post.updatedAt을 현재 시각으로 기록합니다(행이 없으면 바뀐 행 0). sqlc로 생성합니다. `backend/db/queries/posts.sql`, `backend/internal/db/`
+- [ ] T006 [CB-US-7] 게시글 쿼리를 씁니다. 상세(`ViewPost`): RETURNING에 Post.authorId를 더합니다(`GetPost`의 `canEdit`, `canDelete` 판정). 작성자 읽기(수정용 읽기 겸): 삭제되지 않은 게시글의 Post.authorId와 Post.title, Post.body(없으면 행 없음). 수정: 삭제되지 않은 게시글의 Post.title, Post.body를 바꾸고 Post.updatedAt을 현재 시각으로 기록합니다(행이 없으면 바뀐 행 0). sqlc로 생성합니다. `backend/db/queries/posts.sql`, `backend/internal/db/`
 - [ ] T007 [CB-US-7] 수정 화면용 폼을 함께 쓰게 바꿉니다. `app/posts/new/post-form.tsx`를 `app/_components/post-form.tsx`로 옮기고, 처음 값, 부를 API, 제출 버튼 문구, 취소 링크, 성공과 401의 이동 주소를 화면이 정하게 합니다(plan.md 3절 "폼을 함께 쓰기"). 작성 화면의 동작과 문구는 그대로입니다. 검증: 기존 `frontend/e2e/post-write.spec.ts`와 Vitest가 그대로 통과합니다. `frontend/app/_components/post-form.tsx`, `frontend/app/posts/new/page.tsx`, `frontend/app/posts/new/post-form.tsx`(옮김)
 - [ ] T008 [CB-US-7] 핸들러를 구현합니다. `GetPost`는 세션의 회원(없어도 됨)으로 `canEdit`, `canDelete`를 정합니다(data-model.md "계산 값"). `GetPostForEdit`: 로그인(401) → 작성자 읽기(404) → 작성자 본인인지(403) → 200. `UpdatePost`: 로그인(401) → 작성자 읽기(404) → 작성자 본인인지(403) → `validatePost`(400 `fields`) → 수정(바뀐 행이 없으면 404) → 204(plan.md 3절 "검사 순서와 응답", "검사 코드"). 검증: T004 통과. `backend/internal/server/posts.go`
 - [ ] T009 [CB-US-7] 화면을 만듭니다.
@@ -69,6 +69,8 @@
   - `proxy.ts`: `/posts/<id>/edit`의 방문자를 로그인 주소로 보냅니다(plan.md 3절 "방문자 차단"). `config.matcher`에 경로를 더합니다.
   - 문구, `label`, `id`, `aria-*`, `placeholder`는 시안을 따르고, 시안 값이 토큰에 없으면 `@theme`에 더합니다(`frontend/AGENTS.md`). `frontend/app/posts/[postId]/page.tsx`, `frontend/app/posts/[postId]/post-actions.tsx`, `frontend/app/posts/[postId]/edit/page.tsx`, `frontend/proxy.ts`, `frontend/app/globals.css`(필요하면)
   - 구현 시 확인: 저장 뒤 상세에서 뒤로 가기로 수정 화면이나 수정 전 상세가 보이지 않게 하는 방법이, 상세 API를 두 번 부르지 않고 Next.js 16 클라이언트 캐시(`cacheComponents`)에서 실제로 되는지 확인합니다. 안 되면 PM에게 올립니다.
+  - 구현 시 확인: 방문자가 정수가 아닌 수정 주소(`/posts/abc/edit`)를 열 때 로그인으로 보내는지, 찾을 수 없는 게시글 화면을 보이는지 확인하고 둘 중 어느 쪽인지 progress.md에 남깁니다.
+  - 구현 시 확인: 상세 API에 쿠키를 싣도록 바꾼 뒤에도 뒤로 가기의 조회수 동작(CB-D-015)과 기존 `post-detail.spec.ts`가 그대로인지 확인합니다.
   - 구현 시 확인: proxy의 `config.matcher`는 빌드할 때 정적으로 읽으므로 리터럴로 씁니다(기존 주석). 경로 패턴이 `/posts/new`나 상세와 겹치지 않는지 봅니다.
 - [ ] T010 [CB-US-7] T005 E2E를 통과시키고 `scripts/check.sh`를 실행합니다.
 
@@ -92,14 +94,14 @@
 ### 테스트
 
 - [ ] T011 [P] [CB-US-8] 게시글 삭제 핸들러 테스트를 씁니다. 요청에는 `Origin`과 세션 쿠키를 답니다.
-  - `TestDeletePost_Author`: 회원 A의 글에 댓글 셋(하나는 이미 삭제됨) → A의 쿠키로 `DELETE /posts/{id}` → 204. DB의 게시글 행은 남아 있고 Post.deletedAt 있음(CB-FR-021). 게시됨이던 댓글 둘의 Comment.deletedAt 있음, 이미 삭제된 댓글의 `deleted_at`은 그대로(data-model.md Post "상태 전이"). `admin_logs` 행 없음. 이어서 `GET /posts`에 그 글이 없고, `GET /posts/{id}`, `GET /posts/{id}/comments`, `GET /posts/{id}/edit`, `PUT`이 404. 같은 글을 다시 지우면 404. 관리자 자기 글을 지우면 204이고 `admin_logs` 행 없음(CB-D-024).
+  - `TestDeletePost_Author`: 회원 A의 글에 댓글 셋(하나는 이미 삭제됨) → A의 쿠키로 `DELETE /posts/{id}` → 204. DB의 게시글 행은 남아 있고 Post.deletedAt 있음(CB-FR-021). 게시됨이던 댓글 둘의 Comment.deletedAt이 Post.deletedAt과 같은 시각, 이미 삭제된 댓글의 `deleted_at`은 그대로(data-model.md Post "상태 전이"). `admin_logs` 행 없음. 이어서 `GET /posts`에 그 글이 없고, `GET /posts/{id}`, `GET /posts/{id}/comments`, `GET /posts/{id}/edit`, `PUT`이 404. 같은 글을 다시 지우면 404. 관리자 자기 글을 지우면 204이고 `admin_logs` 행 없음(CB-D-024).
   - `TestDeletePost_Admin`: 관리자 쿠키로 A의 글 → 204, `admin_logs`에 한 행(AdminLog.adminId가 관리자, AdminLog.action `delete_post`, AdminLog.postId가 그 글, AdminLog.commentId 없음). 함께 지운 댓글의 행은 없음.
   - `TestDeletePost_Forbidden`: 회원 B의 쿠키로 A의 글 → 403이고 게시글과 댓글의 `deleted_at` 그대로.
   - `TestDeletePost_NotFound`: 없는 글 → 404. 정수가 아닌 `postId` → 400.
   - `TestDeletePost_Unauthenticated`: 쿠키 없음, 만료된 세션 → 401. `Origin` 없음 → 403. 각 경우 그대로.
   - `backend/internal/server/posts_test.go`
 - [ ] T012 [CB-US-8] 게시글 삭제 E2E를 씁니다. 회원 A, B와 관리자, A의 글(댓글 셋), A의 댓글 없는 글, B의 글을 넣고, 상세는 목록에서 제목을 눌러 엽니다.
-  - "작성자가 삭제를 누르면 확인 팝업이 뜬다": A로 로그인 → 댓글 셋인 글 상세 → "삭제" → `alertdialog` "게시글을 삭제할까요?", 설명 "이 글에 달린 댓글 3개도 함께 삭제돼요. 삭제한 뒤에는 되돌릴 수 없어요.", 포커스 "취소". "취소" → 팝업 닫힘, 글 그대로, 포커스가 "삭제" 버튼. 다시 "삭제" → Esc → 같음. 그 상세에서 댓글 하나를 더 등록한 뒤 "삭제" → 설명의 수가 4. 댓글 없는 글의 팝업 설명은 "삭제한 뒤에는 되돌릴 수 없어요."만(plan.md 3절 "시안의 제안 문구"). 팝업이 열린 동안 머리글을 누를 수 없음(CB-D-025).
+  - "작성자가 삭제를 누르면 확인 팝업이 뜬다": A로 로그인 → 댓글 셋인 글 상세 → "삭제" → `alertdialog` "게시글을 삭제할까요?", 설명 "이 글에 달린 댓글 3개도 함께 삭제돼요. 삭제한 뒤에는 되돌릴 수 없어요.", 포커스 "취소". "취소" → 팝업 닫힘, 글 그대로, 포커스가 "삭제" 버튼. 다시 "삭제" → Esc → 같음. 그 상세에서 댓글 하나를 더 등록한 뒤 "삭제" → 설명의 수가 4. 팝업을 닫고 댓글 하나를 지운 뒤 "삭제" → 설명의 수가 3. 댓글 없는 글의 팝업 설명은 "삭제한 뒤에는 되돌릴 수 없어요."만(plan.md 3절 "시안의 제안 문구"). 팝업이 열린 동안 머리글을 누를 수 없음(CB-D-025).
   - "삭제를 확정하면 글과 댓글이 목록과 상세에서 바로 보이지 않는다": 위에 이어 팝업의 "삭제" → 주소 `/`, 목록에 그 제목 없음. `page.goBack()` → 돌아간 화면(삭제 전 목록)에도 그 제목 없음(plan.md 3절 "삭제 뒤 남은 화면"). 다른 글의 조회수는 그대로. DB의 그 글 `deleted_at` 있음, 댓글 모두 삭제됨, 운영 로그 없음. 지운 글의 상세 주소를 열면 찾을 수 없는 게시글 화면.
   - "관리자는 남의 글을 삭제할 수 있고 운영 로그가 남는다": 관리자로 로그인 → B의 글 상세 → "수정" 없고 "삭제" 있음 → 확정 → 주소 `/`, 그 제목 없음. 운영 로그에 관리자, `delete_post`, 그 글 ID 한 행.
   - 이 밖에: 팝업을 연 뒤 DB에서 그 글을 지우고 확정 → 주소 `/`(404, plan.md 3절 "삭제 결과"). 확정 뒤 응답 전까지 팝업 버튼 비활성. 팝업을 연 뒤 DB에서 그 회원의 세션을 지우고 확정 → 주소 `/login?next=%2Fposts%2F<id>`. `page.route`로 `DELETE`가 500을 주게 하면 팝업이 닫히고 상세 그대로.
@@ -107,7 +109,7 @@
 
 ### 구현
 
-- [ ] T013 [CB-US-8] 삭제 쿼리를 씁니다. 삭제되지 않은 게시글에 Post.deletedAt을 기록하고, 같은 쿼리 안에서 그 게시글의 게시됨 댓글에 Comment.deletedAt을 기록하며, 로그를 남겨야 하면(인자) 지운 행에 대해서만 AdminLog 한 행(AdminLog.adminId, AdminLog.action `delete_post`, AdminLog.postId)을 넣습니다(writable CTE, plan.md 3절 "삭제와 운영 로그"). 지운 게시글 행 수를 돌려줍니다. sqlc로 생성합니다. `backend/db/queries/posts.sql`, `backend/internal/db/`
+- [ ] T013 [CB-US-8] 삭제 쿼리를 씁니다. 삭제되지 않은 게시글에 Post.deletedAt을 기록하고, 같은 쿼리 안에서 그 게시글의 게시됨 댓글에 Comment.deletedAt을 Post.deletedAt과 같은 시각으로 기록하며, 로그를 남겨야 하면(인자) 지운 행에 대해서만 AdminLog 한 행(AdminLog.adminId, AdminLog.action `delete_post`, AdminLog.postId)을 넣습니다(writable CTE, plan.md 3절 "삭제와 운영 로그"). 지운 게시글 행 수를 돌려줍니다. sqlc로 생성합니다. `backend/db/queries/posts.sql`, `backend/internal/db/`
 - [ ] T014 [P] [CB-US-8] 삭제 팝업이 보일 댓글 수를 상세의 "댓글 N"과 맞춥니다. 댓글 영역이 등록, 삭제 뒤 바꾼 수를 팝업이 읽을 수 있게 합니다(data-model.md "계산 값" 함께 삭제되는 댓글 수, plan.md 3절 "시안의 제안 문구"). 댓글 기능의 동작은 바뀌지 않아야 합니다. 검증: 기존 `frontend/e2e/comments.spec.ts` 통과. `frontend/app/posts/[postId]/comments.tsx`, `frontend/lib/comment-counts.ts`(쓰면)
 - [ ] T015 [CB-US-8] `DeletePost` 핸들러를 구현합니다. 로그인(401) → 작성자 읽기(404) → 권한(작성자 본인도 관리자도 아니면 403) → 삭제(로그는 관리자이고 작성자가 아닐 때, data-model.md AdminLog "기록 조건", 지운 행이 없으면 404) → 204. 검증: T011 통과. `backend/internal/server/posts.go`
 - [ ] T016 [CB-US-8] 상세의 "삭제"에 팝업을 붙입니다. `ModalDeletePost.dc.html`의 모달 팝업(문구는 plan.md 3절 "시안의 제안 문구", `role`, `aria-*`는 시안 그대로, 기본 포커스 "취소", 화면 전체를 덮음)을 열고, "취소"와 Esc, 확정 결과(204, 404, 401, 그 밖)는 plan.md 3절 "삭제 팝업", "삭제 결과"대로입니다. 삭제 뒤 목록과 뒤로 가기로 돌아간 화면에 지운 글이 없어야 합니다(plan.md 3절 "삭제 뒤 남은 화면"). `frontend/app/posts/[postId]/post-actions.tsx`, 팝업을 댓글과 함께 쓰면 `frontend/app/_components/`

@@ -133,10 +133,11 @@ docs/specs/community-board/contracts/
   posts.yaml, openapi.yaml, common.yaml, comments.yaml   # PM이 고쳤습니다
 backend/
   db/migrations/00004_add_post_to_admin_logs.sql          # admin_logs.post_id, action CHECK
-  db/queries/posts.sql                                    # 작성자 읽기, 수정용 읽기, 수정, 삭제와 운영 로그
+  db/queries/posts.sql                                    # ViewPost에 author_id, 작성자 읽기(수정용 읽기 겸), 수정, 삭제와 운영 로그
   internal/db/                                            # sqlc 생성 코드
   internal/api/*.gen.go                                   # 생성 코드
   internal/server/posts.go, posts_test.go                 # GetPost 권한 값, UpdatePost, DeletePost, GetPostForEdit
+  internal/server/comments.go                             # PostId 생성 타입 이름이 바뀌면(필요하면)
   internal/testdb/                                        # 필요한 도우미
 frontend/
   lib/api/schema.gen.ts
@@ -146,6 +147,8 @@ frontend/
   app/posts/[postId]/page.tsx                             # 쿠키를 실어 상세를 읽고 버튼을 그림
   app/posts/[postId]/post-actions.tsx                     # 수정 링크, 삭제 버튼과 팝업(Client Component)
   app/posts/[postId]/edit/page.tsx                        # 수정 화면
+  app/posts/[postId]/comments.tsx                         # 삭제 팝업이 읽을 댓글 수를 알림
+  lib/comment-counts.ts                                   # 팝업이 댓글 수를 읽는 데 쓰면
   e2e/db.ts                                               # 게시글, 댓글 상태와 운영 로그 읽기 도우미
   e2e/post-manage.spec.ts
 ```
