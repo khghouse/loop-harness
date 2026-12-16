@@ -161,6 +161,21 @@ test("수정해 저장하면 상세에 바뀐 내용과 수정됨이 보인다",
   await expect(page.getByRole("link", { name: aTitle, exact: true })).toHaveCount(0);
 });
 
+test("저장한 뒤 상세에서 다시 수정을 누르면 저장한 값이 채워진다", async ({ page }) => {
+  const { aPost } = seedManage();
+  await openEditAsA(page, aPost);
+  await titleInput(page).fill("고친 제목");
+  await bodyInput(page).fill("고친 본문");
+  await saveButton(page).click();
+  await expect(article(page).getByRole("heading", { level: 1, name: "고친 제목" })).toBeVisible();
+
+  // 숨겨 둔 수정 화면이 저장 전 값을 들고 있으면 안 된다(plan.md 3절 "수정 화면", 코드 리뷰 1회차 B1).
+  await clickEdit(page, aPost);
+  await expect(titleInput(page).filter({ visible: true })).toHaveValue("고친 제목");
+  await expect(bodyInput(page).filter({ visible: true })).toHaveValue("고친 본문");
+  await expect(saveButton(page).filter({ visible: true })).toBeEnabled();
+});
+
 test("다른 회원과 관리자에게는 남의 글 수정 버튼이 보이지 않는다", async ({ page }) => {
   const { aPost } = seedManage();
 

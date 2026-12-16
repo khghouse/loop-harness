@@ -35,15 +35,28 @@ export function PostForm({ postId, initialTitle = "", initialBody = "", submitLa
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const router = useRouter();
 
-  // Next.js는 떠난 화면을 Activity로 숨겨 상태를 남기므로, 숨겨질 때 처음 값으로 되돌려 다시 열면 처음 폼이 되게 한다(plan.md 3절 "취소").
+  // 서버가 새 처음 값을 주면(수정 저장 뒤 refresh) 그 값으로 바꾼다. 숨겨진 채로 받아도 다시 열면 저장한 값이다(post-manage plan.md 3절 "수정 화면").
+  const [shownInitial, setShownInitial] = useState({ title: initialTitle, body: initialBody });
+  if (shownInitial.title !== initialTitle || shownInitial.body !== initialBody) {
+    setShownInitial({ title: initialTitle, body: initialBody });
+    setTitle(initialTitle);
+    setBody(initialBody);
+    setErrors({});
+  }
+  const initialRef = useRef(shownInitial);
+  useLayoutEffect(() => {
+    initialRef.current = shownInitial;
+  });
+  // Next.js는 떠난 화면을 Activity로 숨겨 상태를 남기므로, 숨겨질 때 처음 값으로 되돌려 다시 열면 처음 폼이 되게 한다(post-writing plan.md 3절 "취소").
+  // 처음 값이 바뀔 때는 돌지 않게 의존성을 비우고, 되돌릴 값은 ref에서 최신 값을 읽는다.
   useLayoutEffect(
     () => () => {
-      setTitle(initialTitle);
-      setBody(initialBody);
+      setTitle(initialRef.current.title);
+      setBody(initialRef.current.body);
       setErrors({});
       setPending(false);
     },
-    [initialTitle, initialBody],
+    [],
   );
 
   // 작성은 POST /posts, 수정은 PUT /posts/{postId}. 성공하면 이동할 상세 주소를, 아니면 응답 상태와 오류를 돌려준다.
@@ -72,7 +85,7 @@ export function PostForm({ postId, initialTitle = "", initialBody = "", submitLa
         return;
       }
       if (status === 401) {
-        // 머리글(레이아웃)도 방문자로 다시 그린다(plan.md 3절 "작성 중 세션 만료").
+        // 머리글(레이아웃)도 방문자로 다시 그린다(post-writing plan.md 3절 "작성 중 세션 만료").
         router.push(loginPath);
         router.refresh();
         return;
@@ -83,11 +96,11 @@ export function PostForm({ postId, initialTitle = "", initialBody = "", submitLa
           body: error.fields.some((f) => f.field === "body"),
         };
         setErrors(next);
-        // 첫 번째 틀린 칸에 포커스를 옮긴다(plan.md 3절 "빈 항목 오류 표시").
+        // 첫 번째 틀린 칸에 포커스를 옮긴다(post-writing plan.md 3절 "빈 항목 오류 표시").
         (next.title ? titleRef : bodyRef).current?.focus();
       }
     } catch {
-      // 네트워크 오류는 화면 정의가 없어 폼을 그대로 둔다(plan.md 3절 "예상하지 못한 응답").
+      // 네트워크 오류는 화면 정의가 없어 폼을 그대로 둔다(post-writing plan.md 3절 "예상하지 못한 응답").
     }
     setPending(false);
   }
@@ -180,7 +193,7 @@ type FieldProps = {
   }) => React.ReactNode;
 };
 
-// 입력칸 하나와 그 아래의 오류, 최대치 안내, 글자 수. aria-describedby는 시안 값 그대로다(plan.md 3절 "글자 수 표시").
+// 입력칸 하나와 그 아래의 오류, 최대치 안내, 글자 수. aria-describedby는 시안 값 그대로다(post-writing plan.md 3절 "글자 수 표시").
 function Field({ id, label, prefix, max, count, error, maxNotice, children }: FieldProps) {
   const full = count >= max;
   return (
