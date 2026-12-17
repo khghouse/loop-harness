@@ -11,7 +11,7 @@
 | 구현 | 구현 setup | local_2c7da9cb-8be9-4fea-9c18-fc7d1b0c9664 | 2026-12-15 | 종료 |
 | 구현 | 구현 setup | local_02070906-b2d3-4f6c-bf08-19a4aa9e53e6 | 2026-12-15 | 종료 |
 | 구현 | 구현 setup | local_5415d4a9-3fe6-4139-aa85-a93a35e94754 | 2026-12-15 | 종료 |
-| 구현 | 구현 setup | local_92f83522-a943-42e8-84a3-87f57537485c | 2026-12-17 | 진행 중 |
+| 구현 | 구현 setup | local_92f83522-a943-42e8-84a3-87f57537485c | 2026-12-17 | 종료 |
 
 ## 로그
 
@@ -103,3 +103,5 @@
 - 2026-12-17 [상태 변경] 구현 / T038 AGENTS.md 검증 명령의 CI 줄을 "문서(`.md`)만 바꾼 PR과 그 머지로 생긴 main push는 검증 단계를 건너뜁니다", "(harness ADR-0024, ADR-0029)"로 고침. 바꾼 뒤 `scripts/check.sh` exit 0(vitest 60 passed, Playwright 62 passed)
 - 2026-12-17 [상태 변경] 구현 / T037 재실행: 시험 스크립트의 출력 파일 이름에서 `/`도 `_`로 바꾼 뒤 19경우 모두 기대대로, 모두 exit 0. `pr: docs/한글.md`는 "문서(.md)가 아닌 파일이 있어 전체를 실행합니다."로 `docs_only=false`
 - 2026-12-17 [상태 변경] 구현 / T039 `ad579b7` CI run 50075607544 `check` success. 판정 "문서(.md)가 아닌 파일이 있어 전체를 실행합니다.", setup-go, setup-node, 설치, 검증 명령 모두 success, 보고서 skipped. 로컬 `scripts/check.sh` exit 0(T038). 완료 정의 1~4 충족, 사용자 확인 대기. 머지 뒤 확인할 것(ADR-0029 "확인 방법"): 처음 머지하는 문서 전용 PR(하네스 총괄 세션의 `pr.md` CI 줄 수정 예정)의 main push에서 판정 로그가 "push 전 커밋과 HEAD^1이 같아"와 "문서(.md)만 바뀌어 검증 단계를 건너뜁니다."이고 검증 단계 skipped. 이 PR의 머지는 `.yml`을 바꾸므로 전체 실행 / 구현
+- 2026-12-17 [결정] 사용자 / CI 문서 전용 main push 결과 확인 완료(검증 대상 `a5cee9c`, CI run 50077320924 `check` pass). 완료 정의 5개 항목 모두 충족 / tasks.md "CI 문서 전용 main push" 완료 정의
+- 2026-12-17 [상태 변경] CI 문서 전용 main push 완료, 구현 역할 종료. 머지는 사용자가 합니다 / 구현
