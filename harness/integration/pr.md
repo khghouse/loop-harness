@@ -31,6 +31,7 @@
 
 - 완료 보고와 QA 재보고 전에 push합니다. `git rev-parse HEAD`와 `git rev-parse origin/feature/<기능 폴더 이름>`이 같은지 확인합니다.
 - 그 커밋의 CI가 통과했는지 `gh pr checks`로 확인합니다. 실패하면 보고하지 않고 고칩니다.
+- CI가 아직 돌고 있으면 `gh pr checks --watch`로 끝날 때까지 기다린 뒤 보고합니다. 사용자에게 CI가 끝나면 알려 달라고 하고 멈추지 않습니다. 그동안 보고가 나가지 않아 QA가 검증을 시작하지 못합니다.
 - 보고에는 커밋 해시, PR URL, CI 결과를 적습니다. QA는 그 커밋으로 검증합니다(`roles/qa.md`).
 
 ## 반영
@@ -42,7 +43,7 @@
 
 ## 정리
 
-사용자가 머지를 알리면 PM이 `git switch <기준 브랜치>`, `git pull --ff-only`, `git branch -d feature/<기능 폴더 이름>`을 실행합니다. 원격 브랜치는 사용자가 지웁니다.
+사용자가 머지를 알리면 PM이 `git switch <기준 브랜치>`, `git pull --ff-only`, `git branch -d feature/<기능 폴더 이름>`을 실행합니다. 그다음 QA 세션에 기능이 완료됐다고 알려 검증 worktree를 지우게 합니다(`roles/qa.md`). 원격 브랜치는 사용자가 지웁니다.
 
 ## 세팅 작업
 
