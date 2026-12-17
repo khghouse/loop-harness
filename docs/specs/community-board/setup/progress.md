@@ -95,3 +95,4 @@
 - 2026-12-15 [결정] 사용자 / frontend 테스트 규칙 결과 확인 완료(검증 대상 `9835134`, CI run 49418126541 `check` pass). 완료 정의 7개 항목 모두 충족 / tasks.md "frontend 테스트 규칙" 완료 정의
 - 2026-12-15 [상태 변경] frontend 테스트 규칙 완료, 구현 역할 종료. 머지는 사용자가 합니다 / 구현
 - 2026-12-17 [상태 변경] CI 문서 전용 main push 시작(harness ADR-0029). 방식: PR(AGENTS.md 선언), 기준 브랜치 `main`, 세팅 브랜치 `setup/ci-docs-main-push`. plan.md "CI 문서 전용 main push", tasks.md 10단계 작성. 사전 확인: `gh api repos/khghouse/loop-harness/events`의 main `PushEvent` 4건에서 `payload.before`가 모두 `payload.head^1`과 같음(`7219789`^1=`9a0a03e`, `9a0a03e`^1=`86babc0`, `f41b2ad`^1=`8b6dea6`, `fe02b61`^1=`34e3934`). 사용자 확인 대기 / 구현
+- 2026-12-17 [상태 변경] draft PR https://github.com/khghouse/loop-harness/pull/27 / 구현
