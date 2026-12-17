@@ -96,3 +96,4 @@
 - 2026-12-15 [상태 변경] frontend 테스트 규칙 완료, 구현 역할 종료. 머지는 사용자가 합니다 / 구현
 - 2026-12-17 [상태 변경] CI 문서 전용 main push 시작(harness ADR-0029). 방식: PR(AGENTS.md 선언), 기준 브랜치 `main`, 세팅 브랜치 `setup/ci-docs-main-push`. plan.md "CI 문서 전용 main push", tasks.md 10단계 작성. 사전 확인: `gh api repos/khghouse/loop-harness/events`의 main `PushEvent` 4건에서 `payload.before`가 모두 `payload.head^1`과 같음(`7219789`^1=`9a0a03e`, `9a0a03e`^1=`86babc0`, `f41b2ad`^1=`8b6dea6`, `fe02b61`^1=`34e3934`). 사용자 확인 대기 / 구현
 - 2026-12-17 [상태 변경] draft PR https://github.com/khghouse/loop-harness/pull/27 / 구현
+- 2026-12-17 [리뷰 처리] 하네스 총괄 세션(루프 엔지니어링 환경 구축) / 사용자 요청으로 계획(`7d105aa`) 검토. 지적 없음: 판정 조건, 전체 실행으로 빠지는 경우, env 전달, 단계가 실패하지 않는 것이 ADR-0029 "결정"과 같음. squash 머지는 머지 커밋과 같은 경로라 경우를 더하지 않음. `harness/integration/pr.md` "CI" 줄은 하네스 총괄 세션이 이 PR 머지 뒤 문서 전용 PR로 고치고, 그 main push가 ADR-0029 "확인 방법"의 첫 확인이 됨. 사용자 확인 대기 / 구현
