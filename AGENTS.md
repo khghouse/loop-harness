@@ -36,5 +36,6 @@ QA 역할이 검증용 worktree에서 앱을 띄울 때 씁니다(`harness/roles
 - 의존성: worktree의 `frontend`에서 `npm ci`.
 - QA DB: 없으면 `docker compose exec -T db createdb -U community_board <DB>`로 만들고, worktree의 `backend`에서 `go tool -modfile=tools.mod goose -dir db/migrations postgres <DB URL> up`. DB URL은 `postgres://community_board:community_board@localhost:5432/<DB>`.
 - 앱: 백엔드 `DATABASE_URL=<DB URL> PORT=<백엔드 포트> APP_ORIGIN=http://localhost:<프론트엔드 포트> go run ./cmd/server`, 프론트엔드 `API_ORIGIN=http://localhost:<백엔드 포트> npm run dev -- --port <프론트엔드 포트>`. `APP_ORIGIN`이 프론트엔드 주소와 다르면 POST가 403이 됩니다.
+- 폰트: 새 worktree에서 프론트엔드가 Google 폰트를 받지 못해 500을 내면, 프론트엔드 명령 앞에 `NEXT_TURBOPACK_EXPERIMENTAL_USE_SYSTEM_TLS_CERTS=1`을 붙입니다. Turbopack이 시스템 인증서를 쓰게 합니다.
 - 브라우저: `frontend/`에서 `npx playwright cli -s=qa <명령>`. 사용법은 `frontend/node_modules/playwright-core/lib/tools/skills/playwright-cli/SKILL.md`.
 - 디자인 시안 서버는 위 포트와 겹치지 않는 8765를 씁니다.
