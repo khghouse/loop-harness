@@ -27,3 +27,6 @@
 - 2026-12-15 [상태 변경] 탐색 결과. 로그인 상태가 새로고침과 주소 직접 입력(`/posts/new`)에서 유지됨. 로그인한 회원이 `/login`, `/signup`, `/login?next=%2Fposts%2Fnew`를 열면 `/`로 감(member-auth plan "로그인한 회원의 가입, 로그인"). 한 계정이 잠겨도 다른 계정은 로그인됨. 등록 뒤 뒤로 가기는 작성 화면이 아니라 목록, 새로고침 뒤에도 목록과 상세가 일치. 로그인 직후 뒤로 가기는 로그인 화면 대신 목록(`/`)이 열림. 로그인 화면이 로그인한 회원을 목록으로 보내는 동작과 같아 결함으로 보지 않음 / QA
 - 2026-12-15 [상태 변경] 판정: 통과. 차단 결함 없음, 그 밖의 결함 없음 / QA
 - 2026-12-18 [상태 변경] P2 통합 검증 시작. 묶음 `p2`(CB-US-6~9: comments, post-manage 모두 완료, 역할 표 "종료"). 회귀에 P1 기능(post-reading, member-auth, post-writing)의 수용 시나리오 케이스도 넣음. 검증 브랜치 `qa/p2`, worktree `.claude/worktrees/qa-p2`, 출발 커밋 `origin/main` 650c19a / QA
+- 2026-12-18 [상태 변경] integration.md에 P2 교차 흐름 QC-004~QC-007, 기능별 회귀(P1 25건, comments 9건, post-manage 7건), 탐색 항목 작성 / QA
+- 2026-12-18 [상태 변경] draft PR https://github.com/khghouse/loop-harness/pull/29 / QA
+- 2026-12-18 [상태 변경] p2 1회차 검증 대상 `origin/main` 650c19a. main push CI run 50179734125 success(문서만 바뀌어 검증 단계 건너뜀). 바로 앞 20f6cd0과의 차이는 `harness/` 문서 2개뿐이고, 20f6cd0의 run 50178502242는 "검증 명령" success. post-manage 머지 cb78ce7의 run 50031406681은 E2E `post-manage.spec.ts:179` 실패였고, setup progress.md 2026-12-18 결정대로 그 E2E는 별도 수정 PR로 고침(가끔 실패하는 테스트, 기능 결함 여부는 이 검증에서 그 케이스로 확인) / QA
