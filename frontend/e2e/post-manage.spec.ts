@@ -180,6 +180,9 @@ test("수정 화면을 주소로 연 뒤 저장하고 다시 수정을 누르면
   const { aPost } = seedManage();
   await logIn(page, aEmail, aNickname);
   await page.goto(`/posts/${aPost}/edit`);
+  // 하이드레이션 중에 입력하면 React가 onChange 없이 제어 입력값을 처음 값으로 되돌려 처음 제목이 저장된다.
+  // 하이드레이션이 끝났음을 알릴 화면 변화가 없어 남은 요청(스크립트)이 끝나기를 기다린다.
+  await settle(page);
   await titleInput(page).fill("  저장값1  ");
   await saveButton(page).click();
   await expect(article(page).getByRole("heading", { level: 1, name: "저장값1" })).toBeVisible();
