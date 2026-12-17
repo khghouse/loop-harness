@@ -72,9 +72,16 @@
 - [X] T035 `follow-ups.md`의 세 항목 상태를 "처리함(<PR>)"으로 바꿉니다
 - [X] T036 `scripts/check.sh` exit 0, draft PR에서 `check`가 통과하는지 확인합니다
 
+## 10단계: CI 문서 전용 main push (2026-12-17 추가)
+
+- [X] T037 `.github/workflows/check.yml` 판정 단계에 push 판정(`PUSH_BEFORE`와 `HEAD^1` 비교)을 넣고 머리 주석을 고칩니다. Ruby YAML 파싱으로 구조를 확인하고, 판정 셸을 임시 저장소에서 plan.md "판단"의 push 여섯 경우와 pull_request 아홉 경우로 실행합니다
+- [X] T038 AGENTS.md 검증 명령의 CI 줄을 고칩니다
+- [X] T039 `scripts/check.sh` exit 0, draft PR에서 `check`가 전체를 돌고 통과하는지 확인합니다
+
 ## 의존성과 실행 순서
 
-- 확인 → 루트와 DB → 백엔드 → 프론트엔드 → 검증 명령과 문서 → CI → CI 문서 전용 빠른 경로 → worktree 실행과 검증 잠금 → frontend 테스트 규칙
+- 확인 → 루트와 DB → 백엔드 → 프론트엔드 → 검증 명령과 문서 → CI → CI 문서 전용 빠른 경로 → worktree 실행과 검증 잠금 → frontend 테스트 규칙 → CI 문서 전용 main push
+- T039는 T037, T038을 씁니다.
 - T032, T034는 T031의 플러그인을 씁니다. T032와 T034는 같은 `eslint.config.mjs`를 고치므로 차례로 합니다. T033은 T032의 린트로 확인합니다.
 - T030은 T027, T028을 씁니다.
 - T026은 T024의 워크플로를 씁니다.
@@ -127,5 +134,13 @@ frontend 테스트 규칙 (2026-12-15):
 - [X] `frontend/app`에 임의 값 클래스가 없고, 일부러 넣은 임의 값이 린트에서 실패하는 것을 확인한 뒤 되돌렸습니다
 - [X] `frontend/AGENTS.md`가 200줄 이하입니다
 - [X] draft PR에서 `check`가 통과합니다
+- [X] 위 항목마다 실행한 명령과 출력을 증거로 남겼습니다
+- [X] 사용자가 확인했습니다
+
+CI 문서 전용 main push (2026-12-17):
+
+- [X] 판정 셸이 push에서는 `before`가 `HEAD^1`과 같고 문서만 바뀐 경우에만 건너뛰고, 나머지 경우에는 단계가 실패하지 않고 전체를 돕니다. pull_request 판정은 바뀌지 않습니다(로컬 시뮬레이션)
+- [X] draft PR에서 `check`가 전체를 돌고 통과합니다
+- [X] 워크플로 머리 주석과 AGENTS.md 검증 명령의 CI 줄을 고쳤습니다
 - [X] 위 항목마다 실행한 명령과 출력을 증거로 남겼습니다
 - [X] 사용자가 확인했습니다

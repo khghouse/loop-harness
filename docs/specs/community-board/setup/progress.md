@@ -11,6 +11,7 @@
 | 구현 | 구현 setup | local_2c7da9cb-8be9-4fea-9c18-fc7d1b0c9664 | 2026-12-15 | 종료 |
 | 구현 | 구현 setup | local_02070906-b2d3-4f6c-bf08-19a4aa9e53e6 | 2026-12-15 | 종료 |
 | 구현 | 구현 setup | local_5415d4a9-3fe6-4139-aa85-a93a35e94754 | 2026-12-15 | 종료 |
+| 구현 | 구현 setup | local_92f83522-a943-42e8-84a3-87f57537485c | 2026-12-17 | 종료 |
 
 ## 로그
 
@@ -93,3 +94,16 @@
 - 2026-12-15 [상태 변경] 구현 / 검증 대상: `9835134`, CI run 49418126541 `check` success(2m57s, 판정 "문서(.md)가 아닌 파일이 있어 전체를 실행합니다.", vitest 58 passed, Playwright 34 passed, "모든 검증 통과", `gh pr checks 15` pass). `wc -l frontend/AGENTS.md` 39. 완료 정의 1~6 충족, 사용자 확인 대기 / 구현
 - 2026-12-15 [결정] 사용자 / frontend 테스트 규칙 결과 확인 완료(검증 대상 `9835134`, CI run 49418126541 `check` pass). 완료 정의 7개 항목 모두 충족 / tasks.md "frontend 테스트 규칙" 완료 정의
 - 2026-12-15 [상태 변경] frontend 테스트 규칙 완료, 구현 역할 종료. 머지는 사용자가 합니다 / 구현
+- 2026-12-17 [상태 변경] CI 문서 전용 main push 시작(harness ADR-0029). 방식: PR(AGENTS.md 선언), 기준 브랜치 `main`, 세팅 브랜치 `setup/ci-docs-main-push`. plan.md "CI 문서 전용 main push", tasks.md 10단계 작성. 사전 확인: `gh api repos/khghouse/loop-harness/events`의 main `PushEvent` 4건에서 `payload.before`가 모두 `payload.head^1`과 같음(`7219789`^1=`9a0a03e`, `9a0a03e`^1=`86babc0`, `f41b2ad`^1=`8b6dea6`, `fe02b61`^1=`34e3934`). 사용자 확인 대기 / 구현
+- 2026-12-17 [상태 변경] draft PR https://github.com/khghouse/loop-harness/pull/27 / 구현
+- 2026-12-17 [리뷰 처리] 하네스 총괄 세션(루프 엔지니어링 환경 구축) / 사용자 요청으로 계획(`7d105aa`) 검토. 지적 없음: 판정 조건, 전체 실행으로 빠지는 경우, env 전달, 단계가 실패하지 않는 것이 ADR-0029 "결정"과 같음. squash 머지는 머지 커밋과 같은 경로라 경우를 더하지 않음. `harness/integration/pr.md` "CI" 줄은 하네스 총괄 세션이 이 PR 머지 뒤 문서 전용 PR로 고치고, 그 main push가 ADR-0029 "확인 방법"의 첫 확인이 됨. 사용자 확인 대기 / 구현
+- 2026-12-17 [결정] 사용자 / plan.md "CI 문서 전용 main push" 계획을 승인 / plan.md "CI 문서 전용 main push"
+- 2026-12-17 [상태 변경] 구현 / 출발 상태: Docker 데몬이 꺼져 첫 실행은 "failed to connect to the docker API"로 exit 1. Docker Desktop을 켠 뒤 `scripts/check.sh` exit 0(vitest 60 passed, Playwright 62 passed, "모든 검증 통과")
+- 2026-12-17 [상태 변경] 구현 / T037 `check.yml` 판정 단계에 `env: PUSH_BEFORE`와 push 판정(`git rev-parse --verify -q 'HEAD^1'`이 `$PUSH_BEFORE`와 같을 때만 비교), 머리 주석과 `fetch-depth` 주석 수정. Ruby YAML 파싱으로 판정 단계의 `env`(`PUSH_BEFORE`)와 `run`을 뽑아 확인. 판정 셸을 임시 저장소에서 19경우로 실행: 18경우 기대대로, exit 0(push: 문서만 머지 `before`=`HEAD^1` 건너뜀, 문서만 squash `before`=`HEAD^1` 건너뜀, `before` 빈 값, `0000…`, 문서만 커밋 둘(rebase) `before`=`HEAD~2`, 문서와 코드 머지, 바뀐 파일 없음, rename, 깊이 1 clone("push인데 HEAD^1이 없어 전체를 실행합니다.") 모두 전체. pull_request: 문서만 건너뜀, 문서와 코드, 바뀐 파일 없음, 계약 `.yaml`만, rename, 삭제, 깊이 1 clone 모두 전체로 ADR-0024 때와 같음. `workflow_dispatch` 전체). `pr: docs/한글.md` 한 경우는 판정 셸이 "문서(.md)가 아닌 파일이 있어 전체를 실행합니다."로 판단했으나, 시험 스크립트가 경우 이름의 `/`를 출력 파일 경로에 넣어 `GITHUB_OUTPUT`을 쓰지 못하고 exit 1. 스크립트를 고쳐 다시 실행합니다
+- 2026-12-17 [상태 변경] 구현 / T038 AGENTS.md 검증 명령의 CI 줄을 "문서(`.md`)만 바꾼 PR과 그 머지로 생긴 main push는 검증 단계를 건너뜁니다", "(harness ADR-0024, ADR-0029)"로 고침. 바꾼 뒤 `scripts/check.sh` exit 0(vitest 60 passed, Playwright 62 passed)
+- 2026-12-17 [상태 변경] 구현 / T037 재실행: 시험 스크립트의 출력 파일 이름에서 `/`도 `_`로 바꾼 뒤 19경우 모두 기대대로, 모두 exit 0. `pr: docs/한글.md`는 "문서(.md)가 아닌 파일이 있어 전체를 실행합니다."로 `docs_only=false`
+- 2026-12-17 [상태 변경] 구현 / T039 `ad579b7` CI run 50075607544 `check` success. 판정 "문서(.md)가 아닌 파일이 있어 전체를 실행합니다.", setup-go, setup-node, 설치, 검증 명령 모두 success, 보고서 skipped. 로컬 `scripts/check.sh` exit 0(T038). 완료 정의 1~4 충족, 사용자 확인 대기. 머지 뒤 확인할 것(ADR-0029 "확인 방법"): 처음 머지하는 문서 전용 PR(하네스 총괄 세션의 `pr.md` CI 줄 수정 예정)의 main push에서 판정 로그가 "push 전 커밋과 HEAD^1이 같아"와 "문서(.md)만 바뀌어 검증 단계를 건너뜁니다."이고 검증 단계 skipped. 이 PR의 머지는 `.yml`을 바꾸므로 전체 실행 / 구현
+- 2026-12-17 [결정] 사용자 / CI 문서 전용 main push 결과 확인 완료(검증 대상 `a5cee9c`, CI run 50077320924 `check` pass). 완료 정의 5개 항목 모두 충족 / tasks.md "CI 문서 전용 main push" 완료 정의
+- 2026-12-17 [상태 변경] CI 문서 전용 main push 완료, 구현 역할 종료. 머지는 사용자가 합니다 / 구현
+- 2026-12-17 [이슈] 구현 / 완료 기록 커밋 `6434512`(문서만, 코드는 `a5cee9c`와 같음)의 CI run 50078455334가 두 번(첫 실행, `gh run rerun --failed`) 모두 E2E `post-manage.spec.ts:179` "수정 화면을 주소로 연 뒤 저장하고 다시 수정을 누르면 처음부터 저장한 값이다"에서 실패(185행 `저장값1` 제목 heading not found, 61 passed, 1 failed). main `cb78ce7`(run 50031406681)의 실패와 같은 곳(`harness/progress.md`). 같은 코드의 `ad579b7`, `a5cee9c`와 로컬 `scripts/check.sh`는 통과. 이 세팅의 변경(워크플로 판정, AGENTS.md)과 관계없는 post-manage 테스트라 고치지 않고 draft를 풀지 않음. 사용자에게 올림 / 구현
+- 2026-12-18 [결정] 사용자 / 이 세팅 PR은 CI가 통과한(`3dd9348`, run 50080691353 `check` pass) 상태로 draft를 풀어 머지를 요청하고, 가끔 실패하는 E2E `post-manage.spec.ts:179`는 따로 수정 PR로 고칩니다 / progress.md
