@@ -43,7 +43,7 @@
 
 ## 정리
 
-사용자가 머지를 알리면 PM이 `git switch <기준 브랜치>`, `git pull --ff-only`, `git branch -d feature/<기능 폴더 이름>`을 실행합니다. 원격 브랜치는 사용자가 지웁니다.
+사용자가 머지를 알리면 PM이 `git switch <기준 브랜치>`, `git pull --ff-only`, `git branch -d feature/<기능 폴더 이름>`을 실행합니다. 그다음 QA 세션에 기능이 완료됐다고 알려 검증 worktree를 지우게 합니다(`roles/qa.md`). 원격 브랜치는 사용자가 지웁니다.
 
 ## 세팅 작업
 

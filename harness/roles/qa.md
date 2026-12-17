@@ -76,7 +76,7 @@
 자동화된 회귀(`scripts/check.sh`의 테스트와 E2E)는 구현 역할이 보고한 exit 0으로 확인합니다.
 
 - `qa-cases.md`와 `progress.md`는 worktree가 아니라 원래 체크아웃에서 고치고 커밋합니다.
-- 검증을 마치면 띄운 서버를 내립니다. 기능이 완료되면 `git worktree remove .claude/worktrees/qa-<feature>`로 지웁니다.
+- 검증을 마치면 띄운 서버를 내립니다. PM이 기능 완료를 알리면 `git worktree remove .claude/worktrees/qa-<feature>`로 지웁니다.
 
 ## 판정
 
