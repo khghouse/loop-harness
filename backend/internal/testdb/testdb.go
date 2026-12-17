@@ -143,17 +143,18 @@ func CommentDeleted(t *testing.T, pool *pgxpool.Pool, commentID int64) bool {
 	return deleted
 }
 
-// AdminLog는 admin_logs의 한 행이다.
+// AdminLog는 admin_logs의 한 행이다. 비어 있는 CommentID, PostID는 0이다.
 type AdminLog struct {
 	AdminID   int64
 	Action    string
 	CommentID int64
+	PostID    int64
 }
 
 // AdminLogs는 admin_logs의 행을 ID 순으로 모두 읽는다.
 func AdminLogs(t *testing.T, pool *pgxpool.Pool) []AdminLog {
 	t.Helper()
-	rows, err := pool.Query(context.Background(), "SELECT admin_id, action, comment_id FROM admin_logs ORDER BY id")
+	rows, err := pool.Query(context.Background(), "SELECT admin_id, action, COALESCE(comment_id, 0), COALESCE(post_id, 0) FROM admin_logs ORDER BY id")
 	if err != nil {
 		t.Fatalf("read admin_logs: %v", err)
 	}
@@ -161,7 +162,7 @@ func AdminLogs(t *testing.T, pool *pgxpool.Pool) []AdminLog {
 	var logs []AdminLog
 	for rows.Next() {
 		var l AdminLog
-		if err := rows.Scan(&l.AdminID, &l.Action, &l.CommentID); err != nil {
+		if err := rows.Scan(&l.AdminID, &l.Action, &l.CommentID, &l.PostID); err != nil {
 			t.Fatalf("scan admin_logs: %v", err)
 		}
 		logs = append(logs, l)
@@ -180,6 +181,40 @@ func ViewCount(t *testing.T, pool *pgxpool.Pool, postID int64) int {
 		t.Fatalf("read view_count of post %d: %v", postID, err)
 	}
 	return n
+}
+
+// PostRow는 DB에 저장된 게시글 한 행의 값이다. 비어 있는 시각은 nil이다.
+type PostRow struct {
+	AuthorID  int64
+	Title     string
+	Body      string
+	ViewCount int
+	CreatedAt time.Time
+	UpdatedAt *time.Time
+	DeletedAt *time.Time
+}
+
+// ReadPost는 DB에 저장된 게시글 한 행을 읽는다. 삭제 여부는 DeletedAt으로 본다.
+func ReadPost(t *testing.T, pool *pgxpool.Pool, postID int64) PostRow {
+	t.Helper()
+	var p PostRow
+	if err := pool.QueryRow(context.Background(),
+		"SELECT author_id, title, body, view_count, created_at, updated_at, deleted_at FROM posts WHERE id = $1", postID).
+		Scan(&p.AuthorID, &p.Title, &p.Body, &p.ViewCount, &p.CreatedAt, &p.UpdatedAt, &p.DeletedAt); err != nil {
+		t.Fatalf("read post %d: %v", postID, err)
+	}
+	return p
+}
+
+// CommentDeletedAt은 댓글 행의 deleted_at을 읽는다. 없으면 nil이다.
+func CommentDeletedAt(t *testing.T, pool *pgxpool.Pool, commentID int64) *time.Time {
+	t.Helper()
+	var at *time.Time
+	if err := pool.QueryRow(context.Background(),
+		"SELECT deleted_at FROM comments WHERE id = $1", commentID).Scan(&at); err != nil {
+		t.Fatalf("read deleted_at of comment %d: %v", commentID, err)
+	}
+	return at
 }
 
 func exec(t *testing.T, pool *pgxpool.Pool, sql string, args ...any) {

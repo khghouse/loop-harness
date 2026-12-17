@@ -23,10 +23,38 @@ UPDATE posts p
 SET view_count = p.view_count + 1
 FROM members m
 WHERE p.id = sqlc.arg('id') AND p.deleted_at IS NULL AND m.id = p.author_id
-RETURNING p.id, p.title, p.body, m.nickname AS author_nickname, p.created_at, p.updated_at, p.view_count;
+RETURNING p.id, p.author_id, p.title, p.body, m.nickname AS author_nickname, p.created_at, p.updated_at, p.view_count;
 
 -- name: CreatePost :one
 -- 게시글을 넣고 ID를 돌려준다. 조회수와 작성 시각은 DB 기본값이다.
 INSERT INTO posts (author_id, title, body)
 VALUES (sqlc.arg('author_id'), sqlc.arg('title'), sqlc.arg('body'))
 RETURNING id;
+
+-- name: GetPostForAuthor :one
+-- 삭제되지 않은 게시글의 작성자와 제목, 내용을 읽는다. 수정, 삭제 권한 확인과 수정 화면의 처음 값에 쓴다. 조회수를 올리지 않는다.
+SELECT author_id, title, body FROM posts WHERE id = sqlc.arg('id') AND deleted_at IS NULL;
+
+-- name: UpdatePost :execrows
+-- 삭제되지 않은 게시글의 제목과 내용을 바꾸고 수정 시각을 기록한다. 값이 같아도 기록한다. 바뀐 행 수를 돌려준다.
+UPDATE posts
+SET title = sqlc.arg('title'), body = sqlc.arg('body'), updated_at = now()
+WHERE id = sqlc.arg('id') AND deleted_at IS NULL;
+
+-- name: DeletePost :one
+-- 삭제되지 않은 게시글에 deleted_at을 기록하고, 그 게시글의 게시됨 댓글에 같은 시각을 기록한다(data-model.md Post "상태 전이").
+-- log면 지운 행에 대해서만 운영 로그 delete_post 한 행을 넣는다. 한 문장이라 모두 되거나 모두 안 된다. 지운 게시글 행 수를 돌려준다.
+WITH deleted AS (
+  UPDATE posts SET deleted_at = now()
+  WHERE posts.id = sqlc.arg('post_id') AND posts.deleted_at IS NULL
+  RETURNING posts.id, posts.deleted_at
+), deleted_comments AS (
+  UPDATE comments SET deleted_at = d.deleted_at
+  FROM deleted d
+  WHERE comments.post_id = d.id AND comments.deleted_at IS NULL
+), logged AS (
+  INSERT INTO admin_logs (admin_id, action, post_id)
+  SELECT sqlc.arg('admin_id'), 'delete_post', d.id FROM deleted d
+  WHERE sqlc.arg('log')::boolean
+)
+SELECT count(*) FROM deleted;

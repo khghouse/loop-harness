@@ -14,6 +14,7 @@ type AdminLog struct {
 	Action    string
 	CommentID pgtype.Int8
 	CreatedAt pgtype.Timestamptz
+	PostID    pgtype.Int8
 }
 
 type Comment struct {

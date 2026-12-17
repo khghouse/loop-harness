@@ -16,7 +16,7 @@ components:
           description: 개발용 설명. 화면에 그대로 보이지 않는다
         fields:
           type: array
-          description: 입력창별 오류. 회원가입의 400(형식, 규칙, 확인 불일치)과 409(중복), 게시글 작성과 댓글 작성의 400에서 준다. 입력창마다 하나씩 준다
+          description: 입력창별 오류. 회원가입의 400(형식, 규칙, 확인 불일치)과 409(중복), 게시글 작성, 게시글 수정, 댓글 작성의 400에서 준다. 입력창마다 하나씩 준다
           items:
             $ref: "#/components/schemas/FieldError"
         remainingAttempts:
@@ -36,7 +36,7 @@ components:
         reason:
           type: string
           enum: [invalid, duplicate, mismatch]
-          description: invalid는 형식, 길이, 규칙 위반(게시글 제목과 내용, 댓글 내용은 비었거나 길 때). duplicate는 이미 쓰이는 값. mismatch는 비밀번호 확인 불일치
+          description: invalid는 형식, 길이, 규칙 위반(게시글 제목과 내용, 댓글 내용은 비었거나 길 때. 게시글은 작성과 수정이 같다). duplicate는 이미 쓰이는 값. mismatch는 비밀번호 확인 불일치
     Me:
       type: object
       description: 로그인한 회원
@@ -50,6 +50,13 @@ components:
           type: string
           description: Member.nickname
   parameters:
+    PostId:
+      name: postId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
     SessionCookie:
       name: __Host-session
       in: cookie

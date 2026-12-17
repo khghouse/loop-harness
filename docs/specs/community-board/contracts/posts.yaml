@@ -1,4 +1,4 @@
-# 게시글 리소스. 필드 제약의 원본은 각 기능 폴더의 data-model.md다(post-reading: Post, Comment, post-writing: Post).
+# 게시글 리소스. 필드 제약의 원본은 각 기능 폴더의 data-model.md다(post-reading: Post, Comment, post-writing: Post, post-manage: Post, AdminLog).
 openapi: 3.1.0
 info:
   title: 커뮤니티 게시판 API - 게시글
@@ -74,13 +74,10 @@ paths:
     get:
       operationId: getPost
       summary: 게시글 상세. 조회수를 1 올리고 올린 값을 준다
+      description: 세션 쿠키는 없어도 된다. 있으면 canEdit, canDelete를 그 회원 기준으로 정한다.
       parameters:
-        - name: postId
-          in: path
-          required: true
-          schema:
-            type: integer
-            format: int64
+        - $ref: "./common.yaml#/components/parameters/PostId"
+        - $ref: "./common.yaml#/components/parameters/SessionCookie"
       responses:
         "200":
           description: 게시글 상세
@@ -90,6 +87,125 @@ paths:
                 $ref: "#/components/schemas/PostDetail"
         "400":
           description: postId가 정수가 아니다
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+        "404":
+          description: 없거나 삭제된 게시글
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+    put:
+      operationId: updatePost
+      summary: 게시글 수정. 작성자 본인만 한다. 제목과 내용을 바꾸고 수정 시각을 기록한다
+      description: |
+        요청의 Origin 헤더가 앱 출처(APP_ORIGIN)와 다르거나 없으면 403이다(docs ADR-0003).
+        본문이 올바른 JSON이면 로그인 확인, 게시글 확인, 권한 확인, 입력값 검사 순으로 한다.
+        JSON으로 읽을 수 없는 본문은 로그인 확인 전에 400이다(fields 없음).
+        제목과 내용이 전과 같아도 수정 시각을 기록한다.
+      parameters:
+        - $ref: "./common.yaml#/components/parameters/PostId"
+        - $ref: "./common.yaml#/components/parameters/SessionCookie"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePostRequest"
+      responses:
+        "204":
+          description: 수정했다
+        "400":
+          description: postId가 정수가 아니거나 입력값 오류. 입력값 오류는 fields에 잘못된 입력창을 모두 담는다(field title, body, reason invalid)
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+        "401":
+          description: 로그인하지 않았다(세션 쿠키가 없거나, 없는 세션이거나, 만료되었다)
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+        "403":
+          description: Origin이 맞지 않거나, 작성자 본인이 아니다(관리자도 남의 글은 수정할 수 없다)
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+        "404":
+          description: 없거나 삭제된 게시글
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+    delete:
+      operationId: deletePost
+      summary: 게시글 삭제. 작성자 본인이나 관리자가 한다. 게시글과 그 댓글을 삭제됨으로 바꾼다
+      description: |
+        요청의 Origin 헤더가 앱 출처(APP_ORIGIN)와 다르거나 없으면 403이다(docs ADR-0003).
+        로그인 확인, 게시글 확인, 권한 확인 순으로 한다.
+        관리자가 남의 글을 지우면 운영 로그를 남긴다(post-manage data-model.md AdminLog).
+      parameters:
+        - $ref: "./common.yaml#/components/parameters/PostId"
+        - $ref: "./common.yaml#/components/parameters/SessionCookie"
+      responses:
+        "204":
+          description: 삭제했다
+        "400":
+          description: postId가 정수가 아니다
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+        "401":
+          description: 로그인하지 않았다(세션 쿠키가 없거나, 없는 세션이거나, 만료되었다)
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+        "403":
+          description: Origin이 맞지 않거나, 작성자 본인도 관리자도 아니다
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+        "404":
+          description: 없거나 이미 삭제된 게시글
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+  /posts/{postId}/edit:
+    get:
+      operationId: getPostForEdit
+      summary: 수정 화면에 채울 게시글의 제목과 내용. 작성자 본인만 읽는다. 조회수를 올리지 않는다
+      parameters:
+        - $ref: "./common.yaml#/components/parameters/PostId"
+        - $ref: "./common.yaml#/components/parameters/SessionCookie"
+      responses:
+        "200":
+          description: 지금 저장된 제목과 내용
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostEditSource"
+        "400":
+          description: postId가 정수가 아니다
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+        "401":
+          description: 로그인하지 않았다(세션 쿠키가 없거나, 없는 세션이거나, 만료되었다)
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/Error"
+        "403":
+          description: 작성자 본인이 아니다
           content:
             application/json:
               schema:
@@ -139,7 +255,7 @@ components:
           description: 전체 페이지 수. 게시글이 없으면 0
     PostDetail:
       type: object
-      required: [id, title, body, authorNickname, createdAt, viewCount]
+      required: [id, title, body, authorNickname, createdAt, viewCount, canEdit, canDelete]
       properties:
         id:
           type: integer
@@ -160,6 +276,12 @@ components:
           type: string
           format: date-time
           description: Post.updatedAt. 수정된 적이 없으면 없다
+        canEdit:
+          type: boolean
+          description: 요청한 회원이 수정할 수 있는지(post-manage data-model.md "계산 값"). 로그인하지 않았으면 false
+        canDelete:
+          type: boolean
+          description: 요청한 회원이 삭제할 수 있는지(post-manage data-model.md "계산 값"). 로그인하지 않았으면 false
     CreatePostRequest:
       type: object
       description: 값의 규칙은 post-writing data-model.md Post.title, Post.body
@@ -177,3 +299,22 @@ components:
           type: integer
           format: int64
           description: 새 게시글의 Post.id
+    UpdatePostRequest:
+      type: object
+      description: 값의 규칙은 post-writing data-model.md Post.title, Post.body(post-manage data-model.md Post)
+      required: [title, body]
+      properties:
+        title:
+          type: string
+        body:
+          type: string
+    PostEditSource:
+      type: object
+      required: [title, body]
+      properties:
+        title:
+          type: string
+          description: Post.title
+        body:
+          type: string
+          description: Post.body

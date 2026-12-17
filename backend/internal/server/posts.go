@@ -58,7 +58,12 @@ func (s *Server) ListPosts(ctx context.Context, req api.ListPostsRequestObject) 
 }
 
 // GetPost는 GET /posts/{postId}다. 조회수를 1 올리고 올린 값을 준다.
+// 세션 쿠키는 없어도 되고, 있으면 그 회원 기준으로 canEdit, canDelete를 정한다.
 func (s *Server) GetPost(ctx context.Context, req api.GetPostRequestObject) (api.GetPostResponseObject, error) {
+	member, ok, err := s.currentMember(ctx, req.Params.UnderscoreUnderscoreHostSession)
+	if err != nil {
+		return nil, err
+	}
 	row, err := s.queries.ViewPost(ctx, req.PostId)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return api.GetPost404JSONResponse{Message: "게시글을 찾을 수 없습니다"}, nil
@@ -73,6 +78,8 @@ func (s *Server) GetPost(ctx context.Context, req api.GetPostRequestObject) (api
 		AuthorNickname: row.AuthorNickname,
 		CreatedAt:      row.CreatedAt.Time.UTC(),
 		ViewCount:      int(row.ViewCount),
+		CanEdit:        canEdit(member, ok, row.AuthorID),
+		CanDelete:      canDelete(member, ok, row.AuthorID),
 	}
 	if row.UpdatedAt.Valid {
 		updatedAt := row.UpdatedAt.Time.UTC()
@@ -121,4 +128,104 @@ func validatePost(title, body string) []api.FieldError {
 		fields = append(fields, api.FieldError{Field: api.Body, Reason: api.Invalid})
 	}
 	return fields
+}
+
+// canEdit는 회원이 authorID의 게시글을 수정할 수 있는지 정한다. 역할과 관계없이 작성자 본인만이다(data-model.md "계산 값").
+func canEdit(member db.GetSessionMemberRow, loggedIn bool, authorID int64) bool {
+	return loggedIn && member.ID == authorID
+}
+
+// GetPostForEdit는 GET /posts/{postId}/edit다. 로그인 확인, 게시글 확인, 권한 확인 순으로 보고, 조회수를 올리지 않는다.
+func (s *Server) GetPostForEdit(ctx context.Context, req api.GetPostForEditRequestObject) (api.GetPostForEditResponseObject, error) {
+	member, ok, err := s.currentMember(ctx, req.Params.UnderscoreUnderscoreHostSession)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return api.GetPostForEdit401JSONResponse{Message: "로그인하지 않았습니다"}, nil
+	}
+	post, err := s.queries.GetPostForAuthor(ctx, req.PostId)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return api.GetPostForEdit404JSONResponse{Message: "게시글을 찾을 수 없습니다"}, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("get post %d for author: %w", req.PostId, err)
+	}
+	if !canEdit(member, true, post.AuthorID) {
+		return api.GetPostForEdit403JSONResponse{Message: "게시글을 수정할 권한이 없습니다"}, nil
+	}
+	return api.GetPostForEdit200JSONResponse{Title: post.Title, Body: post.Body}, nil
+}
+
+// UpdatePost는 PUT /posts/{postId}다. 로그인 확인, 게시글 확인, 권한 확인, 입력값 검사 순으로 본다(plan.md 3절 "검사 순서와 응답").
+func (s *Server) UpdatePost(ctx context.Context, req api.UpdatePostRequestObject) (api.UpdatePostResponseObject, error) {
+	member, ok, err := s.currentMember(ctx, req.Params.UnderscoreUnderscoreHostSession)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return api.UpdatePost401JSONResponse{Message: "로그인하지 않았습니다"}, nil
+	}
+	notFound := api.UpdatePost404JSONResponse{Message: "게시글을 찾을 수 없습니다"}
+	post, err := s.queries.GetPostForAuthor(ctx, req.PostId)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return notFound, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("get post %d for author: %w", req.PostId, err)
+	}
+	if !canEdit(member, true, post.AuthorID) {
+		return api.UpdatePost403JSONResponse{Message: "게시글을 수정할 권한이 없습니다"}, nil
+	}
+
+	title := strings.TrimSpace(req.Body.Title)
+	body := req.Body.Body
+	if fields := validatePost(title, body); len(fields) > 0 {
+		return api.UpdatePost400JSONResponse{Message: "입력값이 올바르지 않습니다", Fields: &fields}, nil
+	}
+
+	updated, err := s.queries.UpdatePost(ctx, db.UpdatePostParams{ID: req.PostId, Title: title, Body: body})
+	if err != nil {
+		return nil, fmt.Errorf("update post %d: %w", req.PostId, err)
+	}
+	if updated == 0 { // 그사이 다른 요청이 지웠다.
+		return notFound, nil
+	}
+	return api.UpdatePost204Response{}, nil
+}
+
+// DeletePost는 DELETE /posts/{postId}다. 로그인 확인, 게시글 확인, 권한 확인 순으로 보고, 게시글과 그 댓글을 함께 지운다.
+func (s *Server) DeletePost(ctx context.Context, req api.DeletePostRequestObject) (api.DeletePostResponseObject, error) {
+	member, ok, err := s.currentMember(ctx, req.Params.UnderscoreUnderscoreHostSession)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return api.DeletePost401JSONResponse{Message: "로그인하지 않았습니다"}, nil
+	}
+	notFound := api.DeletePost404JSONResponse{Message: "게시글을 찾을 수 없습니다"}
+	post, err := s.queries.GetPostForAuthor(ctx, req.PostId)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return notFound, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("get post %d for author: %w", req.PostId, err)
+	}
+	if !canDelete(member, true, post.AuthorID) {
+		return api.DeletePost403JSONResponse{Message: "게시글을 삭제할 권한이 없습니다"}, nil
+	}
+
+	// 운영 로그는 관리자가 남의 글을 지울 때만 남긴다(data-model.md AdminLog "기록 조건"). 작성자가 아니면 권한상 관리자다.
+	deleted, err := s.queries.DeletePost(ctx, db.DeletePostParams{
+		PostID:  req.PostId,
+		AdminID: member.ID,
+		Log:     member.ID != post.AuthorID,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("delete post %d: %w", req.PostId, err)
+	}
+	if deleted == 0 { // 그사이 다른 요청이 지웠다.
+		return notFound, nil
+	}
+	return api.DeletePost204Response{}, nil
 }

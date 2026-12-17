@@ -21,17 +21,32 @@ type CreatedPost struct {
 
 // PostDetail defines model for PostDetail.
 type PostDetail struct {
-	AuthorNickname string    `json:"authorNickname"`
-	Body           string    `json:"body"`
-	CreatedAt      time.Time `json:"createdAt"`
-	Id             int64     `json:"id"`
-	Title          string    `json:"title"`
+	AuthorNickname string `json:"authorNickname"`
+	Body           string `json:"body"`
+
+	// CanDelete 요청한 회원이 삭제할 수 있는지(post-manage data-model.md "계산 값"). 로그인하지 않았으면 false
+	CanDelete bool `json:"canDelete"`
+
+	// CanEdit 요청한 회원이 수정할 수 있는지(post-manage data-model.md "계산 값"). 로그인하지 않았으면 false
+	CanEdit   bool      `json:"canEdit"`
+	CreatedAt time.Time `json:"createdAt"`
+	Id        int64     `json:"id"`
+	Title     string    `json:"title"`
 
 	// UpdatedAt Post.updatedAt. 수정된 적이 없으면 없다
 	UpdatedAt *time.Time `json:"updatedAt,omitempty"`
 
 	// ViewCount 이번 조회로 1 오른 뒤의 값
 	ViewCount int `json:"viewCount"`
+}
+
+// PostEditSource defines model for PostEditSource.
+type PostEditSource struct {
+	// Body Post.body
+	Body string `json:"body"`
+
+	// Title Post.title
+	Title string `json:"title"`
 }
 
 // PostPage defines model for PostPage.
@@ -60,6 +75,12 @@ type PostSummary struct {
 	ViewCount int    `json:"viewCount"`
 }
 
+// UpdatePostRequest 값의 규칙은 post-writing data-model.md Post.title, Post.body(post-manage data-model.md Post)
+type UpdatePostRequest struct {
+	Body  string `json:"body"`
+	Title string `json:"title"`
+}
+
 // ListPostsParams defines parameters for ListPosts.
 type ListPostsParams struct {
 	Page *int `form:"page,omitempty" json:"page,omitempty"`
@@ -71,5 +92,32 @@ type CreatePostParams struct {
 	UnderscoreUnderscoreHostSession *SessionCookie `form:"__Host-session,omitempty" json:"__Host-session,omitempty"`
 }
 
+// DeletePostParams defines parameters for DeletePost.
+type DeletePostParams struct {
+	// UnderscoreUnderscoreHostSession 세션 ID (docs ADR-0003). 없거나 만료되었으면 로그인하지 않은 것이다
+	UnderscoreUnderscoreHostSession *SessionCookie `form:"__Host-session,omitempty" json:"__Host-session,omitempty"`
+}
+
+// GetPostParams defines parameters for GetPost.
+type GetPostParams struct {
+	// UnderscoreUnderscoreHostSession 세션 ID (docs ADR-0003). 없거나 만료되었으면 로그인하지 않은 것이다
+	UnderscoreUnderscoreHostSession *SessionCookie `form:"__Host-session,omitempty" json:"__Host-session,omitempty"`
+}
+
+// UpdatePostParams defines parameters for UpdatePost.
+type UpdatePostParams struct {
+	// UnderscoreUnderscoreHostSession 세션 ID (docs ADR-0003). 없거나 만료되었으면 로그인하지 않은 것이다
+	UnderscoreUnderscoreHostSession *SessionCookie `form:"__Host-session,omitempty" json:"__Host-session,omitempty"`
+}
+
+// GetPostForEditParams defines parameters for GetPostForEdit.
+type GetPostForEditParams struct {
+	// UnderscoreUnderscoreHostSession 세션 ID (docs ADR-0003). 없거나 만료되었으면 로그인하지 않은 것이다
+	UnderscoreUnderscoreHostSession *SessionCookie `form:"__Host-session,omitempty" json:"__Host-session,omitempty"`
+}
+
 // CreatePostJSONRequestBody defines body for CreatePost for application/json ContentType.
 type CreatePostJSONRequestBody = CreatePostRequest
+
+// UpdatePostJSONRequestBody defines body for UpdatePost for application/json ContentType.
+type UpdatePostJSONRequestBody = UpdatePostRequest

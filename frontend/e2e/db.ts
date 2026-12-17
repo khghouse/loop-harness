@@ -103,14 +103,43 @@ export function commentDeleted(commentId: number): boolean {
   return sql(`SELECT deleted_at IS NOT NULL FROM comments WHERE id = ${commentId};`).trim() === "t";
 }
 
-// 운영 로그를 ID 순으로 읽는다.
-export function adminLogs(): { adminId: number; action: string; commentId: number }[] {
-  return sql("SELECT admin_id, action, comment_id FROM admin_logs ORDER BY id;")
+// 운영 로그를 ID 순으로 읽는다. 비어 있는 commentId, postId는 undefined라 toEqual에서 없는 것과 같다.
+export function adminLogs(): { adminId: number; action: string; commentId?: number; postId?: number }[] {
+  return sql("SELECT admin_id, action, comment_id, post_id FROM admin_logs ORDER BY id;")
     .trim()
     .split("\n")
     .filter((line) => line !== "")
     .map((line) => {
-      const [adminId, action, commentId] = line.split("|");
-      return { adminId: Number(adminId), action, commentId: Number(commentId) };
+      const [adminId, action, commentId, postId] = line.split("|");
+      return {
+        adminId: Number(adminId),
+        action,
+        commentId: commentId ? Number(commentId) : undefined,
+        postId: postId ? Number(postId) : undefined,
+      };
     });
+}
+
+// 작성자, 제목, 내용을 정해 게시글을 넣고 ID를 돌려준다. 작성 시각은 baseTime이다.
+// title, body는 달러 인용 문자열로 넣으므로 "$p$"를 쓰지 않는다.
+export function insertPost(authorId: number, title: string, body: string): number {
+  const out = sql(`
+    INSERT INTO posts (author_id, title, body, created_at)
+      VALUES (${authorId}, $p$${title}$p$, $p$${body}$p$, timestamptz '${baseTime}') RETURNING id;
+  `);
+  return Number(out.trim().split("\n")[0]);
+}
+
+export function postDeleted(postId: number): boolean {
+  return sql(`SELECT deleted_at IS NOT NULL FROM posts WHERE id = ${postId};`).trim() === "t";
+}
+
+// 게시글을 삭제됨으로 바꾼다(그사이 다른 곳에서 지운 경우).
+export function deletePost(postId: number) {
+  sql(`UPDATE posts SET deleted_at = now() WHERE id = ${postId};`);
+}
+
+// 게시글의 삭제된 댓글 수.
+export function deletedCommentCount(postId: number): number {
+  return Number(sql(`SELECT count(*) FROM comments WHERE post_id = ${postId} AND deleted_at IS NOT NULL;`).trim());
 }

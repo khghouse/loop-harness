@@ -9,8 +9,8 @@ import { getMe } from "@/lib/me";
 import { isSafePositiveInt, maxPostId } from "@/lib/params";
 
 import { Comments } from "./comments";
+import { PostActions } from "./post-actions";
 
-// 수정, 삭제 버튼은 다른 기능에서 만든다(comments plan.md 1절).
 export default function PostPage({ params }: PageProps<"/posts/[postId]">) {
   return (
     <Suspense>
@@ -25,10 +25,12 @@ async function PostDetail({ params }: Pick<PageProps<"/posts/[postId]">, "params
   if (!isSafePositiveInt(postId, maxPostId)) {
     notFound();
   }
-  // 조회수가 오르므로 요청 하나에 한 번만 부른다.
+  // 조회수가 오르므로 요청 하나에 한 번만 부른다. 쿠키를 실어 수정, 삭제 가능 여부를 받는다(post-manage plan.md 3절 "수정, 삭제 가능의 판정").
+  const cookie = (await cookies()).toString();
   const { data, response } = await api.GET("/posts/{postId}", {
     // 2^53을 넘는 int64는 Number로 바꾸면 값이 바뀐다. 검사한 주소의 문자열을 그대로 넘긴다(경로에는 String()으로 들어간다).
     params: { path: { postId: postId as unknown as number } },
+    headers: { cookie },
   });
   if (response.status === 404) {
     notFound();
@@ -38,7 +40,6 @@ async function PostDetail({ params }: Pick<PageProps<"/posts/[postId]">, "params
   }
 
   // 게시글을 읽은 뒤 쿠키를 실어 댓글과 로그인 여부를 읽는다(comments plan.md 3절 "상세 화면의 데이터").
-  const cookie = (await cookies()).toString();
   const [comments, me] = await Promise.all([
     api.GET("/posts/{postId}/comments", {
       params: { path: { postId: postId as unknown as number } },
@@ -63,15 +64,18 @@ async function PostDetail({ params }: Pick<PageProps<"/posts/[postId]">, "params
         목록으로
       </Link>
       <article className="rounded-lg border border-line bg-surface px-10 py-8">
-        <header className="border-b border-line pb-6">
-          <h1 className="m-0 text-2xl font-bold break-words">{data.title}</h1>
-          <p className="m-0 mt-2.5 text-sm text-ink-muted">
-            {data.authorNickname}
-            <span aria-hidden="true" className="mx-2 text-line-strong">|</span>
-            <time dateTime={data.createdAt}>{formatDateTime(data.createdAt)}</time>
-            <span aria-hidden="true" className="mx-2 text-line-strong">|</span>
-            조회 {data.viewCount}
-          </p>
+        <header className="flex items-start justify-between gap-6 border-b border-line pb-6">
+          <div className="min-w-0">
+            <h1 className="m-0 text-2xl font-bold break-words">{data.title}</h1>
+            <p className="m-0 mt-2.5 text-sm text-ink-muted">
+              {data.authorNickname}
+              <span aria-hidden="true" className="mx-2 text-line-strong">|</span>
+              <time dateTime={data.createdAt}>{formatDateTime(data.createdAt)}</time>
+              <span aria-hidden="true" className="mx-2 text-line-strong">|</span>
+              조회 {data.viewCount}
+            </p>
+          </div>
+          <PostActions postId={postId} canEdit={data.canEdit} canDelete={data.canDelete} commentCount={comments.data.items.length} />
         </header>
         <div className="pt-7 pb-2 text-base break-words whitespace-pre-wrap">{data.body}</div>
         {data.updatedAt && (

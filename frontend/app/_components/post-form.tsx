@@ -9,61 +9,111 @@ import { countChars, formatCount, limitChars } from "@/lib/char-count";
 
 const maxTitle = 50;
 const maxBody = 5000;
-const loginPath = "/login?next=%2Fposts%2Fnew";
 
 type Errors = { title?: boolean; body?: boolean };
 
-// 글 작성 폼(WriteEmpty.dc.html). 빈 항목은 서버의 fields로 WriteError.dc.html대로, 최대 글자 수는 WriteMax.dc.html대로 보인다.
-// 작성 중인 내용은 브라우저 저장소에 두지 않는다(plan.md 3절 "취소").
-export function PostForm() {
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
+type PostFormProps = {
+  // 수정할 게시글 ID. 없으면 작성(POST /posts), 있으면 수정(PUT /posts/{postId})이다.
+  // 경로에서 검사한 문자열을 그대로 받는다(2^53을 넘는 int64를 Number로 바꾸지 않는다).
+  postId?: string;
+  initialTitle?: string;
+  initialBody?: string;
+  submitLabel: string;
+  cancelHref: string;
+  // 401이면 가는 로그인 주소(next에 이 화면).
+  loginPath: string;
+};
+
+// 글 작성과 수정이 함께 쓰는 폼(WriteEmpty.dc.html, WriteEdit.dc.html). 빈 항목은 서버의 fields로 WriteError.dc.html대로,
+// 최대 글자 수는 WriteMax.dc.html대로 보인다. 쓰거나 고치던 내용은 브라우저 저장소에 두지 않는다(post-writing plan.md 3절 "취소").
+export function PostForm({ postId, initialTitle = "", initialBody = "", submitLabel, cancelHref, loginPath }: PostFormProps) {
+  const [title, setTitle] = useState(initialTitle);
+  const [body, setBody] = useState(initialBody);
   const [errors, setErrors] = useState<Errors>({});
   const [pending, setPending] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const router = useRouter();
 
-  // Next.js는 떠난 화면을 Activity로 숨겨 상태를 남기므로, 숨겨질 때 비워 다시 열면 빈 폼이 되게 한다(plan.md 3절 "취소").
+  // 서버가 새 처음 값을 주면(수정 저장 뒤 refresh) 그 값으로 바꾼다. 숨겨진 채로 받아도 다시 열면 저장한 값이다(post-manage plan.md 3절 "수정 화면").
+  // 이 폼이 막 저장한 값과 같으면 바꾸지 않는다. 그사이 입력한 글자를 덮지 않기 위해서다(QA-D2).
+  const [shownInitial, setShownInitial] = useState({ title: initialTitle, body: initialBody });
+  const [saved, setSaved] = useState<{ title: string; body: string } | null>(null);
+  if (shownInitial.title !== initialTitle || shownInitial.body !== initialBody) {
+    setShownInitial({ title: initialTitle, body: initialBody });
+    setSaved(null);
+    if (saved?.title !== initialTitle || saved?.body !== initialBody) {
+      setTitle(initialTitle);
+      setBody(initialBody);
+      setErrors({});
+    }
+  }
+  const initialRef = useRef(shownInitial);
+  useLayoutEffect(() => {
+    initialRef.current = saved ?? shownInitial;
+  });
+  // Next.js는 떠난 화면을 Activity로 숨겨 상태를 남기므로, 숨겨질 때 처음 값으로 되돌려 다시 열면 처음 폼이 되게 한다(post-writing plan.md 3절 "취소").
+  // 처음 값이 바뀔 때는 돌지 않게 의존성을 비우고, 되돌릴 값은 ref에서 최신 값을 읽는다.
   useLayoutEffect(
     () => () => {
-      setTitle("");
-      setBody("");
+      setTitle(initialRef.current.title);
+      setBody(initialRef.current.body);
       setErrors({});
       setPending(false);
     },
     [],
   );
 
+  // 작성은 POST /posts, 수정은 PUT /posts/{postId}. 성공하면 이동할 상세 주소를, 아니면 응답 상태와 오류를 돌려준다.
+  async function submit() {
+    if (postId === undefined) {
+      const { data, error, response } = await browserApi.POST("/posts", { body: { title, body } });
+      return { detail: response.status === 201 && data ? `/posts/${data.id}` : undefined, error, status: response.status };
+    }
+    const { error, response } = await browserApi.PUT("/posts/{postId}", {
+      params: { path: { postId: postId as unknown as number } },
+      body: { title, body },
+    });
+    return { detail: response.status === 204 ? `/posts/${postId}` : undefined, error, status: response.status };
+  }
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPending(true);
     try {
-      const { data, error, response } = await browserApi.POST("/posts", { body: { title, body } });
-      if (response.status === 201 && data) {
-        // 남아 있는 목록에 새 글이 보이도록 이동 전에 클라이언트 캐시를 비운다(QC-003). 상세는 이동 뒤 새로 고치지 않아 한 번만 부른다.
+      const { detail, error, status } = await submit();
+      if (detail) {
+        if (postId !== undefined) {
+          // 저장한 값이 새 처음 값이다. 숨긴 화면은 서버가 준 새 값을 다시 보일 때에야 반영하므로,
+          // 옛 처음 값으로 되돌려 두면 다시 열 때 잠깐 옛 값이 보이고 그사이 입력이 덮인다(QA-D2).
+          // 서버는 제목 앞뒤 공백을 지워 저장하므로 같게 다듬는다(코드 리뷰 2회차 B1).
+          const next = { title: title.trim(), body };
+          initialRef.current = next;
+          setSaved(next);
+        }
+        // 남아 있는 목록과 상세에 바뀐 글이 보이도록 이동 전에 클라이언트 캐시를 비운다(QC-003). 상세는 이동 뒤 새로 고치지 않아 한 번만 부른다.
         router.refresh();
-        // 뒤로 가면 목록으로 가도록 기록을 바꾼다(plan.md 3절 "등록 성공").
-        router.replace(`/posts/${data.id}`);
+        // 뒤로 가면 작성, 수정 화면이 아니도록 기록을 바꾼다(post-writing plan.md 3절 "등록 성공", post-manage plan.md 3절 "저장 성공").
+        router.replace(detail);
         return;
       }
-      if (response.status === 401) {
-        // 머리글(레이아웃)도 방문자로 다시 그린다(plan.md 3절 "작성 중 세션 만료").
+      if (status === 401) {
+        // 머리글(레이아웃)도 방문자로 다시 그린다(post-writing plan.md 3절 "작성 중 세션 만료").
         router.push(loginPath);
         router.refresh();
         return;
       }
-      if (response.status === 400 && error?.fields) {
+      if (status === 400 && error?.fields) {
         const next: Errors = {
           title: error.fields.some((f) => f.field === "title"),
           body: error.fields.some((f) => f.field === "body"),
         };
         setErrors(next);
-        // 첫 번째 틀린 칸에 포커스를 옮긴다(plan.md 3절 "빈 항목 오류 표시").
+        // 첫 번째 틀린 칸에 포커스를 옮긴다(post-writing plan.md 3절 "빈 항목 오류 표시").
         (next.title ? titleRef : bodyRef).current?.focus();
       }
     } catch {
-      // 네트워크 오류는 화면 정의가 없어 폼을 그대로 둔다(plan.md 3절 "예상하지 못한 응답").
+      // 네트워크 오류는 화면 정의가 없어 폼을 그대로 둔다(post-writing plan.md 3절 "예상하지 못한 응답").
     }
     setPending(false);
   }
@@ -123,7 +173,7 @@ export function PostForm() {
       </Field>
       <div className="flex justify-end gap-2 border-t border-line pt-6">
         <Link
-          href="/"
+          href={cancelHref}
           className="inline-flex h-11 min-w-28 items-center justify-center rounded-md border border-line-strong bg-surface px-5 text-md font-bold text-ink no-underline"
         >
           취소
@@ -133,7 +183,7 @@ export function PostForm() {
           disabled={pending}
           className="inline-flex h-11 min-w-28 cursor-pointer items-center justify-center rounded-md border border-primary bg-primary px-5 text-md font-bold text-surface hover:bg-primary-hover disabled:cursor-default"
         >
-          등록
+          {submitLabel}
         </button>
       </div>
     </form>
@@ -156,7 +206,7 @@ type FieldProps = {
   }) => React.ReactNode;
 };
 
-// 입력칸 하나와 그 아래의 오류, 최대치 안내, 글자 수. aria-describedby는 시안 값 그대로다(plan.md 3절 "글자 수 표시").
+// 입력칸 하나와 그 아래의 오류, 최대치 안내, 글자 수. aria-describedby는 시안 값 그대로다(post-writing plan.md 3절 "글자 수 표시").
 function Field({ id, label, prefix, max, count, error, maxNotice, children }: FieldProps) {
   const full = count >= max;
   return (

@@ -4,14 +4,19 @@ import { api } from "@/lib/api/client";
 
 const sessionCookieName = "__Host-session";
 
+// 로그인해야 여는 화면: 글 작성, 글 수정(/posts/<id>/edit).
+const editPathPattern = /^\/posts\/[^/]+\/edit$/;
+
 // 렌더링 전에 로그인 여부로 화면을 바꾼다. 페이지의 redirect()는 스트리밍이 시작된 뒤라 클라이언트 이동이 되고,
 // 그러면 머리글(레이아웃)이 빈 채로 남는다.
 export async function proxy(request: NextRequest) {
   const cookie = request.headers.get("cookie") ?? "";
+  const { pathname } = request.nextUrl;
 
-  // 방문자가 글 작성 화면을 열면 로그인 화면으로 보낸다(post-writing plan.md 3절 "방문자 차단").
-  if (request.nextUrl.pathname === "/posts/new") {
-    const login = new URL("/login?next=%2Fposts%2Fnew", request.url);
+  // 방문자가 글 작성, 수정 화면을 열면 로그인 화면으로 보낸다(post-writing, post-manage plan.md 3절 "방문자 차단").
+  // 수정 화면은 주소의 게시글 ID를 보지 않는다. 정수가 아닌 주소도 방문자는 로그인 화면으로 간다.
+  if (pathname === "/posts/new" || editPathPattern.test(pathname)) {
+    const login = new URL(`/login?next=${encodeURIComponent(pathname)}`, request.url);
     if (!request.cookies.has(sessionCookieName)) {
       return NextResponse.redirect(login);
     }
@@ -21,7 +26,7 @@ export async function proxy(request: NextRequest) {
         return NextResponse.redirect(login);
       }
     } catch {
-      // 연결 실패는 화면을 그린다. 등록할 때 다시 확인된다.
+      // 연결 실패는 화면을 그린다. 저장할 때 다시 확인된다.
     }
     return;
   }
@@ -39,5 +44,6 @@ export const config = {
     { source: "/login", has: [{ type: "cookie", key: "__Host-session" }] },
     { source: "/signup", has: [{ type: "cookie", key: "__Host-session" }] },
     "/posts/new",
+    "/posts/:postId/edit",
   ],
 };
