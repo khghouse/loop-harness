@@ -43,7 +43,7 @@
 
 ## 정리
 
-사용자가 머지를 알리면 PM이 `git switch <기준 브랜치>`, `git pull --ff-only`, `git branch -d feature/<기능 폴더 이름>`을 실행합니다. 그다음 QA 세션에 기능이 완료됐다고 알려 검증 worktree를 지우게 합니다(`roles/qa.md`). 원격 브랜치는 사용자가 지웁니다.
+사용자가 머지를 알리면 PM이 `git switch <기준 브랜치>`, `git pull --ff-only`, `git branch -d feature/<기능 폴더 이름>`을 실행합니다. 이어서 머지 커밋의 기준 브랜치 CI를 확인합니다. `gh run list --branch <기준 브랜치> --commit "$(git rev-parse HEAD)"`로 실행을 찾고, 돌고 있으면 `gh run watch <run id> --exit-status`로 끝날 때까지 기다립니다. 실패하면 실패한 검사와 오류 한 줄을 사용자에게 보고하고, 고칠지 후속 일(ADR-0022)로 남길지 묻습니다. PR의 CI가 통과했어도 머지 뒤 CI는 가끔 실패하는 테스트나 다른 PR과의 조합으로 실패할 수 있습니다. 그다음 QA 세션에 기능이 완료됐다고 알려 검증 worktree를 지우게 합니다(`roles/qa.md`). 원격 브랜치는 사용자가 지웁니다.
 
 ## 세팅 작업
 

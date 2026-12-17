@@ -45,6 +45,8 @@
 - 컨텍스트 사용량은 도구 기능(Claude 데스크톱 앱의 `mcp__ccd_session_mgmt__get_usage`)으로 확인합니다(루트 `AGENTS.md`). comments 구현은 이 도구로 64%를 보고 압축했지만, PM과 QA는 "볼 수 없다"며 사용자에게 물었습니다. post-manage에서는 PM의 첫 보고 한 번만 "확인할 수 없다"고 했고, 그 뒤로는 세 역할 모두 수치를 냈습니다.
 - 구현은 CI가 아직 돌고 있으면 `gh pr checks --watch`로 기다린 뒤 완료를 보고합니다(`integration/pr.md` "검증 대상"). post-manage 구현은 사용자에게 CI가 끝나면 알려 달라고 하고 멈춰, 완료 보고가 나가지 않았습니다. QA는 사용자 결정으로 저장소의 증거를 근거로 검증을 시작했습니다.
 - 기능의 완료 확인은 PM만 사용자에게 묻습니다(`roles/README.md` 소통 규칙). post-manage 구현이 완료 확인을 물어 사용자가 구현 세션에서 답했고, PM은 전한 말을 승인으로 보지 않아 사용자가 PM 세션에서 다시 답했습니다.
+- PM은 정리를 마치면 QA 세션에 기능 완료를 알리고, QA는 그 알림을 받고 검증 worktree를 지웁니다(`integration/pr.md` "정리", `roles/qa.md`). post-manage에서는 지우는 시점과 알리는 사람이 정해져 있지 않아 사용자가 QA 세션에 따로 알렸습니다.
+- PM은 정리할 때 머지 커밋의 기준 브랜치 CI가 끝날 때까지 확인하고, 실패하면 사용자에게 보고합니다(`integration/pr.md` "정리"). post-manage PR #23의 머지 커밋 `cb78ce7`에서 main CI(run 50031406681)가 E2E 하나(`post-manage.spec.ts:185`)로 실패했습니다. 확인할 역할이 없어 총괄 세션이 13분 뒤에 알아챘습니다. 같은 코드의 다음 main CI(`14f0296`, run 50033609955)는 통과해, 가끔 실패하는 테스트로 봅니다.
 - 이 저장소는 PR 방식을 씁니다(ADR-0020, `harness/integration/pr.md`). PM이 명세 단계에 기능 브랜치와 draft PR을 만들고 명세 확정 커밋을 기록하는지, 리뷰 범위가 `<명세 확정 커밋>..HEAD`인지, 기능 PR 머지 뒤 main CI가 통과하는지, 구현과 QA가 CI 통과를 확인하는지, PM이 완료 처리를 PR 안에서 하는지 봅니다.
 
 ## 남은 작업
