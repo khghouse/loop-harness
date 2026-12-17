@@ -75,7 +75,7 @@
 ## 10단계: CI 문서 전용 main push (2026-12-17 추가)
 
 - [ ] T037 `.github/workflows/check.yml` 판정 단계에 push 판정(`PUSH_BEFORE`와 `HEAD^1` 비교)을 넣고 머리 주석을 고칩니다. Ruby YAML 파싱으로 구조를 확인하고, 판정 셸을 임시 저장소에서 plan.md "판단"의 push 여섯 경우와 pull_request 아홉 경우로 실행합니다
-- [ ] T038 AGENTS.md 검증 명령의 CI 줄을 고칩니다
+- [X] T038 AGENTS.md 검증 명령의 CI 줄을 고칩니다
 - [ ] T039 `scripts/check.sh` exit 0, draft PR에서 `check`가 전체를 돌고 통과하는지 확인합니다
 
 ## 의존성과 실행 순서

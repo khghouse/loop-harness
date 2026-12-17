@@ -14,7 +14,7 @@
 ## 검증 명령
 
 - 전체 검증: `scripts/check.sh`. 모든 검증을 차례로 실행하고, exit code 0이면 통과입니다. 완료 판정은 이 명령의 exit code로 합니다. 한 번에 하나만 실행됩니다. 다른 실행(다른 worktree 포함)이 있으면 끝날 때까지 기다리고, 잠금을 잡은 프로세스가 없으면 잠금(`$(git rev-parse --git-common-dir)/check.lock`)을 지우고 진행합니다(harness ADR-0025).
-- CI: `.github/workflows/check.yml`이 main으로 가는 PR과 main push에서 `scripts/check.sh`를 실행합니다(job `check`). 실패하면 Playwright 보고서가 artifact `playwright-report`로 올라갑니다. 문서(`.md`)만 바꾼 PR은 검증 단계를 건너뜁니다. 같은 PR에 연달아 push하면 이전 실행은 취소됩니다(harness ADR-0024).
+- CI: `.github/workflows/check.yml`이 main으로 가는 PR과 main push에서 `scripts/check.sh`를 실행합니다(job `check`). 실패하면 Playwright 보고서가 artifact `playwright-report`로 올라갑니다. 문서(`.md`)만 바꾼 PR과 그 머지로 생긴 main push는 검증 단계를 건너뜁니다. 같은 PR에 연달아 push하면 이전 실행은 취소됩니다(harness ADR-0024, ADR-0029).
 - 필요한 것: Docker 데몬, Go(`backend/go.mod`), Node.js(`.node-version`, fnm), Playwright 브라우저(`cd frontend && npx playwright install chromium`).
 - DB: `docker compose up -d --wait`. 개발 DB `community_board`, 테스트 DB `community_board_test`(`go test`), E2E DB `community_board_e2e`(Playwright). 테스트 DB와 E2E DB는 `scripts/check.sh`가 만듭니다. `compose.yaml`의 `name: loop-harness`로 어느 worktree에서 실행해도 같은 컨테이너와 볼륨을 씁니다(harness ADR-0025).
 - 코드 생성: `cd backend && go generate ./...`, `cd frontend && npm run generate:api`. 생성된 코드는 고치지 않고 원본(계약, SQL)을 고친 뒤 다시 생성해 커밋합니다.
