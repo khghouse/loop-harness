@@ -180,7 +180,7 @@ test("수정 화면을 주소로 연 뒤 저장하고 다시 수정을 누르면
   const { aPost } = seedManage();
   await logIn(page, aEmail, aNickname);
   await page.goto(`/posts/${aPost}/edit`);
-  await titleInput(page).fill("저장값1");
+  await titleInput(page).fill("  저장값1  ");
   await saveButton(page).click();
   await expect(article(page).getByRole("heading", { level: 1, name: "저장값1" })).toBeVisible();
   await settle(page);

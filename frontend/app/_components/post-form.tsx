@@ -86,8 +86,10 @@ export function PostForm({ postId, initialTitle = "", initialBody = "", submitLa
         if (postId !== undefined) {
           // 저장한 값이 새 처음 값이다. 숨긴 화면은 서버가 준 새 값을 다시 보일 때에야 반영하므로,
           // 옛 처음 값으로 되돌려 두면 다시 열 때 잠깐 옛 값이 보이고 그사이 입력이 덮인다(QA-D2).
-          initialRef.current = { title, body };
-          setSaved({ title, body });
+          // 서버는 제목 앞뒤 공백을 지워 저장하므로 같게 다듬는다(코드 리뷰 2회차 B1).
+          const next = { title: title.trim(), body };
+          initialRef.current = next;
+          setSaved(next);
         }
         // 남아 있는 목록과 상세에 바뀐 글이 보이도록 이동 전에 클라이언트 캐시를 비운다(QC-003). 상세는 이동 뒤 새로 고치지 않아 한 번만 부른다.
         router.refresh();
