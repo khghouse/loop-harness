@@ -176,6 +176,22 @@ test("저장한 뒤 상세에서 다시 수정을 누르면 저장한 값이 채
   await expect(saveButton(page).filter({ visible: true })).toBeEnabled();
 });
 
+test("수정 화면을 주소로 연 뒤 저장하고 다시 수정을 누르면 처음부터 저장한 값이다", async ({ page }) => {
+  const { aPost } = seedManage();
+  await logIn(page, aEmail, aNickname);
+  await page.goto(`/posts/${aPost}/edit`);
+  await titleInput(page).fill("저장값1");
+  await saveButton(page).click();
+  await expect(article(page).getByRole("heading", { level: 1, name: "저장값1" })).toBeVisible();
+  await settle(page);
+
+  // Next.js가 숨겨 둔 수정 화면이 저장 전 값을 들고 있으면, 다시 열 때 잠깐 그 값이 보이고 그사이 입력이 덮인다(QA-D2).
+  // 상세에서 제목 칸은 숨긴 수정 화면의 것뿐이다.
+  await expect(titleInput(page)).toHaveValue("저장값1");
+  await clickEdit(page, aPost);
+  await expect(titleInput(page).filter({ visible: true })).toHaveValue("저장값1");
+});
+
 test("다른 회원과 관리자에게는 남의 글 수정 버튼이 보이지 않는다", async ({ page }) => {
   const { aPost } = seedManage();
 
@@ -456,6 +472,11 @@ test("팝업을 연 사이 글이 지워졌으면 목록으로 가고, 세션이
   await postConfirm(page).click();
   await expect(page).toHaveURL(new RegExp(`/login\\?next=%2Fposts%2F${aPost}$`));
   expect(postDeleted(aPost)).toBe(false);
+  // 숨은 상세의 팝업이 로그인 화면을 막지 않는다(QA-D1).
+  await page.getByLabel("이메일").fill(aEmail);
+  await page.getByLabel("비밀번호").fill(memberPassword);
+  await page.getByRole("button", { name: "로그인" }).click();
+  await expect(page).toHaveURL(new RegExp(`/posts/${aPost}$`));
 });
 
 test("확정하는 동안 팝업 버튼이 꺼지고, 예상하지 못한 응답이면 팝업이 닫히고 상세가 그대로다", async ({ page }) => {

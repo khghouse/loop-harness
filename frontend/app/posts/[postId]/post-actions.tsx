@@ -53,6 +53,9 @@ export function PostActions({ postId, canEdit, canDelete, commentCount }: Props)
     } catch {
       // 네트워크 오류도 상세를 그대로 둔다.
     }
+    setDeleting(false);
+    // 이동하기 전에 닫는다. 숨겨진 상세에 모달이 열린 채 남으면 다음 화면이 입력을 받지 않는다(QA-D1).
+    dialogRef.current?.close();
     if (status === 204 || status === 404) {
       // refresh로 클라이언트 캐시를 버려 뒤로 가기로 돌아간 목록도 서버에서 다시 그리게 한다(plan.md 3절 "삭제 뒤 남은 화면").
       // 상세는 기록에서 목록으로 바꾼다.
@@ -66,8 +69,7 @@ export function PostActions({ postId, canEdit, canDelete, commentCount }: Props)
       router.refresh();
       return;
     }
-    setDeleting(false);
-    closeDelete();
+    deleteRef.current?.focus();
   }
 
   return (
