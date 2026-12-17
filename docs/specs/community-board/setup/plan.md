@@ -300,3 +300,37 @@ harness ADR-0026 기준으로 다시 봐도 같습니다. 연결한 테스트 �
 - `npx playwright test e2e/post-write.spec.ts --repeat-each 10` 통과.
 - `wc -l frontend/AGENTS.md` 200줄 이하.
 - `scripts/check.sh` exit 0, draft PR에서 `check` 통과.
+
+## CI 문서 전용 main push (2026-12-17)
+
+- 입력: harness ADR-0029(ADR-0024의 main `push` 항목을 바꿈), `harness/integration/pr.md` "세팅 작업"과 "CI"
+- 브랜치: `setup/ci-docs-main-push`. 기준 브랜치 `main`
+
+### 바꾸는 것
+
+`.github/workflows/check.yml`의 트리거, job 이름 `check`, `permissions`, `concurrency`, 러너, 타임아웃, `fetch-depth: 2`, 외부 action의 고정 SHA, 검증 단계의 `if`는 그대로 둡니다. 바꾸는 것은 판정 단계(`id: changes`)와 머리 주석입니다.
+
+1. **판정 단계.** `env`에 `PUSH_BEFORE: ${{ github.event.before }}`를 두고, 셸에서 `$PUSH_BEFORE`로 읽습니다. 비교할지를 먼저 정합니다.
+   - `pull_request`: 지금처럼 비교합니다.
+   - `push`: `git rev-parse --verify -q HEAD^1`이 성공하고 그 해시가 `$PUSH_BEFORE`와 같을 때만 비교합니다. `HEAD^1`이 없거나 다르면 이유(두 해시 포함)를 로그에 남기고 전체를 돕니다. `before`가 `0000…`인 브랜치 생성, 강제 push, 여러 커밋 push가 여기에 듭니다.
+   - 그 밖의 이벤트: 지금처럼 전체를 돕니다(트리거가 둘뿐이라 생기지 않습니다).
+   - 비교할 때의 판정(`git diff --no-renames --name-only HEAD^1 HEAD`, 비어 있으면 전체, `.md`가 아닌 줄이 있으면 전체, 모두 `.md`면 건너뜀)은 지금 셸을 그대로 씁니다.
+   - 판정 단계는 지금처럼 실패하지 않게 씁니다. `git rev-parse`는 `if` 조건 안에서만 부릅니다.
+2. **머리 주석.** 둘째 줄을 "문서(.md)만 바꾼 PR과 그 머지로 생긴 main push는 검증 단계를 건너뛰고, 같은 PR의 이전 실행은 취소한다 (harness ADR-0024, ADR-0029)."로 바꿉니다. `fetch-depth` 주석에 push는 `HEAD^1`이 직전 main이라는 것을 더합니다.
+3. **AGENTS.md.** 검증 명령의 CI 줄에서 "문서(`.md`)만 바꾼 PR은 검증 단계를 건너뜁니다"를 "문서(`.md`)만 바꾼 PR과 그 머지로 생긴 main push는 검증 단계를 건너뜁니다"로 바꾸고, 괄호의 ADR에 ADR-0029를 더합니다.
+
+### 판단
+
+- **`before`가 `HEAD^1`과 같다는 가정을 미리 확인했습니다.** ADR-0029 "참고"가 세팅 작업에서 확인하라고 한 것입니다. `gh api repos/khghouse/loop-harness/events`의 main `PushEvent` 4건(2026-12-14~15, PR 머지)에서 `payload.before`가 모두 `payload.head`의 첫 부모(`git rev-parse <head>^1`)와 같았습니다. 이벤트 API는 최근 것만 주므로, 머지 뒤 실제 실행의 로그로 다시 확인합니다(아래 "확인 방법").
+- **판정 확인은 로컬 시뮬레이션과 머지 뒤 실제 CI로 나눕니다.** ADR-0024 때와 같은 이유입니다. 이 PR은 `check.yml`을 바꾸므로 PR 실행은 전체를 돌고, main push 판정은 머지 전에 실제 CI로 볼 수 없습니다. 머지 전에는 판정 셸을 워크플로에서 그대로 뽑아 임시 저장소에서 `GITHUB_EVENT_NAME`, `PUSH_BEFORE`를 바꿔 가며 실행합니다.
+  - push: 문서만 바꾼 머지 커밋(`before`=`HEAD^1`) 건너뜀, 문서와 코드 머지 커밋 전체, 문서만이지만 `before`가 `HEAD^1`이 아님(여러 커밋 push) 전체, `before`가 `0000…`(브랜치 생성) 전체, `before`가 빈 값 전체, 깊이 1 clone(`HEAD^1` 없음) 전체
+  - pull_request: ADR-0024 때의 아홉 경우를 다시 돌려 결과가 같은지 봅니다
+  - 모든 경우 exit 0이어야 합니다
+- **로그에 두 해시를 남깁니다.** 건너뛸 때도 `before`와 `HEAD^1`을 적어, 머지 뒤 실행에서 가정이 맞았는지 로그만으로 볼 수 있게 합니다.
+
+### 확인 방법
+
+- 로컬 시뮬레이션: 위 경우마다 기대한 `docs_only`와 exit 0.
+- `actionlint`가 없으므로 Ruby YAML 파싱으로 구조를 봅니다(CI 추가 때와 같음).
+- draft PR에서 `check`가 전체를 돌고 통과합니다(판정 로그 "문서(.md)가 아닌 파일이 있어 전체를 실행합니다.").
+- 머지 뒤 확인(ADR-0029 "확인 방법", 이 세팅의 완료 정의 밖): 처음 머지하는 문서 전용 PR의 main push에서 판정 로그가 건너뜀이고 검증 단계가 skipped, 코드가 있는 PR의 main push에서 `scripts/check.sh` 실행. 머지를 정리하는 역할이 `integration/pr.md` "정리"에서 main CI를 볼 때 함께 봅니다.

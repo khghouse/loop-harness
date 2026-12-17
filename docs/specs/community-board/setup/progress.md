@@ -11,6 +11,7 @@
 | 구현 | 구현 setup | local_2c7da9cb-8be9-4fea-9c18-fc7d1b0c9664 | 2026-12-15 | 종료 |
 | 구현 | 구현 setup | local_02070906-b2d3-4f6c-bf08-19a4aa9e53e6 | 2026-12-15 | 종료 |
 | 구현 | 구현 setup | local_5415d4a9-3fe6-4139-aa85-a93a35e94754 | 2026-12-15 | 종료 |
+| 구현 | 구현 setup | local_92f83522-a943-42e8-84a3-87f57537485c | 2026-12-17 | 진행 중 |
 
 ## 로그
 
@@ -93,3 +94,4 @@
 - 2026-12-15 [상태 변경] 구현 / 검증 대상: `9835134`, CI run 49418126541 `check` success(2m57s, 판정 "문서(.md)가 아닌 파일이 있어 전체를 실행합니다.", vitest 58 passed, Playwright 34 passed, "모든 검증 통과", `gh pr checks 15` pass). `wc -l frontend/AGENTS.md` 39. 완료 정의 1~6 충족, 사용자 확인 대기 / 구현
 - 2026-12-15 [결정] 사용자 / frontend 테스트 규칙 결과 확인 완료(검증 대상 `9835134`, CI run 49418126541 `check` pass). 완료 정의 7개 항목 모두 충족 / tasks.md "frontend 테스트 규칙" 완료 정의
 - 2026-12-15 [상태 변경] frontend 테스트 규칙 완료, 구현 역할 종료. 머지는 사용자가 합니다 / 구현
+- 2026-12-17 [상태 변경] CI 문서 전용 main push 시작(harness ADR-0029). 방식: PR(AGENTS.md 선언), 기준 브랜치 `main`, 세팅 브랜치 `setup/ci-docs-main-push`. plan.md "CI 문서 전용 main push", tasks.md 10단계 작성. 사전 확인: `gh api repos/khghouse/loop-harness/events`의 main `PushEvent` 4건에서 `payload.before`가 모두 `payload.head^1`과 같음(`7219789`^1=`9a0a03e`, `9a0a03e`^1=`86babc0`, `f41b2ad`^1=`8b6dea6`, `fe02b61`^1=`34e3934`). 사용자 확인 대기 / 구현
