@@ -74,9 +74,9 @@
 
 ## 10단계: CI 문서 전용 main push (2026-12-17 추가)
 
-- [ ] T037 `.github/workflows/check.yml` 판정 단계에 push 판정(`PUSH_BEFORE`와 `HEAD^1` 비교)을 넣고 머리 주석을 고칩니다. Ruby YAML 파싱으로 구조를 확인하고, 판정 셸을 임시 저장소에서 plan.md "판단"의 push 여섯 경우와 pull_request 아홉 경우로 실행합니다
+- [X] T037 `.github/workflows/check.yml` 판정 단계에 push 판정(`PUSH_BEFORE`와 `HEAD^1` 비교)을 넣고 머리 주석을 고칩니다. Ruby YAML 파싱으로 구조를 확인하고, 판정 셸을 임시 저장소에서 plan.md "판단"의 push 여섯 경우와 pull_request 아홉 경우로 실행합니다
 - [X] T038 AGENTS.md 검증 명령의 CI 줄을 고칩니다
-- [ ] T039 `scripts/check.sh` exit 0, draft PR에서 `check`가 전체를 돌고 통과하는지 확인합니다
+- [X] T039 `scripts/check.sh` exit 0, draft PR에서 `check`가 전체를 돌고 통과하는지 확인합니다
 
 ## 의존성과 실행 순서
 
@@ -139,8 +139,8 @@ frontend 테스트 규칙 (2026-12-15):
 
 CI 문서 전용 main push (2026-12-17):
 
-- [ ] 판정 셸이 push에서는 `before`가 `HEAD^1`과 같고 문서만 바뀐 경우에만 건너뛰고, 나머지 경우에는 단계가 실패하지 않고 전체를 돕니다. pull_request 판정은 바뀌지 않습니다(로컬 시뮬레이션)
-- [ ] draft PR에서 `check`가 전체를 돌고 통과합니다
-- [ ] 워크플로 머리 주석과 AGENTS.md 검증 명령의 CI 줄을 고쳤습니다
-- [ ] 위 항목마다 실행한 명령과 출력을 증거로 남겼습니다
+- [X] 판정 셸이 push에서는 `before`가 `HEAD^1`과 같고 문서만 바뀐 경우에만 건너뛰고, 나머지 경우에는 단계가 실패하지 않고 전체를 돕니다. pull_request 판정은 바뀌지 않습니다(로컬 시뮬레이션)
+- [X] draft PR에서 `check`가 전체를 돌고 통과합니다
+- [X] 워크플로 머리 주석과 AGENTS.md 검증 명령의 CI 줄을 고쳤습니다
+- [X] 위 항목마다 실행한 명령과 출력을 증거로 남겼습니다
 - [ ] 사용자가 확인했습니다
