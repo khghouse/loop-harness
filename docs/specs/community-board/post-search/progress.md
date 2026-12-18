@@ -54,3 +54,4 @@
 - 2026-12-18 [상태 변경] T012 `backend`에서 `Exec`, `Query`, `QueryRow` 호출은 `internal/db/*.sql.go`(sqlc 생성)와 `internal/testdb/`뿐. 애플리케이션 코드에서 SQL 문자열을 직접 실행하는 곳 없음 / 구현
 - 2026-12-18 [리뷰 처리] 코드 리뷰 1회차(c115273..3761f62) / C1(LOW) tasks.md "형식" 예시가 `[X]`로 바뀌고 작업 T001은 `[ ]`로 남음 / 수용, 843ee08에서 체크를 잘못된 줄에 함. 예시를 되돌리고 T001을 `[X]`로 / tasks.md / 구현
 - 2026-12-18 [상태 변경] 코드 리뷰 1회차 종료. CRITICAL, HIGH 0건, 결정 필요(Q) 없음. LOW 1건 반영(문서만 바꿔 재리뷰 없음). 리뷰받은 범위 c115273..3761f62 / 구현
+- 2026-12-18 [상태 변경] 완료 정의 확인. 시나리오 3항목, 기능의 시나리오 충족, `scripts/check.sh` exit 0(로컬 63a137a, 이후 커밋은 문서만), ADR-0004 재생성 확인 단계 통과, ADR-0006(T011), ADR-0007(T012), 코드 리뷰 처리. CI는 affabce에서 `check` pass(https://github.com/khghouse/loop-harness/actions/runs/50292672054). QA 통과와 사용자 확인은 남음 / 구현
