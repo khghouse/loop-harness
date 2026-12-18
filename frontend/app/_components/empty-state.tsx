@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-// EmptyState는 빈 화면 안내다(ListNoPosts, ListOutOfRange, DetailNotFound 시안).
+// EmptyState는 빈 화면 안내다(ListNoPosts, ListOutOfRange, ListEmpty, DetailNotFound 시안). 안내 문구가 없으면 그 줄을 그리지 않는다.
 export function EmptyState({
   icon,
   title,
@@ -14,7 +14,7 @@ export function EmptyState({
   title: string;
   titleAs?: "p" | "h1";
   titleId?: string;
-  description: string;
+  description?: string;
   link?: { href: string; label: string };
 }) {
   return (
@@ -25,7 +25,7 @@ export function EmptyState({
       <Title id={titleId} className="m-0 mt-2 text-lg font-bold text-ink">
         {title}
       </Title>
-      <p className="m-0 text-md text-ink-muted">{description}</p>
+      {description && <p className="m-0 text-md text-ink-muted">{description}</p>}
       {link && (
         <Link
           href={link.href}

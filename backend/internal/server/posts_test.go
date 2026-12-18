@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"slices"
 	"strings"
 	"testing"
@@ -222,6 +223,265 @@ func TestListPosts_InvalidPage(t *testing.T) {
 		}
 		if got.Message == "" {
 			t.Errorf("ListPosts(page=%s) body has no Error message", page)
+		}
+	}
+}
+
+// postsPath는 쿼리를 붙인 목록 경로다. kv는 이름, 값 순서이고 값은 인코딩된다.
+func postsPath(kv ...string) string {
+	v := url.Values{}
+	for i := 0; i+1 < len(kv); i += 2 {
+		v.Add(kv[i], kv[i+1])
+	}
+	return "/posts?" + v.Encode()
+}
+
+// listPage는 path로 목록을 읽는다. 200이 아니면 테스트를 멈춘다.
+func listPage(t *testing.T, ts *httptest.Server, path string) api.PostPage {
+	t.Helper()
+	var got api.PostPage
+	if code := get(t, ts, path, &got); code != http.StatusOK {
+		t.Fatalf("ListPosts(%s) status = %d, want %d", path, code, http.StatusOK)
+	}
+	return got
+}
+
+func itemIDs(items []api.PostSummary) []int64 {
+	ids := []int64{}
+	for _, item := range items {
+		ids = append(ids, item.Id)
+	}
+	return ids
+}
+
+// insertPostAt은 baseTime에서 minute분 뒤에 쓴 게시글을 넣는다.
+func insertPostAt(t *testing.T, pool *pgxpool.Pool, authorID int64, minute int, title, body string) int64 {
+	t.Helper()
+	return testdb.InsertPost(t, pool, testdb.Post{
+		AuthorID: authorID, Title: title, Body: body,
+		CreatedAt: baseTime.Add(time.Duration(minute) * time.Minute),
+	})
+}
+
+// searchPosts는 시나리오 1, 2의 데이터다. 제목에 "모임"이 든 글 2개, 내용에만 든 글 1개, 삭제된 글 1개(제목에 "모임"), 맞지 않는 글 1개.
+type searchPosts struct {
+	titleOld, titleNew, bodyOnly int64
+}
+
+func seedSearchPosts(t *testing.T, pool *pgxpool.Pool) searchPosts {
+	t.Helper()
+	whale := testdb.InsertMember(t, pool, "푸른고래")
+	wind := testdb.InsertMember(t, pool, "산바람")
+	var s searchPosts
+	s.titleOld = insertPostAt(t, pool, whale, 1, "주말 모임 공지", "토요일 9시")
+	s.titleNew = insertPostAt(t, pool, wind, 2, "Hiking 모임 후기", "즐거웠어요")
+	s.bodyOnly = insertPostAt(t, pool, whale, 3, "북한산 일정", "다음 모임은 일요일")
+	deletedAt := baseTime.Add(time.Hour)
+	testdb.InsertPost(t, pool, testdb.Post{
+		AuthorID: wind, Title: "삭제된 모임 글", Body: "본문",
+		CreatedAt: baseTime.Add(4 * time.Minute), DeletedAt: &deletedAt,
+	})
+	insertPostAt(t, pool, wind, 5, "장비 추천", "배낭")
+	return s
+}
+
+func TestListPosts_SearchTitle(t *testing.T) {
+	ts, pool := newTestServer(t)
+	s := seedSearchPosts(t, pool)
+
+	path := postsPath("field", "title", "q", "모임")
+	got := listPage(t, ts, path)
+	if want := []int64{s.titleNew, s.titleOld}; !slices.Equal(itemIDs(got.Items), want) {
+		t.Errorf("ListPosts(%s) ids = %v, want %v", path, itemIDs(got.Items), want)
+	}
+	if got.Page != 1 || got.TotalPages != 1 {
+		t.Errorf("ListPosts(%s) page, totalPages = %d, %d, want 1, 1", path, got.Page, got.TotalPages)
+	}
+}
+
+func TestListPosts_SearchAll(t *testing.T) {
+	ts, pool := newTestServer(t)
+	s := seedSearchPosts(t, pool)
+
+	want := []int64{s.bodyOnly, s.titleNew, s.titleOld}
+	// field가 없으면 all이다.
+	for _, path := range []string{postsPath("field", "all", "q", "모임"), postsPath("q", "모임")} {
+		got := listPage(t, ts, path)
+		if !slices.Equal(itemIDs(got.Items), want) {
+			t.Errorf("ListPosts(%s) ids = %v, want %v", path, itemIDs(got.Items), want)
+		}
+		if got.TotalPages != 1 {
+			t.Errorf("ListPosts(%s).totalPages = %d, want 1", path, got.TotalPages)
+		}
+	}
+}
+
+func TestListPosts_SearchAuthor(t *testing.T) {
+	ts, pool := newTestServer(t)
+	whale := testdb.InsertMember(t, pool, "푸른고래")
+	hunt := testdb.InsertMember(t, pool, "고래사냥")
+	wind := testdb.InsertMember(t, pool, "산바람")
+	w1 := insertPostAt(t, pool, whale, 1, "첫 글", "본문")
+	w2 := insertPostAt(t, pool, whale, 2, "둘째 글", "본문")
+	h1 := insertPostAt(t, pool, hunt, 3, "장비 추천", "배낭")
+	w3 := insertPostAt(t, pool, whale, 4, "셋째 글", "본문")
+	insertPostAt(t, pool, wind, 5, "고래 이야기", "고래")
+
+	tests := []struct {
+		q    string
+		want []int64
+	}{
+		{"푸른고래", []int64{w3, w2, w1}},
+		// 닉네임의 일부만 맞아도 된다(CB-D-026). 제목과 내용은 보지 않는다.
+		{"고래", []int64{w3, h1, w2, w1}},
+	}
+	for _, tt := range tests {
+		path := postsPath("field", "author", "q", tt.q)
+		got := listPage(t, ts, path)
+		if !slices.Equal(itemIDs(got.Items), tt.want) {
+			t.Errorf("ListPosts(%s) ids = %v, want %v", path, itemIDs(got.Items), tt.want)
+		}
+	}
+}
+
+func TestListPosts_SearchMatching(t *testing.T) {
+	ts, pool := newTestServer(t)
+	author := testdb.InsertMember(t, pool, "작성자1")
+	titles := []string{
+		"Hiking 모임 후기", "100% 완주", "1000미터 고지", "a_c 표기", "abc 표기",
+		`역슬래시 \ 표기`, "끈 묶는 법", "끈묶는법",
+	}
+	for i, title := range titles {
+		insertPostAt(t, pool, author, i+1, title, "본문")
+	}
+
+	tests := []struct {
+		name string
+		q    string
+		want []string
+	}{
+		{"영문 소문자", "hiking", []string{"Hiking 모임 후기"}},
+		{"영문 대문자", "HIKING", []string{"Hiking 모임 후기"}},
+		{"퍼센트", "100%", []string{"100% 완주"}},
+		{"밑줄", "a_c", []string{"a_c 표기"}},
+		{"역슬래시", `\`, []string{`역슬래시 \ 표기`}},
+		{"안의 공백", "끈 묶", []string{"끈 묶는 법"}},
+		{"앞뒤 공백", "  hiking\n", []string{"Hiking 모임 후기"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			path := postsPath("field", "title", "q", tt.q)
+			got := listPage(t, ts, path)
+			var gotTitles []string
+			for _, item := range got.Items {
+				gotTitles = append(gotTitles, item.Title)
+			}
+			if !slices.Equal(gotTitles, tt.want) {
+				t.Errorf("ListPosts(%s) titles = %q, want %q", path, gotTitles, tt.want)
+			}
+		})
+	}
+}
+
+func TestListPosts_EmptyQuery(t *testing.T) {
+	ts, pool := newTestServer(t)
+	s := seedSearchPosts(t, pool)
+
+	// 삭제되지 않은 글 4개 전체(CB-FR-006, CB-D-027).
+	all := listPage(t, ts, "/posts")
+	if len(all.Items) != 4 {
+		t.Fatalf("len(ListPosts().items) = %d, want 4", len(all.Items))
+	}
+	want := itemIDs(all.Items)
+	if want[1] != s.bodyOnly {
+		t.Fatalf("ListPosts().items[1].id = %d, want %d", want[1], s.bodyOnly)
+	}
+	for _, field := range []string{"", "all", "title", "author"} {
+		for _, q := range []*string{nil, ptr(""), ptr("   "), ptr(" \n\t ")} {
+			var kv []string
+			if field != "" {
+				kv = append(kv, "field", field)
+			}
+			if q != nil {
+				kv = append(kv, "q", *q)
+			}
+			path := postsPath(kv...)
+			got := listPage(t, ts, path)
+			if !slices.Equal(itemIDs(got.Items), want) || got.TotalPages != 1 {
+				t.Errorf("ListPosts(%s) ids, totalPages = %v, %d, want %v, 1", path, itemIDs(got.Items), got.TotalPages, want)
+			}
+		}
+	}
+}
+
+func ptr(s string) *string { return &s }
+
+func TestListPosts_SearchPaging(t *testing.T) {
+	ts, pool := newTestServer(t)
+	author := testdb.InsertMember(t, pool, "작성자1")
+	var matched []int64 // 오래된 순
+	for i := 1; i <= 26; i++ {
+		// 다섯 번째마다 맞지 않는 글을 끼운다.
+		if i%5 == 0 {
+			insertPostAt(t, pool, author, i, fmt.Sprintf("기타 %d", i), "본문")
+			continue
+		}
+		matched = append(matched, insertPostAt(t, pool, author, i, fmt.Sprintf("모임 %d", i), "본문"))
+	}
+	if len(matched) != 21 {
+		t.Fatalf("len(matched) = %d, want 21", len(matched))
+	}
+	newest := matched[20]
+	testdb.InsertComment(t, pool, newest, author, false)
+	testdb.InsertComment(t, pool, newest, author, false)
+	testdb.InsertComment(t, pool, newest, author, true)
+
+	page1 := listPage(t, ts, postsPath("field", "title", "q", "모임"))
+	var want1 []int64
+	for i := 20; i >= 1; i-- {
+		want1 = append(want1, matched[i])
+	}
+	if !slices.Equal(itemIDs(page1.Items), want1) {
+		t.Errorf("ListPosts(page=1) ids = %v, want %v", itemIDs(page1.Items), want1)
+	}
+	if page1.TotalPages != 2 {
+		t.Errorf("ListPosts(page=1).totalPages = %d, want 2", page1.TotalPages)
+	}
+	if len(page1.Items) > 0 && page1.Items[0].CommentCount != 2 {
+		t.Errorf("ListPosts(page=1).items[0].commentCount = %d, want 2", page1.Items[0].CommentCount)
+	}
+
+	page2 := listPage(t, ts, postsPath("field", "title", "q", "모임", "page", "2"))
+	if want := []int64{matched[0]}; !slices.Equal(itemIDs(page2.Items), want) {
+		t.Errorf("ListPosts(page=2) ids = %v, want %v", itemIDs(page2.Items), want)
+	}
+	if page2.Page != 2 || page2.TotalPages != 2 {
+		t.Errorf("ListPosts(page=2) page, totalPages = %d, %d, want 2, 2", page2.Page, page2.TotalPages)
+	}
+
+	page3 := listPage(t, ts, postsPath("field", "title", "q", "모임", "page", "3"))
+	if page3.Items == nil || len(page3.Items) != 0 || page3.TotalPages != 2 {
+		t.Errorf("ListPosts(page=3) = %+v, want empty items and totalPages 2", page3)
+	}
+}
+
+func TestListPosts_InvalidField(t *testing.T) {
+	ts, pool := newTestServer(t)
+	seedSearchPosts(t, pool)
+
+	// field를 q보다 먼저 검사한다(data-model.md 검색 조건.field).
+	for _, path := range []string{
+		postsPath("field", "nickname", "q", "모임"),
+		postsPath("field", "", "q", "모임"),
+		postsPath("field", "nickname", "q", ""),
+		postsPath("field", "nickname"),
+	} {
+		var got api.Error
+		if code := get(t, ts, path, &got); code != http.StatusBadRequest {
+			t.Errorf("ListPosts(%s) status = %d, want %d", path, code, http.StatusBadRequest)
+		}
+		if got.Message == "" {
+			t.Errorf("ListPosts(%s) body has no Error message", path)
 		}
 	}
 }

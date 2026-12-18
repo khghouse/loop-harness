@@ -18,7 +18,21 @@ const pageSize = 20
 
 // ListPosts는 GET /posts다. 삭제되지 않은 게시글을 최신순으로 한 페이지 준다.
 func (s *Server) ListPosts(ctx context.Context, req api.ListPostsRequestObject) (api.ListPostsResponseObject, error) {
-	// 생성 코드는 계약의 default, minimum을 적용하지 않는다.
+	// 생성 코드는 계약의 default, enum, minimum을 적용하지 않는다.
+	// field는 q와 관계없이 먼저 검사한다(post-search data-model.md 검색 조건.field).
+	field := api.SearchFieldAll
+	if req.Params.Field != nil {
+		field = *req.Params.Field
+	}
+	if !field.Valid() {
+		return api.ListPosts400JSONResponse{Message: "field는 all, title, author 중 하나여야 합니다"}, nil
+	}
+	// 앞뒤 공백을 지운 검색어가 비어 있으면 전체 목록이다(검색 조건.q).
+	q := ""
+	if req.Params.Q != nil {
+		q = strings.TrimSpace(*req.Params.Q)
+	}
+
 	page := 1
 	if req.Params.Page != nil {
 		page = *req.Params.Page
@@ -27,7 +41,7 @@ func (s *Server) ListPosts(ctx context.Context, req api.ListPostsRequestObject) 
 		return api.ListPosts400JSONResponse{Message: "page는 1 이상이어야 합니다"}, nil
 	}
 
-	total, err := s.queries.CountPosts(ctx)
+	total, err := s.queries.CountPosts(ctx, db.CountPostsParams{Q: q, Field: string(field)})
 	if err != nil {
 		return nil, fmt.Errorf("count posts: %w", err)
 	}
@@ -37,6 +51,8 @@ func (s *Server) ListPosts(ctx context.Context, req api.ListPostsRequestObject) 
 	// 마지막 페이지를 넘으면 읽지 않는다. 그래서 OFFSET은 게시글 수를 넘지 않아 int32에 들어간다.
 	if page <= totalPages {
 		rows, err := s.queries.ListPosts(ctx, db.ListPostsParams{
+			Q:      q,
+			Field:  string(field),
 			Offset: int32((page - 1) * pageSize),
 			Limit:  pageSize,
 		})
