@@ -4,7 +4,7 @@
 
 ## 형식
 
-`- [X] T001 [P] [<PREFIX>-US-N] 설명과 파일 경로`
+`- [ ] T001 [P] [<PREFIX>-US-N] 설명과 파일 경로`
 
 - `[P]`: 다른 파일을 다루고 앞선 작업에 의존하지 않아 병렬로 할 수 있습니다.
 - `[<PREFIX>-US-N]`: 이 작업이 속한 시나리오. 시나리오 단계의 작업에만 붙입니다.
@@ -12,7 +12,7 @@
 
 ## 1단계: 준비
 
-- [ ] T001 계약 `GET /posts`의 `field`, `q`(PM이 명세에 반영함)로 코드를 다시 생성합니다. 백엔드는 `go generate ./...`, 프론트엔드는 `npm run generate:api`. 생성된 `ListPostsParams`에 `Field`, `Q`가 있는지 확인합니다. 이 시점에는 기존 테스트가 모두 통과해야 합니다(새 쿼리는 선택이라 기존 동작은 그대로). `backend/internal/api/`, `frontend/lib/api/schema.gen.ts`
+- [X] T001 계약 `GET /posts`의 `field`, `q`(PM이 명세에 반영함)로 코드를 다시 생성합니다. 백엔드는 `go generate ./...`, 프론트엔드는 `npm run generate:api`. 생성된 `ListPostsParams`에 `Field`, `Q`가 있는지 확인합니다. 이 시점에는 기존 테스트가 모두 통과해야 합니다(새 쿼리는 선택이라 기존 동작은 그대로). `backend/internal/api/`, `frontend/lib/api/schema.gen.ts`
 
 ## 2단계: 기반
 
