@@ -7,6 +7,8 @@
 | 역할 | 세션 이름 | 세션 ID | 시작일 | 상태 |
 |---|---|---|---|---|
 | PM | PM post-search | local_344a82e7-7745-45f7-adc9-db920996e278 | 2026-12-18 | 진행 중 |
+| QA | QA post-search | local_19311707-e377-4620-86e1-1c0c718f3d21 | 2026-12-18 | 진행 중 |
+| 구현 | 구현 post-search | local_373d7866-cd08-416b-a4c1-5f9bb0754d8e | 2026-12-18 | 진행 중 |
 
 ## 로그
 
@@ -37,3 +39,6 @@
 - 2026-12-18 [상태 변경] 명세 리뷰 종료. 2회차 CRITICAL, HIGH 0건 / PM
 - 2026-12-18 [상태 변경] draft PR https://github.com/khghouse/loop-harness/pull/32 열고 사용자에게 명세 검토 요청 / PM
 - 2026-12-18 [상태 변경] 사용자가 명세를 확정. 명세 확정 커밋 c115273 / PM
+- 2026-12-18 [상태 변경] 구현 시작. 기능 브랜치 `feature/post-search`, PR https://github.com/khghouse/loop-harness/pull/32, 명세 확정 커밋 c115273 확인 / 구현
+- 2026-12-18 [이슈] 출발 상태의 `scripts/check.sh`가 "생성 코드가 원본과 달랐다"로 exit 1. 명세에서 계약을 바꾼 뒤 생성하지 않은 탓이라 T001로 처리 / 구현
+- 2026-12-18 [이슈] T001 재생성 뒤 enum 상수 `Title`이 `common.gen.go`의 `FieldErrorField` 상수와 겹쳐 빌드 실패. 리소스 파일은 따로 생성되어 겹침을 알 수 없음. 계약은 그대로 두고 `backend/internal/api/models.cfg.yaml`에 `compatibility.always-prefix-enum-values`를 더해 `SearchFieldTitle` 등으로 생성. 백엔드 lint, test와 프론트엔드 lint, test exit 0 / 구현

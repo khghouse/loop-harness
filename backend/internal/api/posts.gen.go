@@ -7,6 +7,27 @@ import (
 	"time"
 )
 
+// Defines values for SearchField.
+const (
+	SearchFieldAll    SearchField = "all"
+	SearchFieldAuthor SearchField = "author"
+	SearchFieldTitle  SearchField = "title"
+)
+
+// Valid indicates whether the value is a known member of the SearchField enum.
+func (e SearchField) Valid() bool {
+	switch e {
+	case SearchFieldAll:
+		return true
+	case SearchFieldAuthor:
+		return true
+	case SearchFieldTitle:
+		return true
+	default:
+		return false
+	}
+}
+
 // CreatePostRequest 값의 규칙은 post-writing data-model.md Post.title, Post.body
 type CreatePostRequest struct {
 	Body  string `json:"body"`
@@ -75,6 +96,9 @@ type PostSummary struct {
 	ViewCount int    `json:"viewCount"`
 }
 
+// SearchField defines model for SearchField.
+type SearchField string
+
 // UpdatePostRequest 값의 규칙은 post-writing data-model.md Post.title, Post.body(post-manage data-model.md Post)
 type UpdatePostRequest struct {
 	Body  string `json:"body"`
@@ -83,7 +107,12 @@ type UpdatePostRequest struct {
 
 // ListPostsParams defines parameters for ListPosts.
 type ListPostsParams struct {
-	Page *int `form:"page,omitempty" json:"page,omitempty"`
+	// Field 검색 조건. all은 제목+내용, title은 제목, author는 작성자 닉네임
+	Field *SearchField `form:"field,omitempty" json:"field,omitempty"`
+
+	// Q 검색어
+	Q    *string `form:"q,omitempty" json:"q,omitempty"`
+	Page *int    `form:"page,omitempty" json:"page,omitempty"`
 }
 
 // CreatePostParams defines parameters for CreatePost.
