@@ -44,3 +44,4 @@
 - 2026-12-18 [이슈] T001 재생성 뒤 enum 상수 `Title`이 `common.gen.go`의 `FieldErrorField` 상수와 겹쳐 빌드 실패. 리소스 파일은 따로 생성되어 겹침을 알 수 없음. 계약은 그대로 두고 `backend/internal/api/models.cfg.yaml`에 `compatibility.always-prefix-enum-values`를 더해 `SearchFieldTitle` 등으로 생성. 백엔드 lint, test와 프론트엔드 lint, test exit 0 / 구현
 - 2026-12-18 [상태 변경] QA 테스트 케이스 작성(QC-001~QC-021, 탐색 12항목). PM에게 스펙 밖 요구사항 확인 요청 / QA
 - 2026-12-18 [결정] PM / QA 테스트 케이스(qa-cases.md QC-001~QC-021, 탐색 12항목, 커밋 c83fe6c)에 스펙에 없는 요구사항이 없음을 확인. QC-016 5단계 `field=TITLE` 400은 계약 enum과 data-model.md 검색 조건.field("그 밖의 값은 400")에 맞고, QC-015 4단계 `/?q=모임`의 "제목+내용" 검색은 data-model.md 검색 조건.field("없으면 all")와 plan.md 3절 "화면이 주소를 읽는 법"에 맞음. 탐색의 Enter 검색, 긴 검색어 넘침, 키보드 조작을 질문으로 올리는 판단도 맞음. 고칠 점 하나: QC-021 1단계 문구 "게시글이 없어요"는 실제 문구 "아직 게시글이 없어요"(post-reading plan.md 3절)로 / qa-cases.md / PM
+- 2026-12-18 [리뷰 처리] PM / QC-021 빈 목록 문구 / 수용, "아직 게시글이 없어요"로 고침. 같은 문구가 있던 QC-009도 고치고, QC-013 안내 문장을 post-reading plan.md 3절 문구 전체로 맞춤 / qa-cases.md / QA
