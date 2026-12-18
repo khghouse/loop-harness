@@ -177,7 +177,8 @@ test("검색 결과의 페이지를 옮겨도 검색이 이어진다", async ({ 
   await pager(page).getByRole("link", { name: "2페이지", exact: true }).click();
   await expectURL(page, searchURL("title", "모임", 2));
   await expect(dataRows(page)).toHaveCount(20);
-  expect((await titles(page))[0]).toBe("모임 글 85");
+  // 1페이지도 20행이라 첫 행을 다시 시도하는 단언으로 본다.
+  await expect(dataRows(page).first().getByRole("link").first()).toHaveText("모임 글 85");
   await expectForm(page, "title", "모임");
 
   await pager(page).getByRole("link", { name: "다음 5페이지" }).click();
