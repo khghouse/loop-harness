@@ -36,3 +36,4 @@
 - 2026-12-18 [리뷰 처리] 명세 리뷰 2회차 / 구현 시 확인 1건(LIKE의 ESCAPE) / T005에 메모로 옮김 / tasks.md / PM
 - 2026-12-18 [상태 변경] 명세 리뷰 종료. 2회차 CRITICAL, HIGH 0건 / PM
 - 2026-12-18 [상태 변경] draft PR https://github.com/khghouse/loop-harness/pull/32 열고 사용자에게 명세 검토 요청 / PM
+- 2026-12-18 [상태 변경] 사용자가 명세를 확정. 명세 확정 커밋 c115273 / PM
