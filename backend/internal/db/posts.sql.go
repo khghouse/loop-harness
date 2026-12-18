@@ -12,12 +12,27 @@ import (
 )
 
 const countPosts = `-- name: CountPosts :one
-SELECT count(*)::integer FROM posts WHERE deleted_at IS NULL
+SELECT count(*)::integer
+FROM posts p
+JOIN members m ON m.id = p.author_id
+WHERE p.deleted_at IS NULL
+  -- strpos로 글자 그대로 비교한다. LIKE와 달리 %, _, \를 패턴으로 해석하지 않는다. lower로 영문 대소문자를 무시한다.
+  AND (
+    $1::text = ''
+    OR ($2::text IN ('all', 'title') AND strpos(lower(p.title), lower($1::text)) > 0)
+    OR ($2::text = 'all' AND strpos(lower(p.body), lower($1::text)) > 0)
+    OR ($2::text = 'author' AND strpos(lower(m.nickname), lower($1::text)) > 0)
+  )
 `
 
-// 삭제되지 않은 게시글 수.
-func (q *Queries) CountPosts(ctx context.Context) (int32, error) {
-	row := q.db.QueryRow(ctx, countPosts)
+type CountPostsParams struct {
+	Q     string
+	Field string
+}
+
+// 삭제되지 않은 게시글 수. 검색 조건은 ListPosts와 같다. 작성자 조건을 보려고 members와 조인한다.
+func (q *Queries) CountPosts(ctx context.Context, arg CountPostsParams) (int32, error) {
+	row := q.db.QueryRow(ctx, countPosts, arg.Q, arg.Field)
 	var column_1 int32
 	err := row.Scan(&column_1)
 	return column_1, err
@@ -104,11 +119,20 @@ SELECT
 FROM posts p
 JOIN members m ON m.id = p.author_id
 WHERE p.deleted_at IS NULL
+  -- strpos로 글자 그대로 비교한다. LIKE와 달리 %, _, \를 패턴으로 해석하지 않는다. lower로 영문 대소문자를 무시한다.
+  AND (
+    $1::text = ''
+    OR ($2::text IN ('all', 'title') AND strpos(lower(p.title), lower($1::text)) > 0)
+    OR ($2::text = 'all' AND strpos(lower(p.body), lower($1::text)) > 0)
+    OR ($2::text = 'author' AND strpos(lower(m.nickname), lower($1::text)) > 0)
+  )
 ORDER BY p.created_at DESC, p.id DESC
-LIMIT $2::integer OFFSET $1::integer
+LIMIT $4::integer OFFSET $3::integer
 `
 
 type ListPostsParams struct {
+	Q      string
+	Field  string
 	Offset int32
 	Limit  int32
 }
@@ -123,8 +147,14 @@ type ListPostsRow struct {
 }
 
 // 삭제되지 않은 게시글을 최신순으로 한 페이지 읽는다. 댓글 수는 삭제되지 않은 댓글만 센다.
+// q가 빈 문자열이 아니면 field(all, title, author)의 대상에 q가 든 글만 읽는다(post-search data-model.md "일치 규칙").
 func (q *Queries) ListPosts(ctx context.Context, arg ListPostsParams) ([]ListPostsRow, error) {
-	rows, err := q.db.Query(ctx, listPosts, arg.Offset, arg.Limit)
+	rows, err := q.db.Query(ctx, listPosts,
+		arg.Q,
+		arg.Field,
+		arg.Offset,
+		arg.Limit,
+	)
 	if err != nil {
 		return nil, err
 	}

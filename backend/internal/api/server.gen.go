@@ -26,7 +26,7 @@ type ServerInterface interface {
 	// GetMe 로그인한 회원
 	// (GET /members/me)
 	GetMe(w http.ResponseWriter, r *http.Request, params GetMeParams)
-	// ListPosts 게시글 목록 (최신순, 한 페이지 20개)
+	// ListPosts 게시글 목록 (최신순, 한 페이지 20개). 검색어가 있으면 검색 결과
 	// (GET /posts)
 	ListPosts(w http.ResponseWriter, r *http.Request, params ListPostsParams)
 	// CreatePost 게시글 작성. 로그인한 회원이 작성자가 된다
@@ -186,6 +186,32 @@ func (siw *ServerInterfaceWrapper) ListPosts(w http.ResponseWriter, r *http.Requ
 
 	// Parameter object where we will unmarshal all parameters from the context
 	var params ListPostsParams
+
+	// ------------- Optional query parameter "field" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "field", r.URL.Query(), &params.Field, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "field"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "field", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "q", r.URL.Query(), &params.Q, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "q"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "q", Err: err})
+		}
+		return
+	}
 
 	// ------------- Optional query parameter "page" -------------
 
@@ -1492,7 +1518,7 @@ type StrictServerInterface interface {
 	// GetMe 로그인한 회원
 	// (GET /members/me)
 	GetMe(ctx context.Context, request GetMeRequestObject) (GetMeResponseObject, error)
-	// ListPosts 게시글 목록 (최신순, 한 페이지 20개)
+	// ListPosts 게시글 목록 (최신순, 한 페이지 20개). 검색어가 있으면 검색 결과
 	// (GET /posts)
 	ListPosts(ctx context.Context, request ListPostsRequestObject) (ListPostsResponseObject, error)
 	// CreatePost 게시글 작성. 로그인한 회원이 작성자가 된다

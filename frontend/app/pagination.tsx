@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { pageGroup } from "@/lib/pagination";
+import { listHref, type Search } from "@/lib/params";
 
 const itemClass = "inline-flex h-10 min-w-10 items-center justify-center rounded-md px-2 text-md no-underline";
 const disabledClass = `${itemClass} cursor-not-allowed border border-line bg-canvas text-field`;
@@ -14,7 +15,7 @@ function Arrow({ direction }: { direction: "prev" | "next" }) {
   );
 }
 
-function GroupButton({ direction, target }: { direction: "prev" | "next"; target: number | null }) {
+function GroupButton({ direction, target, search }: { direction: "prev" | "next"; target: number | null; search: Search }) {
   const label = direction === "prev" ? "이전 5페이지" : "다음 5페이지";
   if (target === null) {
     return (
@@ -24,36 +25,36 @@ function GroupButton({ direction, target }: { direction: "prev" | "next"; target
     );
   }
   return (
-    <Link href={`/?page=${target}`} aria-label={label} className={arrowClass}>
+    <Link href={listHref(search, target)} aria-label={label} className={arrowClass}>
       <Arrow direction={direction} />
     </Link>
   );
 }
 
-// Pagination은 목록 하단의 페이지 이동 영역이다(Main.dc.html, ListOutOfRange.dc.html).
-export function Pagination({ page, totalPages }: { page: number; totalPages: number }) {
+// Pagination은 목록 하단의 페이지 이동 영역이다(Main.dc.html, ListOutOfRange.dc.html). 검색 중이면 링크에 검색 상태를 붙인다.
+export function Pagination({ page, totalPages, search }: { page: number; totalPages: number; search: Search }) {
   const group = pageGroup(page, totalPages);
   return (
     <nav aria-label="페이지 이동" className="flex justify-center pt-8 pb-2">
       <ul className="m-0 flex list-none gap-1 p-0">
         <li>
-          <GroupButton direction="prev" target={group.prev} />
+          <GroupButton direction="prev" target={group.prev} search={search} />
         </li>
         {group.pages.map((n) => (
           <li key={n}>
             {n === group.current ? (
-              <Link href={`/?page=${n}`} aria-current="page" aria-label={`${n}페이지, 현재 페이지`} className={`${itemClass} bg-primary font-bold text-surface`}>
+              <Link href={listHref(search, n)} aria-current="page" aria-label={`${n}페이지, 현재 페이지`} className={`${itemClass} bg-primary font-bold text-surface`}>
                 {n}
               </Link>
             ) : (
-              <Link href={`/?page=${n}`} aria-label={`${n}페이지`} className={`${itemClass} text-ink hover:text-primary-hover`}>
+              <Link href={listHref(search, n)} aria-label={`${n}페이지`} className={`${itemClass} text-ink hover:text-primary-hover`}>
                 {n}
               </Link>
             )}
           </li>
         ))}
         <li>
-          <GroupButton direction="next" target={group.next} />
+          <GroupButton direction="next" target={group.next} search={search} />
         </li>
       </ul>
     </nav>
