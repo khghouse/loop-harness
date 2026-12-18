@@ -169,7 +169,10 @@ test("검색 결과의 페이지를 옮겨도 검색이 이어진다", async ({ 
 
   await page.goto("/");
   await search(page, "제목", "모임");
+  // 검색 전 목록도 20행이라 행 수로는 이동을 기다릴 수 없다. 주소를 먼저 기다린다.
+  await expectURL(page, searchURL("title", "모임"));
   await expect(dataRows(page)).toHaveCount(20);
+  await expect(dataRows(page).first().getByRole("link").first()).toHaveText("모임 글 105");
 
   await pager(page).getByRole("link", { name: "2페이지", exact: true }).click();
   await expectURL(page, searchURL("title", "모임", 2));
