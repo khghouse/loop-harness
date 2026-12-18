@@ -42,3 +42,4 @@
 - 2026-12-18 [상태 변경] 구현 시작. 기능 브랜치 `feature/post-search`, PR https://github.com/khghouse/loop-harness/pull/32, 명세 확정 커밋 c115273 확인 / 구현
 - 2026-12-18 [이슈] 출발 상태의 `scripts/check.sh`가 "생성 코드가 원본과 달랐다"로 exit 1. 명세에서 계약을 바꾼 뒤 생성하지 않은 탓이라 T001로 처리 / 구현
 - 2026-12-18 [이슈] T001 재생성 뒤 enum 상수 `Title`이 `common.gen.go`의 `FieldErrorField` 상수와 겹쳐 빌드 실패. 리소스 파일은 따로 생성되어 겹침을 알 수 없음. 계약은 그대로 두고 `backend/internal/api/models.cfg.yaml`에 `compatibility.always-prefix-enum-values`를 더해 `SearchFieldTitle` 등으로 생성. 백엔드 lint, test와 프론트엔드 lint, test exit 0 / 구현
+- 2026-12-18 [상태 변경] QA 테스트 케이스 작성(QC-001~QC-021, 탐색 12항목). PM에게 스펙 밖 요구사항 확인 요청 / QA
