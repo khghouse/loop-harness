@@ -9,7 +9,7 @@
 | PM | PM post-manage | local_dc4710dc-7091-4be4-ad49-11716c35f232 | 2026-12-16 | 종료 |
 | 구현 | 구현 post-manage | local_06555a0c-7d62-4caa-91ff-3c743e4a3357 | 2026-12-16 | 종료 |
 | QA | QA post-manage | local_a888ca6d-deca-45d5-9b3d-9824aad339a9 | 2026-12-16 | 종료 |
-| 구현 | 구현 post-manage | local_f6d99e00-1da7-480e-9dbf-65657641206d | 2026-12-18 | 진행 |
+| 구현 | 구현 post-manage | local_f6d99e00-1da7-480e-9dbf-65657641206d | 2026-12-18 | 종료 |
 
 ## 로그
 
@@ -59,3 +59,4 @@
 - 2026-12-18 [상태 변경] 가끔 실패하는 E2E 수정 시작. 출처: `../setup/progress.md` 2026-12-17 [이슈](CI run 50078455334에서 `post-manage.spec.ts:179`가 185행 `저장값1` 제목 heading not found로 실패, main `cb78ce7` run 50031406681도 같은 곳)와 2026-12-18 [결정](사용자, 따로 수정 PR로 고침). 수정 브랜치 `fix/post-manage-flaky-e2e`, worktree `.claude/worktrees/fix-post-manage-flaky-e2e`, 수정 base `650c19a`. 출발 상태 `scripts/check.sh` exit 0(E2E 62건) / 구현
 - 2026-12-18 [이슈 처리] `post-manage.spec.ts:179` 가끔 실패 / 재현: 이 테스트에 CDP `Emulation.setCPUThrottlingRate` 3을 걸고 바로 앞 테스트(164행)와 번갈아 돌리면 10번 중 6번, 5번 중 5번 같은 줄, 같은 오류로 실패함(로컬 기본 속도와 이 테스트만 돌린 경우는 통과). 원인: 주소로 연 수정 화면에서 하이드레이션이 끝나기 전에 `fill`이 들어감. 페이지 안에서 기록하니 `input` 이벤트(`"  저장값1  "`) 3~6ms 뒤 React가 제어 입력값을 상태의 처음 값(`북한산 둘레길 후기`)으로 되돌렸고(`onChange`가 불리지 않음), 저장 순간의 입력칸과 글자 수, PUT 본문의 제목이 모두 처음 값이었음. 상세에 처음 제목과 "수정됨"이 보이는 것이 CI 보고서의 화면과 같음. 제품 코드의 결함이 아니라 테스트의 대기 부족으로 봄(post-writing 2026-12-14 [이슈]와 같은 원인과 판단). 이 테스트는 주소로 여는 것이 시나리오(QA-D2)라 클릭 이동으로 바꾸지 않고, `page.goto` 뒤 파일의 `settle`(`networkidle`)로 남은 요청이 끝나기를 기다린 뒤 입력하게 고침(단언은 그대로). 같은 조건(CPU 3배와 6배, 164행과 번갈아 10번씩)에서 각 20건 통과 / `frontend/e2e/post-manage.spec.ts` / 구현
 - 2026-12-18 [리뷰 처리] 코드 리뷰(가끔 실패하는 E2E 수정분, 범위 650c19a..9fdf6b2) / CRITICAL 0, HIGH 0, MEDIUM 0, LOW 0, Q 0. 종료 조건 충족 / 반영할 것 없음. 리뷰어가 남긴 위험(화면이 계속 요청을 보내게 바뀌면 `networkidle`에 이르지 못해 시간 초과)은 이 파일의 다른 `settle`과 같은 조건이라 따로 고치지 않음. `scripts/check.sh` exit 0(9fdf6b2, E2E 62건) / 구현
+- 2026-12-18 [상태 변경] 가끔 실패하는 E2E 수정 완료 / 사용자가 PR #30을 머지함(머지 커밋 `fe12e5f`). worktree `.claude/worktrees/fix-post-manage-flaky-e2e`와 로컬 브랜치 `fix/post-manage-flaky-e2e`를 지움. 통합 검증의 결함이 아니라 알릴 QA 세션은 없음. 역할 표의 이 수정 행을 "종료"로 바꿈 / 구현
