@@ -11,8 +11,8 @@ paths:
       description: |
         삭제된 게시글은 빠진다. 마지막 페이지를 넘는 page는 빈 items를 준다.
         q의 앞뒤 공백을 지운 값이 비어 있지 않으면 field 조건으로 검색한 결과만 주고, totalPages도 검색 결과로 센다.
-        검색은 q가 들어 있는 글을 찾고 영문 대소문자를 구분하지 않는다. q의 %, _는 일반 글자다(post-search data-model.md 검색 조건).
-        q가 비어 있으면 field와 관계없이 전체 목록이다.
+        검색은 q가 들어 있는 글을 찾고 영문 대소문자를 구분하지 않는다. q의 %, _, \는 일반 글자다(post-search data-model.md 검색 조건).
+        field를 먼저 검사한다. field가 세 값이 아니면 q와 관계없이 400이다. field가 맞고 q가 비어 있으면 전체 목록이다.
       parameters:
         - name: field
           in: query
