@@ -1,5 +1,6 @@
 -- name: ListPosts :many
 -- 삭제되지 않은 게시글을 최신순으로 한 페이지 읽는다. 댓글 수는 삭제되지 않은 댓글만 센다.
+-- q가 빈 문자열이 아니면 field(all, title, author)의 대상에 q가 든 글만 읽는다(post-search data-model.md "일치 규칙").
 SELECT
     p.id,
     p.title,
@@ -10,12 +11,29 @@ SELECT
 FROM posts p
 JOIN members m ON m.id = p.author_id
 WHERE p.deleted_at IS NULL
+  -- strpos로 글자 그대로 비교한다. LIKE와 달리 %, _, \를 패턴으로 해석하지 않는다. lower로 영문 대소문자를 무시한다.
+  AND (
+    sqlc.arg('q')::text = ''
+    OR (sqlc.arg('field')::text IN ('all', 'title') AND strpos(lower(p.title), lower(sqlc.arg('q')::text)) > 0)
+    OR (sqlc.arg('field')::text = 'all' AND strpos(lower(p.body), lower(sqlc.arg('q')::text)) > 0)
+    OR (sqlc.arg('field')::text = 'author' AND strpos(lower(m.nickname), lower(sqlc.arg('q')::text)) > 0)
+  )
 ORDER BY p.created_at DESC, p.id DESC
 LIMIT sqlc.arg('limit')::integer OFFSET sqlc.arg('offset')::integer;
 
 -- name: CountPosts :one
--- 삭제되지 않은 게시글 수.
-SELECT count(*)::integer FROM posts WHERE deleted_at IS NULL;
+-- 삭제되지 않은 게시글 수. 검색 조건은 ListPosts와 같다. 작성자 조건을 보려고 members와 조인한다.
+SELECT count(*)::integer
+FROM posts p
+JOIN members m ON m.id = p.author_id
+WHERE p.deleted_at IS NULL
+  -- strpos로 글자 그대로 비교한다. LIKE와 달리 %, _, \를 패턴으로 해석하지 않는다. lower로 영문 대소문자를 무시한다.
+  AND (
+    sqlc.arg('q')::text = ''
+    OR (sqlc.arg('field')::text IN ('all', 'title') AND strpos(lower(p.title), lower(sqlc.arg('q')::text)) > 0)
+    OR (sqlc.arg('field')::text = 'all' AND strpos(lower(p.body), lower(sqlc.arg('q')::text)) > 0)
+    OR (sqlc.arg('field')::text = 'author' AND strpos(lower(m.nickname), lower(sqlc.arg('q')::text)) > 0)
+  );
 
 -- name: ViewPost :one
 -- 삭제되지 않은 게시글의 조회수를 1 올리고 올린 값을 돌려준다. 한 문장이라 동시 요청에서도 빠지지 않는다.
