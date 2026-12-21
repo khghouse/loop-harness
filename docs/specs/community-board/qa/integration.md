@@ -406,3 +406,28 @@
 | post-sort QC-005 | p3-1 (b7d0f3c) | 통과 | `/?field=title&q=모임&sort=comments`, page 없음, 댓글순 선택. 1, 3번. 검색창 제목과 `모임` | |
 | post-sort QC-007 | p3-1 (b7d0f3c) | 통과 | 1페이지 2, 4, 1, 5, 3, 추가 글 25~11. 2페이지 `sort=comments&page=2`, 댓글순 선택, 추가 글 10~1의 10개. "1페이지" `sort=comments&page=1` 같은 순서 | |
 | post-sort QC-009 | p3-1 (b7d0f3c) | 통과 | `field=title&q=추가&sort=comments` 추가 글 25~6의 20개. 2페이지 `page=2` 추가 글 5~1, 댓글순 선택, 검색창 제목과 `추가` | |
+| post-reading QC-001 | p3-1 (b7d0f3c) | 통과 | 20행 45~26, 열 번호, 제목, 작성자, 작성일, 조회. 첫 행 `[2] 댓글 2개`, 작성자1, 12.22, 10. 둘째 행 `[n]` 없음 | |
+| post-reading QC-002 | p3-1 (b7d0f3c) | 통과 | `/?page=3`, 5, 4, 3, 2, 1 | |
+| post-reading QC-003 | p3-1 (b7d0f3c) | 통과 | 120개. 1~5, 이전 비활성, "1페이지, 현재 페이지" `aria-current=page`. 다음 `/?page=6` 20~1, 6만, 다음 비활성. 이전 `/?page=1` | |
+| post-reading QC-012 | p3-1 (b7d0f3c) | 통과 | 목록과 마우스 올리기 뒤 DB 10. 클릭 `/posts/45`, 게시글 45, 작성자1, 2026.12.22 08:03, 본문 45, 조회 11, DB 11 | |
+| post-reading QC-014 | p3-1 (b7d0f3c) | 통과 | 45: "수정됨2026.11.26 00:30". 44: 수정 표시 없음 | |
+| member-auth QC-001 | p3-1 (b7d0f3c) | 통과 | `/signup` 네 칸과 가입하기. 가입 뒤 `/`, "푸른고래 님", 로그인과 회원가입 없음. 새로고침 뒤 그대로 | |
+| member-auth QC-002 | p3-1 (b7d0f3c) | 통과 | 세 이메일 모두 중복 문구와 "로그인하러 가기", `/signup`, 머리글 방문자. members 2행. 링크 `/login` | |
+| member-auth QC-003 | p3-1 (b7d0f3c) | 통과 | `푸른고래`, ` 푸른고래 ` 모두 닉네임 중복 문구, 가입 안 됨(`other@example.com` 0행) | |
+| member-auth QC-005 | p3-1 (b7d0f3c) | 통과 | 두 경우 불일치 문구, members에 `a@example.com` 없음 | |
+| member-auth QC-006 | p3-1 (b7d0f3c) | 통과 | 안내 "2~12자로 입력해 주세요.". 실패 5건 길이 문구. `별빛`, 12자 닉네임 가입되어 `/` | |
+| member-auth QC-007 | p3-1 (b7d0f3c) | 통과 | 안내 확인. 실패 6건 규칙 문구. 성공 4건 가입. ` abc1234` 회원은 같은 값으로 로그인, `abc1234`로는 실패 | |
+| member-auth QC-013 | p3-1 (b7d0f3c) | 통과 | `/login?next=%2Fposts%2F1`, 로그인 뒤 `/posts/1`과 "푸른고래 님". 조회 0에서 2 | |
+| member-auth QC-016 | p3-1 (b7d0f3c) | 통과 | 두 경우 같은 문구와 "(남은 횟수 4회)", `/login`, 머리글 방문자, 이메일 값 유지 | |
+| member-auth QC-017 | p3-1 (b7d0f3c) | 통과 | 남은 횟수 4, 3, 2, 1. 5번째(08:08:17) 뒤 잠금 제목, "08:18 이후", "남은 시간 9분 58초", 버튼 비활성. 3초 뒤 53초. 새로고침 뒤 올바른 비밀번호와 Enter에도 잠금 안내 | |
+| post-writing QC-003 | p3-1 (b7d0f3c) | 통과 | `/posts/1`, 제목 공백 없음, 푸른고래, 두 줄, 조회 1, 게시글 1개. 뒤로 가기 `/` 맨 위 1번. API title `'북한산 둘레길 후기'`, body `'  첫 줄\n둘째 줄\n'` | |
+| post-writing QC-004 | p3-1 (b7d0f3c) | 통과 | alert 문구, 두 칸 오류 문구와 아이콘(svg), 테두리 rgb(180, 35, 24), `aria-invalid=true`, describedby `t-count t-err`, `c-count c-err`, 포커스 제목, 게시글 0개 | |
+| post-writing QC-005 | p3-1 (b7d0f3c) | 통과 | 내용만: 제목 오류만, 내용 `aria-invalid` 없음과 `c-count c-max`, 포커스 제목. 제목만: 내용 오류만, 포커스 내용. 값 유지, 게시글 0개 | |
+| post-writing QC-007 | p3-1 (b7d0f3c) | 통과 | 제목 입력 중 alert와 두 칸 오류 유지. 등록 뒤 `/posts/1`, 게시글 1개 | |
+| post-writing QC-008 | p3-1 (b7d0f3c) | 통과 | 51자 → 50자, "50 / 50" rgb(138, 90, 0), 최대치 안내. 한 글자 더 입력해도 50. 지우면 49, 기본 색, 안내 사라짐. describedby 내내 `t-count t-max` | |
+| post-writing QC-009 | p3-1 (b7d0f3c) | 통과 | 5,001자 → 5,000자, "5,000 / 5,000" 주의 색, 최대치 안내. 한 글자 더 입력해도 5,000 | |
+| post-writing QC-010 | p3-1 (b7d0f3c) | 통과 | 등록 `/posts/1`, API 제목 50자, 본문 5,000자 | |
+| post-writing QC-012 | p3-1 (b7d0f3c) | 통과 | 내용 1, 2, 3에서 2, 1, 0. 제목도 같음. 1,234자 "1,234 / 5,000" | |
+| post-writing QC-013 | p3-1 (b7d0f3c) | 통과 | 취소(링크)는 팝업 없이 `/`, "취소할 글" 없음, 게시글 1개. 다시 연 작성 화면 비어 있음. localStorage, sessionStorage 비어 있음 | |
+| post-writing QC-014 | p3-1 (b7d0f3c) | 통과 | 글쓰기, 주소 직접 입력, 없는 `__Host-session` 값 모두 `/login?next=%2Fposts%2Fnew`(서버 307) | |
+| post-writing QC-021 | p3-1 (b7d0f3c) | 통과 | 글쓰기에서 로그인 뒤 `/posts/new` 빈 작성 화면, "푸른고래 님" | |
