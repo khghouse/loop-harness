@@ -6,9 +6,9 @@
 
 | 역할 | 세션 이름 | 세션 ID | 시작일 | 상태 |
 |---|---|---|---|---|
-| PM | PM post-sort | local_d659fb85-a004-4c44-8fe1-cf950fb09369 | 2026-12-21 | 진행 중 |
-| QA | QA post-sort | local_3c1a0404-8dcf-4cf4-ad3b-9211a0754303 | 2026-12-21 | 진행 중 |
-| 구현 | 구현 post-sort | local_c7bfef54-d858-4c0c-93cf-f70ffce599e9 | 2026-12-21 | 진행 중 |
+| PM | PM post-sort | local_d659fb85-a004-4c44-8fe1-cf950fb09369 | 2026-12-21 | 종료 |
+| QA | QA post-sort | local_3c1a0404-8dcf-4cf4-ad3b-9211a0754303 | 2026-12-21 | 종료 |
+| 구현 | 구현 post-sort | local_c7bfef54-d858-4c0c-93cf-f70ffce599e9 | 2026-12-21 | 종료 |
 
 ## 로그
 
@@ -45,3 +45,6 @@
 - 2026-12-21 [상태 변경] T011 docs ADR-0006: `grep -rln 'oapi-codegen/runtime' --include='*.go' backend` → `internal/api/server.gen.go`만. T012 docs ADR-0007: 테스트 파일, `internal/testdb/`, `internal/db/` 밖에서 SQL 문자열과 `pool.Exec/Query/QueryRow` 검색 결과 없음(grep exit 1). docs ADR-0004: `scripts/check.sh`의 생성 코드 확인 단계 통과(체크포인트 실행) / 구현
 - 2026-12-21 [리뷰 처리] 코드 리뷰 1회차(`e0b62b9..aa4c695`) / 발견 사항 없음, 결정 필요 없음(CRITICAL 0, HIGH 0). 수용 시나리오 1~3 모두 "검증함" / 처리할 것 없음 / 구현
 - 2026-12-21 [상태 변경] QA 기능 검증 1회차 통과 / 검증 커밋 `1020c85`(CI run 50821233761 통과, `4f952cf` check.sh exit 0, 그 뒤는 문서만 변경) / QC-001~QC-019 모두 통과, 탐색 9항목 결함 없음, 차단 결함 없음 / qa-cases.md 결과 / QA
+- 2026-12-21 [상태 변경] QA 기능 검증 1회차(`1020c85`) 통과 보고 확인. QC-001~QC-019 통과, 결함 없음 / PM
+- 2026-12-21 [결정] 사용자 / 기능 완료 확인 / tasks.md 완료 정의 / PM
+- 2026-12-21 [상태 변경] 기능 완료. 역할 표 모두 종료 / PM
