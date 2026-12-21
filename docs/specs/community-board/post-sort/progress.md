@@ -7,6 +7,8 @@
 | 역할 | 세션 이름 | 세션 ID | 시작일 | 상태 |
 |---|---|---|---|---|
 | PM | PM post-sort | local_d659fb85-a004-4c44-8fe1-cf950fb09369 | 2026-12-21 | 진행 중 |
+| QA | QA post-sort | local_3c1a0404-8dcf-4cf4-ad3b-9211a0754303 | 2026-12-21 | 진행 중 |
+| 구현 | 구현 post-sort | local_c7bfef54-d858-4c0c-93cf-f70ffce599e9 | 2026-12-21 | 진행 중 |
 
 ## 로그
 
