@@ -486,6 +486,166 @@ func TestListPosts_InvalidField(t *testing.T) {
 	}
 }
 
+// sortPosts는 정렬 테스트의 데이터다(quickstart.md "준비"의 표). p[0]이 가장 오래된 1번 글이다.
+// 조회수 50, 10, 30, 30, 0. 삭제되지 않은 댓글 1, 3, 0, 2, 0개이고 3번 글에는 삭제된 댓글만 5개 있다.
+// 조회수와 댓글이 가장 많은 삭제된 글도 하나 넣는다.
+type sortPosts struct {
+	author int64
+	p      [5]int64
+}
+
+func seedSortPosts(t *testing.T, pool *pgxpool.Pool) sortPosts {
+	t.Helper()
+	s := sortPosts{author: testdb.InsertMember(t, pool, "푸른고래")}
+	views := [5]int{50, 10, 30, 30, 0}
+	comments := [5]int{1, 3, 0, 2, 0}
+	for i := range s.p {
+		s.p[i] = testdb.InsertPost(t, pool, testdb.Post{
+			AuthorID: s.author, Title: fmt.Sprintf("글 %d", i+1), Body: "본문", ViewCount: views[i],
+			CreatedAt: baseTime.Add(time.Duration(i+1) * time.Minute),
+		})
+		for range comments[i] {
+			testdb.InsertComment(t, pool, s.p[i], s.author, false)
+		}
+	}
+	for range 5 {
+		testdb.InsertComment(t, pool, s.p[2], s.author, true)
+	}
+	deletedAt := baseTime.Add(time.Hour)
+	deleted := testdb.InsertPost(t, pool, testdb.Post{
+		AuthorID: s.author, Title: "삭제된 글", Body: "본문", ViewCount: 999,
+		CreatedAt: baseTime.Add(10 * time.Minute), DeletedAt: &deletedAt,
+	})
+	for range 9 {
+		testdb.InsertComment(t, pool, deleted, s.author, false)
+	}
+	return s
+}
+
+func TestListPosts_SortLatest(t *testing.T) {
+	ts, pool := newTestServer(t)
+	s := seedSortPosts(t, pool)
+	// 5번 글과 작성 시각이 같은 글. ID가 더 크므로 먼저 온다.
+	same := testdb.InsertPost(t, pool, testdb.Post{
+		AuthorID: s.author, Title: "같은 시각 글", Body: "본문", CreatedAt: baseTime.Add(5 * time.Minute),
+	})
+
+	want := []int64{same, s.p[4], s.p[3], s.p[2], s.p[1], s.p[0]}
+	for _, path := range []string{"/posts", postsPath("sort", "latest")} {
+		got := listPage(t, ts, path)
+		if !slices.Equal(itemIDs(got.Items), want) || got.TotalPages != 1 {
+			t.Errorf("ListPosts(%s) ids, totalPages = %v, %d, want %v, 1", path, itemIDs(got.Items), got.TotalPages, want)
+		}
+	}
+}
+
+func TestListPosts_SortViews(t *testing.T) {
+	ts, pool := newTestServer(t)
+	s := seedSortPosts(t, pool)
+
+	got := listPage(t, ts, postsPath("sort", "views"))
+	// 조회수가 같은 4번과 3번은 최신순이다.
+	want := []int64{s.p[0], s.p[3], s.p[2], s.p[1], s.p[4]}
+	if !slices.Equal(itemIDs(got.Items), want) {
+		t.Errorf("ListPosts(sort=views) ids = %v, want %v", itemIDs(got.Items), want)
+	}
+	var views []int
+	for _, item := range got.Items {
+		views = append(views, item.ViewCount)
+	}
+	if wantViews := []int{50, 30, 30, 10, 0}; !slices.Equal(views, wantViews) {
+		t.Errorf("ListPosts(sort=views) viewCounts = %v, want %v", views, wantViews)
+	}
+}
+
+func TestListPosts_SortComments(t *testing.T) {
+	ts, pool := newTestServer(t)
+	s := seedSortPosts(t, pool)
+
+	got := listPage(t, ts, postsPath("sort", "comments"))
+	// 3번 글은 삭제된 댓글만 있어 0개다. 댓글 수가 같은 5번과 3번은 최신순이다.
+	want := []int64{s.p[1], s.p[3], s.p[0], s.p[4], s.p[2]}
+	if !slices.Equal(itemIDs(got.Items), want) {
+		t.Errorf("ListPosts(sort=comments) ids = %v, want %v", itemIDs(got.Items), want)
+	}
+	var counts []int
+	for _, item := range got.Items {
+		counts = append(counts, item.CommentCount)
+	}
+	if wantCounts := []int{3, 2, 1, 0, 0}; !slices.Equal(counts, wantCounts) {
+		t.Errorf("ListPosts(sort=comments) commentCounts = %v, want %v", counts, wantCounts)
+	}
+}
+
+func TestListPosts_SortWithSearchAndPaging(t *testing.T) {
+	ts, pool := newTestServer(t)
+	author := testdb.InsertMember(t, pool, "작성자1")
+	// 검색에 맞는 글 21개. 오래된 글일수록 댓글이 많아 댓글순은 최신순의 반대다.
+	var matched []int64 // 오래된 순
+	for i := 1; i <= 21; i++ {
+		id := insertPostAt(t, pool, author, i, fmt.Sprintf("모임 %d", i), "본문")
+		for range 22 - i {
+			testdb.InsertComment(t, pool, id, author, false)
+		}
+		matched = append(matched, id)
+	}
+	// 맞지 않는 글과 삭제된 맞는 글은 댓글이 더 많아도 빠진다.
+	for i := 1; i <= 2; i++ {
+		id := insertPostAt(t, pool, author, 30+i, fmt.Sprintf("기타 %d", i), "본문")
+		for range 30 {
+			testdb.InsertComment(t, pool, id, author, false)
+		}
+	}
+	deletedAt := baseTime.Add(time.Hour)
+	deleted := testdb.InsertPost(t, pool, testdb.Post{
+		AuthorID: author, Title: "모임 삭제됨", Body: "본문",
+		CreatedAt: baseTime.Add(40 * time.Minute), DeletedAt: &deletedAt,
+	})
+	for range 30 {
+		testdb.InsertComment(t, pool, deleted, author, false)
+	}
+
+	page1 := listPage(t, ts, postsPath("field", "title", "q", "모임", "sort", "comments"))
+	page2 := listPage(t, ts, postsPath("field", "title", "q", "모임", "sort", "comments", "page", "2"))
+	if len(page1.Items) != 20 || len(page2.Items) != 1 {
+		t.Errorf("ListPosts(sort=comments) len(page1), len(page2) = %d, %d, want 20, 1", len(page1.Items), len(page2.Items))
+	}
+	if page1.TotalPages != 2 || page2.TotalPages != 2 {
+		t.Errorf("ListPosts(sort=comments) totalPages = %d, %d, want 2, 2", page1.TotalPages, page2.TotalPages)
+	}
+	got := append(itemIDs(page1.Items), itemIDs(page2.Items)...)
+	if !slices.Equal(got, matched) {
+		t.Errorf("ListPosts(sort=comments) ids of page 1 and 2 = %v, want %v", got, matched)
+	}
+	var counts []int
+	for _, item := range append(page1.Items, page2.Items...) {
+		counts = append(counts, item.CommentCount)
+	}
+	if !slices.IsSortedFunc(counts, func(a, b int) int { return b - a }) {
+		t.Errorf("ListPosts(sort=comments) commentCounts = %v, want descending", counts)
+	}
+}
+
+func TestListPosts_InvalidSort(t *testing.T) {
+	ts, pool := newTestServer(t)
+	seedSortPosts(t, pool)
+
+	for _, path := range []string{
+		postsPath("sort", "popular"),
+		postsPath("sort", ""),
+		postsPath("sort", "VIEWS"),
+		postsPath("field", "title", "q", "글", "sort", "popular"),
+	} {
+		var got api.Error
+		if code := get(t, ts, path, &got); code != http.StatusBadRequest {
+			t.Errorf("ListPosts(%s) status = %d, want %d", path, code, http.StatusBadRequest)
+		}
+		if got.Message == "" {
+			t.Errorf("ListPosts(%s) body has no Error message", path)
+		}
+	}
+}
+
 func TestGetPost_IncrementsViewCount(t *testing.T) {
 	ts, pool := newTestServer(t)
 	authorID := testdb.InsertMember(t, pool, "작성자1")

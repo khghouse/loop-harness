@@ -1,5 +1,5 @@
 -- name: ListPosts :many
--- 삭제되지 않은 게시글을 최신순으로 한 페이지 읽는다. 댓글 수는 삭제되지 않은 댓글만 센다.
+-- 삭제되지 않은 게시글을 sort(latest, views, comments)의 순서로 한 페이지 읽는다. 댓글 수는 삭제되지 않은 댓글만 센다.
 -- q가 빈 문자열이 아니면 field(all, title, author)의 대상에 q가 든 글만 읽는다(post-search data-model.md "일치 규칙").
 SELECT
     p.id,
@@ -7,9 +7,10 @@ SELECT
     m.nickname AS author_nickname,
     p.created_at,
     p.view_count,
-    (SELECT count(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL)::integer AS comment_count
+    cc.n::integer AS comment_count
 FROM posts p
 JOIN members m ON m.id = p.author_id
+CROSS JOIN LATERAL (SELECT count(*) AS n FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) cc
 WHERE p.deleted_at IS NULL
   -- strpos로 글자 그대로 비교한다. LIKE와 달리 %, _, \를 패턴으로 해석하지 않는다. lower로 영문 대소문자를 무시한다.
   AND (
@@ -18,7 +19,11 @@ WHERE p.deleted_at IS NULL
     OR (sqlc.arg('field')::text = 'all' AND strpos(lower(p.body), lower(sqlc.arg('q')::text)) > 0)
     OR (sqlc.arg('field')::text = 'author' AND strpos(lower(m.nickname), lower(sqlc.arg('q')::text)) > 0)
   )
-ORDER BY p.created_at DESC, p.id DESC
+-- 고른 정렬의 값이 같으면 최신순이다(post-sort data-model.md 정렬 조건 "순서 규칙"). 고르지 않은 CASE는 모두 NULL이라 순서에 영향이 없다.
+ORDER BY
+    CASE WHEN sqlc.arg('sort')::text = 'views' THEN p.view_count END DESC,
+    CASE WHEN sqlc.arg('sort')::text = 'comments' THEN cc.n END DESC,
+    p.created_at DESC, p.id DESC
 LIMIT sqlc.arg('limit')::integer OFFSET sqlc.arg('offset')::integer;
 
 -- name: CountPosts :one

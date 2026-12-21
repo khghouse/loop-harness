@@ -12,8 +12,9 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * 게시글 목록 (최신순, 한 페이지 20개). 검색어가 있으면 검색 결과
-         * @description 삭제된 게시글은 빠진다. 마지막 페이지를 넘는 page는 빈 items를 준다.
+         * 게시글 목록 (기본 최신순, 한 페이지 20개). 검색어가 있으면 검색 결과
+         * @description sort로 순서를 정한다. 검색 결과에도 같은 순서를 쓴다. 조회수나 댓글 수가 같으면 최신순이다(post-sort data-model.md 정렬 조건).
+         *     삭제된 게시글은 빠진다. 마지막 페이지를 넘는 page는 빈 items를 준다.
          *     q의 앞뒤 공백을 지운 값이 비어 있지 않으면 field 조건으로 검색한 결과만 주고, totalPages도 검색 결과로 센다.
          *     검색은 q가 들어 있는 글을 찾고 영문 대소문자를 구분하지 않는다. q의 %, _, \는 일반 글자다(post-search data-model.md 검색 조건).
          *     field를 먼저 검사한다. field가 세 값이 아니면 q와 관계없이 400이다. field가 맞고 q가 비어 있으면 전체 목록이다.
@@ -200,6 +201,11 @@ export interface components {
          * @enum {string}
          */
         SearchField: "all" | "title" | "author";
+        /**
+         * @default latest
+         * @enum {string}
+         */
+        PostSort: "latest" | "views" | "comments";
         PostSummary: {
             /**
              * Format: int64
@@ -358,6 +364,8 @@ export interface operations {
                 field?: components["schemas"]["SearchField"];
                 /** @description 검색어 */
                 q?: string;
+                /** @description 정렬. latest는 최신순, views는 조회순, comments는 댓글순(삭제되지 않은 댓글 수) */
+                sort?: components["schemas"]["PostSort"];
                 page?: number;
             };
             header?: never;
@@ -375,7 +383,7 @@ export interface operations {
                     "application/json": components["schemas"]["PostPage"];
                 };
             };
-            /** @description page가 1보다 작거나 정수가 아니거나, field가 all, title, author가 아니다 */
+            /** @description page가 1보다 작거나 정수가 아니거나, field가 all, title, author가 아니거나, sort가 latest, views, comments가 아니다 */
             400: {
                 headers: {
                     [name: string]: unknown;

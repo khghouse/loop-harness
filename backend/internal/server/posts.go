@@ -16,7 +16,7 @@ import (
 // pageSize는 목록 한 페이지의 게시글 수다(CB-D-002).
 const pageSize = 20
 
-// ListPosts는 GET /posts다. 삭제되지 않은 게시글을 최신순으로 한 페이지 준다.
+// ListPosts는 GET /posts다. 삭제되지 않은 게시글을 sort의 순서(기본 최신순)로 한 페이지 준다.
 func (s *Server) ListPosts(ctx context.Context, req api.ListPostsRequestObject) (api.ListPostsResponseObject, error) {
 	// 생성 코드는 계약의 default, enum, minimum을 적용하지 않는다.
 	// field는 q와 관계없이 먼저 검사한다(post-search data-model.md 검색 조건.field).
@@ -31,6 +31,15 @@ func (s *Server) ListPosts(ctx context.Context, req api.ListPostsRequestObject) 
 	q := ""
 	if req.Params.Q != nil {
 		q = strings.TrimSpace(*req.Params.Q)
+	}
+
+	// 없으면 latest다. 빈 값을 포함해 세 값이 아니면 400이다(post-sort data-model.md 정렬 조건.sort).
+	sort := api.PostSortLatest
+	if req.Params.Sort != nil {
+		sort = *req.Params.Sort
+	}
+	if !sort.Valid() {
+		return api.ListPosts400JSONResponse{Message: "sort는 latest, views, comments 중 하나여야 합니다"}, nil
 	}
 
 	page := 1
@@ -53,6 +62,7 @@ func (s *Server) ListPosts(ctx context.Context, req api.ListPostsRequestObject) 
 		rows, err := s.queries.ListPosts(ctx, db.ListPostsParams{
 			Q:      q,
 			Field:  string(field),
+			Sort:   string(sort),
 			Offset: int32((page - 1) * pageSize),
 			Limit:  pageSize,
 		})

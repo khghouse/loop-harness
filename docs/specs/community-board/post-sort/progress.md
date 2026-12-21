@@ -36,3 +36,8 @@
 - 2026-12-21 [상태 변경] 명세 확정 커밋 `e0b62b9` / PM
 - 2026-12-21 [상태 변경] QA 테스트 케이스 작성(QC-001부터 QC-019, 탐색 9항목). PM에게 스펙 밖 요구사항 확인을 요청합니다 / qa-cases.md / QA
 - 2026-12-21 [리뷰 처리] QA 테스트 케이스(4db65c8) 확인 / QC-001~QC-019, 탐색 9항목 / 스펙에 없는 요구사항 없음. QC-017의 `/?sort=`, `/?sort=VIEWS`는 plan.md 3절 "화면이 주소를 읽는 법"(세 값이 아니면 latest)에 맞고, QC-014의 기대 순서(1, 3, 4, 2, 5)는 plan.md 3절 "조회순과 조회수"와 post-reading "조회수 증가"에 맞습니다 / PM
+- 2026-12-21 [상태 변경] 구현 시작. 기능 브랜치 `feature/post-sort`, PR https://github.com/khghouse/loop-harness/pull/34, 명세 확정 커밋 `e0b62b9` 확인 / 구현
+- 2026-12-21 [상태 변경] 출발 상태: `scripts/check.sh` exit 1. "생성 코드가 원본(계약, SQL)과 맞는지 확인" 단계에서 실패. 명세 단계에서 계약에 `sort`를 더해 생성 코드가 아직 맞지 않는 상태라 T001로 고칩니다 / 구현
+- 2026-12-21 [상태 변경] 테스트 먼저 실패 확인: T002 `go test -run 'TestListPosts_Sort|TestListPosts_InvalidSort'` → SortViews, SortComments, SortWithSearchAndPaging, InvalidSort FAIL(SortLatest는 기존 동작이라 통과). T003 `npx vitest run lib/params.test.ts` → 12 failed. T004 `npx playwright test e2e/post-sort.spec.ts` → 12 failed(정렬 줄 없음) / 구현
+- 2026-12-21 [상태 변경] T008 구현 시 확인: 설치된 Next.js 문서(`migrating-to-cache-components.md`, `production-checklist.md`)대로 `searchParams`를 읽는 정렬 줄을 `Suspense` 안에 둡니다. `cacheComponents`로 숨겨진 이전 화면이 남아도 뒤로 가기 뒤 정렬 줄 선택과 검색창의 숨긴 `sort`가 그 주소의 값임을 E2E "뒤로 가기를 하면 그 주소의 정렬로 보인다"로 확인. PM에게 올릴 것 없음 / 구현
+- 2026-12-21 [상태 변경] CB-US-11 체크포인트: 수용 시나리오 1~3의 테스트(`TestListPosts_SortLatest`, `TestListPosts_SortViews`, `TestListPosts_SortComments`, `TestListPosts_SortWithSearchAndPaging`, `e2e/post-sort.spec.ts` 12개) 통과. `npx playwright test e2e/post-sort.spec.ts e2e/post-list.spec.ts e2e/post-search.spec.ts` → 28 passed. `scripts/check.sh` exit 0(단위 99 passed, E2E 83 passed) / 구현
