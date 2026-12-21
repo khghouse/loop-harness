@@ -1,4 +1,4 @@
-# 게시글 리소스. 필드 제약의 원본은 각 기능 폴더의 data-model.md다(post-reading: Post, Comment, post-writing: Post, post-manage: Post, AdminLog, post-search: 검색 조건).
+# 게시글 리소스. 필드 제약의 원본은 각 기능 폴더의 data-model.md다(post-reading: Post, Comment, post-writing: Post, post-manage: Post, AdminLog, post-search: 검색 조건, post-sort: 정렬 조건).
 openapi: 3.1.0
 info:
   title: 커뮤니티 게시판 API - 게시글
