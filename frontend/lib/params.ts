@@ -36,12 +36,28 @@ export function parseQuery(value: string | string[] | undefined): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-// listHref는 목록 주소다. 검색 중이면 field, q를 붙인다. page가 없으면 1페이지 주소다(post-search plan.md 3절 "페이지 이동 링크").
-export function listHref(search: Search, page?: number): string {
+// 정렬(post-sort data-model.md 정렬 조건.sort). 값은 계약의 PostSort다.
+export type PostSort = components["schemas"]["PostSort"];
+const postSorts: readonly PostSort[] = ["latest", "views", "comments"];
+
+// parseSort는 sort 쿼리를 읽는다. 세 값이 아니거나 여러 번 오면 latest다(post-sort plan.md 3절 "화면이 주소를 읽는 법").
+export function parseSort(value: string | string[] | undefined): PostSort {
+  return postSorts.find((sort) => sort === value) ?? "latest";
+}
+
+// ListState는 목록 주소의 검색 상태와 정렬이다. sort가 없으면 최신순이다.
+export type ListState = Search & { sort?: PostSort };
+
+// listHref는 목록 주소다. 검색 중이면 field, q를, 최신순이 아니면 sort를 붙인다. page가 없으면 1페이지 주소다
+// (post-search plan.md 3절 "페이지 이동 링크", post-sort plan.md 3절 "주소의 정렬").
+export function listHref(state: ListState, page?: number): string {
   const params = new URLSearchParams();
-  if (search.q !== "") {
-    params.set("field", search.field);
-    params.set("q", search.q);
+  if (state.q !== "") {
+    params.set("field", state.field);
+    params.set("q", state.q);
+  }
+  if (state.sort !== undefined && state.sort !== "latest") {
+    params.set("sort", state.sort);
   }
   if (page !== undefined) {
     params.set("page", String(page));

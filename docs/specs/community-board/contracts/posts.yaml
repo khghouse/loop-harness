@@ -1,4 +1,4 @@
-# 게시글 리소스. 필드 제약의 원본은 각 기능 폴더의 data-model.md다(post-reading: Post, Comment, post-writing: Post, post-manage: Post, AdminLog, post-search: 검색 조건).
+# 게시글 리소스. 필드 제약의 원본은 각 기능 폴더의 data-model.md다(post-reading: Post, Comment, post-writing: Post, post-manage: Post, AdminLog, post-search: 검색 조건, post-sort: 정렬 조건).
 openapi: 3.1.0
 info:
   title: 커뮤니티 게시판 API - 게시글
@@ -7,8 +7,9 @@ paths:
   /posts:
     get:
       operationId: listPosts
-      summary: 게시글 목록 (최신순, 한 페이지 20개). 검색어가 있으면 검색 결과
+      summary: 게시글 목록 (기본 최신순, 한 페이지 20개). 검색어가 있으면 검색 결과
       description: |
+        sort로 순서를 정한다. 검색 결과에도 같은 순서를 쓴다. 조회수나 댓글 수가 같으면 최신순이다(post-sort data-model.md 정렬 조건).
         삭제된 게시글은 빠진다. 마지막 페이지를 넘는 page는 빈 items를 준다.
         q의 앞뒤 공백을 지운 값이 비어 있지 않으면 field 조건으로 검색한 결과만 주고, totalPages도 검색 결과로 센다.
         검색은 q가 들어 있는 글을 찾고 영문 대소문자를 구분하지 않는다. q의 %, _, \는 일반 글자다(post-search data-model.md 검색 조건).
@@ -26,6 +27,12 @@ paths:
           description: 검색어
           schema:
             type: string
+        - name: sort
+          in: query
+          required: false
+          description: 정렬. latest는 최신순, views는 조회순, comments는 댓글순(삭제되지 않은 댓글 수)
+          schema:
+            $ref: "#/components/schemas/PostSort"
         - name: page
           in: query
           required: false
@@ -41,7 +48,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/PostPage"
         "400":
-          description: page가 1보다 작거나 정수가 아니거나, field가 all, title, author가 아니다
+          description: page가 1보다 작거나 정수가 아니거나, field가 all, title, author가 아니거나, sort가 latest, views, comments가 아니다
           content:
             application/json:
               schema:
@@ -259,6 +266,10 @@ components:
       type: string
       enum: [all, title, author]
       default: all
+    PostSort:
+      type: string
+      enum: [latest, views, comments]
+      default: latest
     PostPage:
       type: object
       required: [items, page, totalPages]

@@ -5,18 +5,18 @@ import { EmptyState } from "@/app/_components/empty-state";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema.gen";
 import { formatListDate } from "@/lib/format";
-import { listHref, parseField, parsePage, parseQuery, type Search } from "@/lib/params";
+import { type ListState, listHref, parseField, parsePage, parseQuery, parseSort, type Search } from "@/lib/params";
 
 import { CommentCount, CommentCountReset } from "./comment-count";
 import { Pagination } from "./pagination";
 import { SearchForm } from "./search-form";
+import { SortNav } from "./sort-nav";
 
 type PostSummary = components["schemas"]["PostSummary"];
 
 const thClass = "h-12 border-b border-line-strong bg-canvas px-3 text-sm font-bold text-ink-muted";
 const tdClass = "h-13 border-b border-line px-3 text-md whitespace-nowrap";
 
-// 정렬 자리는 다른 기능에서 채운다(post-search plan.md 1절).
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main className="mx-auto flex max-w-content flex-col gap-5 px-10 pt-8 pb-14">
@@ -25,11 +25,14 @@ export default function Home({ searchParams }: PageProps<"/">) {
       <Suspense>
         <SearchBar searchParams={searchParams} />
       </Suspense>
-      {/* 시안의 정렬 줄 오른쪽 자리다. 방문자는 proxy가 로그인 화면으로 보낸다(post-writing plan.md 3절 "글쓰기 버튼"). */}
-      <div className="flex justify-end">
+      <div className="flex items-center justify-between gap-4">
+        <Suspense>
+          <SortBar searchParams={searchParams} />
+        </Suspense>
+        {/* 정렬 줄 오른쪽이다. 방문자는 proxy가 로그인 화면으로 보낸다(post-writing plan.md 3절 "글쓰기 버튼"). */}
         <Link
           href="/posts/new"
-          className="inline-flex h-11 items-center justify-center gap-1.5 rounded-md border border-primary bg-primary px-5 text-md font-bold whitespace-nowrap text-surface no-underline hover:bg-primary-hover"
+          className="ml-auto inline-flex h-11 items-center justify-center gap-1.5 rounded-md border border-primary bg-primary px-5 text-md font-bold whitespace-nowrap text-surface no-underline hover:bg-primary-hover"
         >
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M4 20h4L19 9l-4-4L4 16v4z" />
@@ -48,19 +51,34 @@ export default function Home({ searchParams }: PageProps<"/">) {
 async function SearchBar({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const params = await searchParams;
   // 주소가 바뀌면 새로 그려 이전 입력이 남지 않게 한다.
-  return <SearchForm key={JSON.stringify(params)} field={parseField(params.field)} q={typeof params.q === "string" ? params.q : ""} />;
+  return (
+    <SearchForm
+      key={JSON.stringify(params)}
+      field={parseField(params.field)}
+      q={typeof params.q === "string" ? params.q : ""}
+      sort={parseSort(params.sort)}
+    />
+  );
+}
+
+// SortBar는 주소의 정렬을 정렬 줄에 보인다. 화면 상태와 관계없이 늘 보인다(post-sort plan.md 3절 "정렬 줄").
+async function SortBar({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
+  const params = await searchParams;
+  return <SortNav search={{ field: parseField(params.field), q: parseQuery(params.q) }} current={parseSort(params.sort)} />;
 }
 
 async function PostList({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const params = await searchParams;
   const page = parsePage(params.page);
   const search: Search = { field: parseField(params.field), q: parseQuery(params.q) };
+  const sort = parseSort(params.sort);
+  const state: ListState = { ...search, sort };
   const searching = search.q !== "";
   // 검색하지 않으면 field, q를 넘기지 않는다(post-search plan.md 3절 "화면이 주소를 읽는 법").
-  const query = searching ? { field: search.field, q: search.q, page } : { page };
+  const query = searching ? { field: search.field, q: search.q, sort, page } : { sort, page };
   const { data, error } = await api.GET("/posts", { params: { query } });
   if (error || !data) {
-    throw new Error(`GET /posts?page=${page} failed`);
+    throw new Error(`GET /posts?sort=${sort}&page=${page} failed`);
   }
   const { items, totalPages } = data;
 
@@ -78,7 +96,8 @@ async function PostList({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
           }
           title={`‘${search.q}’ 검색 결과가 없어요`}
           description={search.field === "all" ? undefined : "검색어를 바꾸거나 검색 조건을 ‘제목+내용’으로 넓혀 보세요."}
-          link={{ href: "/", label: "전체 목록 보기" }}
+          // 검색은 지우고 정렬은 이어 간다(post-sort plan.md 3절 "정렬 유지").
+          link={{ href: listHref({ field: "all", q: "", sort }), label: "전체 목록 보기" }}
         />
       </PostTable>
     );
@@ -117,13 +136,13 @@ async function PostList({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
             }
             title={`${page}페이지에는 게시글이 없어요`}
             description={`게시글은 ${totalPages}페이지까지 있어요. 첫 페이지부터 다시 둘러보세요.`}
-            link={{ href: listHref(search), label: "첫 페이지로" }}
+            link={{ href: listHref(state), label: "첫 페이지로" }}
           />
         </PostTable>
       ) : (
         <PostTable caption="게시글 목록" items={items} />
       )}
-      <Pagination page={page} totalPages={totalPages} search={search} />
+      <Pagination page={page} totalPages={totalPages} state={state} />
     </>
   );
 }

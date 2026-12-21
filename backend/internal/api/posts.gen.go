@@ -7,6 +7,27 @@ import (
 	"time"
 )
 
+// Defines values for PostSort.
+const (
+	PostSortComments PostSort = "comments"
+	PostSortLatest   PostSort = "latest"
+	PostSortViews    PostSort = "views"
+)
+
+// Valid indicates whether the value is a known member of the PostSort enum.
+func (e PostSort) Valid() bool {
+	switch e {
+	case PostSortComments:
+		return true
+	case PostSortLatest:
+		return true
+	case PostSortViews:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SearchField.
 const (
 	SearchFieldAll    SearchField = "all"
@@ -81,6 +102,9 @@ type PostPage struct {
 	TotalPages int `json:"totalPages"`
 }
 
+// PostSort defines model for PostSort.
+type PostSort string
+
 // PostSummary defines model for PostSummary.
 type PostSummary struct {
 	// AuthorNickname Member.nickname
@@ -111,8 +135,11 @@ type ListPostsParams struct {
 	Field *SearchField `form:"field,omitempty" json:"field,omitempty"`
 
 	// Q 검색어
-	Q    *string `form:"q,omitempty" json:"q,omitempty"`
-	Page *int    `form:"page,omitempty" json:"page,omitempty"`
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
+
+	// Sort 정렬. latest는 최신순, views는 조회순, comments는 댓글순(삭제되지 않은 댓글 수)
+	Sort *PostSort `form:"sort,omitempty" json:"sort,omitempty"`
+	Page *int      `form:"page,omitempty" json:"page,omitempty"`
 }
 
 // CreatePostParams defines parameters for CreatePost.
