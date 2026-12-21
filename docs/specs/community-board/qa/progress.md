@@ -38,3 +38,6 @@
 - 2026-12-18 [결정] 사용자 / 접근 가능한 이름 중복(`cacheComponents: true`로 숨겨진 이전 화면의 `id`, `label for` 중복)은 이번에 고치지 않고 후속 일로 남김 / follow-ups.md
 - 2026-12-18 [상태 변경] P2 통합 검증 완료. 판정 통과(650c19a), 질문 1건은 후속 일로 남김. 역할 표 "종료" / QA
 - 2026-12-22 [상태 변경] P3 통합 검증 시작. 묶음 `p3`(CB-US-10, CB-US-11: post-search, post-sort 모두 완료, 역할 표 "종료"). 회귀에 P1, P2 기능의 수용 시나리오 케이스도 넣음. 검증 브랜치 `qa/p3`, worktree `.claude/worktrees/qa-p3`, 출발 커밋 `origin/main` b7d0f3c / QA
+- 2026-12-22 [상태 변경] draft PR https://github.com/khghouse/loop-harness/pull/35 / QA
+- 2026-12-22 [상태 변경] p3 1회차 검증 대상 `origin/main` b7d0f3c(post-sort 머지). main push CI run 50826572286 success(검증 명령 실행, 7m38s) 확인(`gh run list --branch main`) / QA
+- 2026-12-22 [상태 변경] p3 1회차 진행(b7d0f3c). 교차 흐름 QC-008~QC-010 통과 3, P3 기능 회귀 10건 통과 10(post-search 4, post-sort 6). P1, P2 기능 회귀는 이어서 실행 / QA
