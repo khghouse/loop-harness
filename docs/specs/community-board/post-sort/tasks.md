@@ -111,6 +111,6 @@
 - [X] docs ADR-0004: `scripts/check.sh`의 "생성 코드가 원본(계약, SQL)과 맞는지 확인" 단계가 통과합니다(다시 생성해도 변경 없음)
 - [X] docs ADR-0006: `oapi-codegen/runtime`을 import하는 파일이 `*.gen.go`뿐입니다(T011)
 - [X] docs ADR-0007: 애플리케이션 코드에서 SQL 문자열을 직접 실행하는 곳이 없습니다(T012)
-- [ ] 코드 리뷰의 발견 사항을 처리하고 progress.md에 남겼습니다
+- [X] 코드 리뷰의 발견 사항을 처리하고 progress.md에 남겼습니다
 - [ ] QA가 통과를 보고했습니다
 - [ ] 사용자가 완료를 확인했습니다
