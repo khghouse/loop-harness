@@ -1,4 +1,5 @@
 @AGENTS.md
+@docs/commands.md
 
 # Compact instructions
 
