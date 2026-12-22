@@ -62,8 +62,8 @@ confidence: medium
 
 | 저장소 | 담는 것 | 답 파일 |
 |---|---|---|
-| 하네스 템플릿(가칭 `loop-harness-template`) | 아래 "하네스" 층 | `.copier-answers.harness.yml` |
-| 스택 킷(가칭 `stack-go-next-pg`) | 아래 "스택" 층 | `.copier-answers.stack.yml` |
+| 하네스 템플릿(`loop-harness-template`) | 아래 "하네스" 층 | `.copier-answers.harness.yml` |
+| 스택 킷(`go-nextjs-template`) | 아래 "스택" 층 | `.copier-answers.stack.yml` |
 | 이 저장소 | 두 템플릿을 적용한 샘플 프로젝트(커뮤니티 게시판) | 위 두 파일 |
 
 - **하네스를 고치는 곳:** 하네스 템플릿 저장소에서 PR로 고치고 태그를 답니다. 이 저장소는 `copier update --answers-file .copier-answers.harness.yml`로 받는 PR을 엽니다. ADR-0019의 "하네스 변경도 `harness/<주제>` 브랜치와 PR"은 템플릿 저장소의 규칙이 됩니다.
