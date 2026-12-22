@@ -57,7 +57,7 @@
 - [Claude Code agent teams](https://code.claude.com/docs/en/agent-teams): 리드 세션과 팀원 세션, 세션 간 메시지
 - [Claude Code subagents](https://code.claude.com/docs/en/sub-agents): 읽기 전용 리뷰어
 - [Cursor, Scaling agents](https://cursor.com/blog/scaling-agents): 모든 것을 중계하는 역할은 병목이 됩니다
-- 카카오페이 「AI Agent, 넌 누구냐 2」: 역할 수를 줄인 사례 (`reports/` 조사 보고서 참고)
+- 카카오페이 「AI Agent, 넌 누구냐 2」: 역할 수를 줄인 사례 (하네스 템플릿 저장소의 `reports/` 조사 보고서 참고)
 - [Claude Code, Manage costs effectively](https://code.claude.com/docs/en/costs): `/compact`와 압축 지시, 긴 출력 줄이기, 세션 간 메시지와 캐시 만료가 전체 컨텍스트를 다시 처리하게 함
 - [Anthropic, Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents): 압축, 필요할 때 찾아 읽기(just-in-time)
 - 이 하네스의 판단: 압축 임계치 60%와 확인 시점(커밋 직후)

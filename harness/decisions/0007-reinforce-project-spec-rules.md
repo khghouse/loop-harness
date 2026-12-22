@@ -76,5 +76,5 @@ ADR-0004, ADR-0005로 정한 프로젝트 스펙 규칙이 실제로 동작하�
 - 근거 레퍼런스:
   - [Mitchell Hashimoto, My AI Adoption Journey](https://mitchellh.com/writing/my-ai-adoption-journey): 지시 파일의 각 줄은 과거 에이전트의 실수에서 나옵니다
   - [Anthropic, Harness design for long-running apps](https://www.anthropic.com/engineering/harness-design-long-running-apps): 하네스 구성요소는 모델이 혼자 못하는 것에 대한 가정이며, 모델이 바뀌면 하나씩 빼 보며 확인합니다
-  - 카카오페이 「AI Agent, 넌 누구냐 2」: 지표 없이는 하네스가 커지기만 합니다 (`reports/` 조사 보고서 참고)
+  - 카카오페이 「AI Agent, 넌 누구냐 2」: 지표 없이는 하네스가 커지기만 합니다 (하네스 템플릿 저장소의 `reports/` 조사 보고서 참고)
 - 관련: ADR-0002, ADR-0004, ADR-0005, 가이드 `harness/specs/project/README.md`

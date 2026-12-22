@@ -58,6 +58,6 @@ confidence: medium
   - [Codex AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md): 32 KiB 상한
   - [agentskills.io](https://agentskills.io/specification): 스킬 형식
   - [Codex skills](https://learn.chatgpt.com/docs/build-skills), [Gemini CLI skills](https://geminicli.com/docs/cli/skills/), [GitHub Copilot skills](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills): `.agents/skills` 지원
-  - `reports/에이전트 루프 하네스 업계 표준.md`: 표준 스택 장
+  - 하네스 템플릿 저장소의 `reports/에이전트 루프 하네스 업계 표준.md`: 표준 스택 장
 - 확인하지 못한 것: Cursor의 `.agents/skills` 지원
 - 관련: ADR-0003
