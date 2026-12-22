@@ -72,7 +72,8 @@
   - 빈 계약 `docs/specs/<slug>/contracts/openapi.yaml`은 킷이 만듭니다. 없으면 코드 생성이 실패해 `scripts/check.sh`가 통과하지 않습니다. 이미 있으면 덮어쓰지 않습니다.
   - 통합 방식은 질문으로 두지 않았습니다. PR 방식을 쓰지 않는 프로젝트는 루트 `AGENTS.md`의 선언 줄을 지웁니다.
   - 킷 도구의 버전이 낡는 문제는 아직 정하지 않았습니다.
-  - 남은 순서: GitHub 저장소 만들기(사용자)와 push, 킷 CI 확인, 두 저장소에 v1 태그, 이 저장소를 템플릿 적용 상태로 바꾸기. 이 파일과 `research_notes/`, `reports/`는 마지막 단계에서 하네스 템플릿 저장소로 옮깁니다.
+  - 두 저장소를 공개 저장소로 GitHub에 올렸습니다(2026-12-23, `loop-harness-template` `4a3c54a`, `go-nextjs-template` `d5ec80a`). 킷 CI가 통과했습니다(khghouse/go-nextjs-template run 51192120786, 두 템플릿을 함께 적용하고 `scripts/check.sh` 실행). GitHub 주소로 적용해도 두 템플릿이 만드는 파일은 겹치지 않았습니다. `language=english`는 응답 언어 설정, 문서 언어 규칙, 커밋 제목 규칙만 바꾸고 가이드는 한국어 그대로입니다.
+  - 남은 순서: 두 저장소에 v1 태그, 이 저장소를 템플릿 적용 상태로 바꾸기. 이 파일과 `research_notes/`, `reports/`는 마지막 단계에서 하네스 템플릿 저장소로 옮깁니다.
 - 루트 `README.md` 갱신: 시작한 이유, 준비와 기능 사이클과 통합 검증 흐름(mermaid), 지금까지의 기능, 샘플 프로젝트 빌드와 실행 방법으로 다시 썼습니다(2026-12-16, 사용자 요청). 기능이 끝날 때마다 "지금까지" 표를 고칩니다.
 - 조사 자료 이동: `reports/`, `research_notes/`를 `docs/references/research/`로 옮깁니다(ADR-0004).
 - "레퍼런스 우선" 원칙을 AGENTS.md에 넣을지 정합니다.
