@@ -2,7 +2,13 @@
 
 AI 코딩 에이전트가 기획서에서 출발해 동작하는 기능까지 만들게 하는 작업 틀(하네스)입니다. 어떤 에이전트(Claude Code, Codex, Gemini CLI 등)를 쓰든 같은 규칙과 같은 절차로 일하도록, 규칙과 기록을 모두 이 저장소 안에 둡니다.
 
-샘플 프로젝트 "커뮤니티 게시판"을 실제로 만들어 가며 하네스를 다듬고 있습니다.
+샘플 프로젝트 "커뮤니티 게시판"을 실제로 만들어 가며 하네스를 다듬었습니다. 다듬은 하네스와 기술 스택의 뼈대는 [Copier](https://copier.readthedocs.io/) 템플릿으로 떼어 냈고, 이 저장소는 두 템플릿을 적용한 예입니다.
+
+| 저장소 | 담는 것 |
+|---|---|
+| [loop-harness-template](https://github.com/khghouse/loop-harness-template) | 하네스. 기술 스택과 상관없이 씁니다 |
+| [go-nextjs-template](https://github.com/khghouse/go-nextjs-template) | Go, Next.js, PostgreSQL 프로젝트의 뼈대와 검증 명령 |
+| 이 저장소 | 두 템플릿을 적용한 샘플 프로젝트 |
 
 ## 왜 시작했나
 
@@ -89,12 +95,17 @@ flowchart TD
 | 2026-12-14 | `post-writing`(게시글 작성) 완료. PR 방식과 CI 도입 |
 | 2026-12-15 | P1 통합 검증 통과 |
 | 2026-12-16 | `comments`(댓글 작성, 열람, 삭제) 완료. P2 시작 |
+| 2026-12-17 | `post-manage`(게시글 수정과 삭제) 완료 |
+| 2026-12-18 | P2 통합 검증 통과 |
+| 2026-12-21 | `post-search`(게시글 검색), `post-sort`(게시글 정렬) 완료 |
+| 2026-12-22 | P3 통합 검증 통과. 스펙의 기능 11개 완료 |
+| 2026-12-23 | 하네스와 스택 뼈대를 템플릿 저장소 두 개로 떼어 내고, 이 저장소에 적용 |
 
-다음은 `post-manage`(게시글 수정과 삭제)입니다. 하네스 자체의 남은 일은 `harness/progress.md`에 있습니다.
+기능에서 미룬 일은 `docs/specs/community-board/follow-ups.md`에, 하네스의 진행 기록과 남은 일은 [loop-harness-template의 `progress.md`](https://github.com/khghouse/loop-harness-template/blob/main/progress.md)에 있습니다.
 
 ## 샘플 프로젝트 빌드와 실행
 
-샘플 프로젝트 "커뮤니티 게시판"은 Go 백엔드, Next.js 프론트엔드, PostgreSQL로 되어 있습니다. 기술 스택은 `docs/tech-stack.md`, 명령의 원본은 `AGENTS.md`의 "검증 명령"에 있습니다.
+샘플 프로젝트 "커뮤니티 게시판"은 Go 백엔드, Next.js 프론트엔드, PostgreSQL로 되어 있습니다. 기술 스택은 `docs/tech-stack.md`, 명령의 원본은 `docs/commands.md`에 있습니다.
 
 ### 필요한 것
 
@@ -155,18 +166,18 @@ scripts/check.sh
 
 저장소는 세 층으로 나뉩니다.
 
-| 층 | 위치 | 설명 | 다른 프로젝트로 옮길 때 |
+| 층 | 위치 | 설명 | 고치는 곳 |
 |---|---|---|---|
-| 진입 파일 | 루트, `.agents/`, `.claude/` | 에이전트 도구가 정해진 위치에서 읽는 파일 | 함께 복사 |
-| 하네스 | `harness/` | 규칙집과 서식: 작성 가이드, 템플릿, 하네스 자체의 결정 | 함께 복사 |
-| 프로젝트 산출물 | `docs/`, `backend/`, `frontend/` | 그 서식으로 만든 이 프로젝트의 문서와 코드 | 복사하지 않음 |
+| 하네스 | `harness/`, `.agents/`, `.claude/`, 루트 `AGENTS.md`와 `CLAUDE.md` | 규칙집과 서식, 에이전트 도구가 읽는 진입 파일 | loop-harness-template에서 고치고 `copier update`로 받음 |
+| 스택 | `compose.yaml`, `scripts/`, `.github/`, `backend/`와 `frontend/`의 설정, `docs/commands.md`, `docs/tech-stack.md` | 기술 스택의 뼈대와 명령 | 이 저장소. 다른 프로젝트에도 필요한 변경은 go-nextjs-template에도 넣음 |
+| 프로젝트 | `docs/`의 나머지, `backend/`와 `frontend/`의 기능 코드 | 이 프로젝트의 문서와 코드 | 이 저장소 |
 
 `harness/`는 회사의 업무 매뉴얼과 서식 모음이고, `docs/`는 그 서식으로 쓴 이 프로젝트의 문서철입니다.
 
 ```
 loop-harness/
-├── AGENTS.md                     # 에이전트 지시의 원본. 각 가이드로 안내하고 검증, 실행 명령을 둡니다
-├── CLAUDE.md                     # "@AGENTS.md". Claude Code용 연결
+├── AGENTS.md                     # 에이전트 지시의 원본. 각 가이드와 명령 문서로 안내합니다
+├── CLAUDE.md                     # Claude Code용 연결. AGENTS.md와 docs/commands.md를 불러옵니다
 ├── .agents/skills/               # 스킬(진입 명령): project-spec, feature-spec, role-pm, role-dev, role-qa
 ├── .claude/
 │   ├── skills -> ../.agents/skills   # 심볼릭 링크. Claude Code가 같은 스킬을 읽습니다
@@ -174,7 +185,6 @@ loop-harness/
 ├── .github/workflows/check.yml   # CI. PR과 main push에서 scripts/check.sh 실행
 │
 ├── harness/                      # ── 하네스: 규칙집과 서식 ──
-│   ├── progress.md               # 하네스 설계 작업의 진행 기록
 │   ├── decisions/                # 하네스 자체의 결정 기록(ADR)과 ADR 서식
 │   ├── specs/                    # 프로젝트 스펙, 기능 명세, 세팅의 가이드와 서식
 │   ├── tech-stack/               # 기술 스택 문서의 가이드와 서식
@@ -193,15 +203,14 @@ loop-harness/
 │   │   ├── qa/                   #   통합 검증 기록
 │   │   └── <feature>/            #   기능 명세와 진행 기록(post-reading, comments 등)
 │   ├── decisions/                # 프로젝트의 기술 결정(ADR)
+│   ├── commands.md               # 검증, 실행, QA 명령의 원본
 │   ├── architecture.md           # 저장소 구조와 불변 조건
 │   └── tech-stack.md             # 현재 기술 스택
 │
 ├── backend/, frontend/           # 샘플 프로젝트 코드. 컨벤션은 각 폴더의 AGENTS.md
 ├── scripts/check.sh              # 전체 검증 명령
 ├── compose.yaml                  # 로컬 PostgreSQL
-│
-├── reports/                      # 하네스 설계를 위한 업계 조사 보고서
-└── research_notes/               # 조사 보고서의 원자료
+└── .copier-answers.*.yml         # 적용한 템플릿의 버전과 답. 직접 고치지 않습니다
 ```
 
 ### 알아 둘 규칙
@@ -209,17 +218,38 @@ loop-harness/
 - **원본은 한 곳에만 둡니다.** 요구사항은 프로젝트 스펙, 필드 제약은 `data-model.md`, 기술 결정은 ADR, API 계약은 `contracts/`에만 있습니다. 다른 문서는 ID나 경로로 가리킵니다.
 - **스킬은 진입점일 뿐입니다.** 규칙은 `harness/`의 가이드에 있고, 스킬은 그 가이드로 안내만 합니다.
 - **결정은 덧붙이기만 합니다.** 수락한 ADR은 고치지 않고 새 ADR로 대체합니다. `progress.md`의 로그도 덧붙이기만 합니다.
-- **하네스에는 프로젝트의 값을 쓰지 않습니다.** 포트, DB 이름 같은 값과 실행 명령은 루트 `AGENTS.md`에 둡니다(harness ADR-0027).
+- **하네스에는 프로젝트의 값을 쓰지 않습니다.** 포트, DB 이름 같은 값과 실행 명령은 `docs/commands.md`에 둡니다(harness ADR-0027, ADR-0030).
 
 ## 다른 프로젝트에 적용하기
 
-1. `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`, `harness/`를 프로젝트 루트에 복사합니다. `docs/`와 샘플 코드는 복사하지 않습니다.
-2. `AGENTS.md`에서 샘플 프로젝트의 검증 명령과 QA 실행 절을 지우고, 세팅 때 그 프로젝트의 것으로 채웁니다.
-3. `harness/progress.md`를 비웁니다.
-4. 기획서를 `docs/references/product/<YYYY-MM-DD>-<이름>.pdf`로 넣고 첫 명령을 실행합니다.
+Copier 9.19.1 이상이 필요합니다(`brew install copier`).
 
-```text
-/project-spec docs/references/product/<기획서>.pdf
+1. 새 프로젝트의 저장소 루트에서 하네스를 적용합니다.
+
+   ```bash
+   copier copy https://github.com/khghouse/loop-harness-template .
+   ```
+
+2. 기획서를 `docs/references/product/<YYYY-MM-DD>-<이름>.pdf`로 넣고 첫 명령을 실행합니다.
+
+   ```text
+   /project-spec docs/references/product/<기획서>.pdf
+   ```
+
+3. 기술 스택을 Go, Next.js, PostgreSQL로 정했으면 세팅할 때 스택 뼈대를 적용합니다. 다른 스택이면 `harness/specs/setup/README.md`에 따라 직접 세팅하고 `docs/commands.md`를 씁니다.
+
+   ```bash
+   copier copy https://github.com/khghouse/go-nextjs-template .
+   ```
+
+템플릿의 개선은 변경을 모두 커밋한 뒤 받습니다.
+
+```bash
+copier update --answers-file .copier-answers.harness.yml
+```
+
+```bash
+copier update --answers-file .copier-answers.stack.yml
 ```
 
 `.claude/skills`는 심볼릭 링크라 Windows에서는 깨질 수 있습니다.

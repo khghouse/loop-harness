@@ -1,0 +1,16 @@
+# Copier가 관리합니다. 직접 고치지 않습니다.
+_commit: v1.0.0
+_src_path: https://github.com/khghouse/go-nextjs-template
+db_name: community_board
+db_port: 5432
+db_user: community_board
+dev_api_port: 8080
+dev_web_port: 3000
+e2e_api_port: 18080
+e2e_web_port: 13000
+integration_qa_api_port: 8280
+integration_qa_web_port: 3200
+project_slug: community-board
+qa_api_port: 8180
+qa_web_port: 3100
+

@@ -28,7 +28,7 @@
 ### 담지 않는 것
 
 - 선택 이유와 버린 대안: ADR에 쓰고, 이 문서에서는 링크만 합니다.
-- 빌드, 테스트, 검증 명령: AGENTS.md에 씁니다. 모든 에이전트가 매번 읽는 곳이므로 같은 명령을 두 곳에 쓰지 않습니다.
+- 빌드, 테스트, 검증 명령: `docs/commands.md`에 씁니다. 루트 `CLAUDE.md`가 불러오고 루트 `AGENTS.md`가 가리키므로 같은 명령을 두 곳에 쓰지 않습니다.
 - 아키텍처: `docs/architecture.md`(`harness/architecture/README.md`)에 씁니다. 파일 배치는 에이전트가 저장소를 직접 읽습니다.
 - 비밀번호, API 키 등 민감 정보
 
@@ -41,6 +41,7 @@
 ### 근거
 
 - 모든 행의 근거 열에 그 기술을 정한 ADR을 링크합니다. 예: `docs ADR-0001`
+- 스택 킷이 만든 문서는 근거 열에 킷이 적은 이유를 그대로 둡니다. 킷을 고른 결정은 프로젝트의 기술 스택 ADR에 있습니다. 프로젝트에서 더하거나 바꾼 행만 ADR을 링크합니다.
 - ADR이 없는 기술은 이 문서에 넣지 않습니다. 먼저 ADR을 씁니다.
 
 ## 갱신 절차
@@ -52,7 +53,7 @@
 
 ## 완료 전 점검
 
-- [ ] 모든 행에 근거 ADR이 있고, 그 ADR의 상태가 `accepted`입니다.
+- [ ] 모든 행에 근거(ADR 또는 스택 킷의 이유)가 있고, 링크한 ADR의 상태가 `accepted`입니다.
 - [ ] 버전이 의존성 파일과 메이저, 마이너 수준에서 일치합니다.
 - [ ] 명령, 선택 이유, 아키텍처 설명, 민감 정보가 들어 있지 않습니다.
 
@@ -62,4 +63,4 @@
 - [arc42 4장](https://docs.arc42.org/section-4/): 기술 결정을 짧은 표로 요약하고 상세 내용으로 링크
 - [GitHub Copilot 저장소 지침](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions): 언어, 프레임워크, 런타임과 도구의 버전
 - [agents.md](https://agents.md), [Claude Code best practices](https://code.claude.com/docs/en/best-practices): 명령은 지시 파일에. 아키텍처와 파일 배치는 지시 파일에 쓰지 않음
-- 이 하네스의 판단: 버전은 메이저와 마이너까지만, 명령은 AGENTS.md에만, ADR 없는 기술은 넣지 않음
+- 이 하네스의 판단: 버전은 메이저와 마이너까지만, 명령은 `docs/commands.md`에만, ADR 없는 기술은 넣지 않음
