@@ -26,6 +26,41 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  {
+    // API는 lib/api/client.ts로만 부른다. 직접 부르면 계약에서 생성한 타입 검사를 건너뛴다.
+    files: ["**/*.{ts,tsx}"],
+    ignores: ["lib/api/client.ts"],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        {
+          globals: [{ name: "fetch", message: "lib/api/client.ts의 api나 browserApi를 씁니다." }],
+          checkGlobalObject: true,
+        },
+      ],
+      "no-restricted-imports": [
+        "error",
+        { name: "openapi-fetch", message: "lib/api/client.ts의 api나 browserApi를 씁니다." },
+      ],
+    },
+  },
+  {
+    // 컴포넌트는 named export. default export는 Next.js가 요구하는 라우팅 파일에서만 쓴다.
+    files: ["{app,lib}/**/*.{ts,tsx}"],
+    ignores: [
+      "app/**/{page,layout,template,default,loading,error,global-error,not-found,forbidden,unauthorized}.tsx",
+      "app/**/{icon,apple-icon,opengraph-image,twitter-image,sitemap,robots,manifest}.{ts,tsx}",
+    ],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "ExportDefaultDeclaration, ExportSpecifier[exported.name='default']",
+          message: "named export를 씁니다. default export는 라우팅 파일에서만 씁니다.",
+        },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

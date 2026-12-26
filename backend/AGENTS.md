@@ -24,11 +24,11 @@
 
 ## 테스트
 
-- 기준: [Go Test Comments](https://go.dev/wiki/TestComments). 단언 라이브러리를 쓰지 않습니다.
+- 기준: [Go Test Comments](https://go.dev/wiki/TestComments).
 - 이름은 `Test<대상>_<상황>`.
 - 핸들러 테스트는 생성된 핸들러에 `httptest`로 실제 HTTP 요청을 보내고, 실제 테스트 DB를 씁니다(docs ADR-0005).
 - 데이터는 `internal/testdb` 도우미로 테스트마다 비우고 넣습니다.
-- 테스트 DB를 함께 쓰므로 `t.Parallel`을 쓰지 않습니다. DB를 쓰는 패키지가 둘 이상이 되면 `scripts/check.sh`의 `go test`를 `-p 1`로 바꿉니다.
+- 테스트 DB를 함께 쓰므로, DB를 쓰는 패키지가 둘 이상이 되면 `scripts/check.sh`의 `go test`를 `-p 1`로 바꿉니다.
 - 실패 메시지는 `ListPosts(page=3) = %v, want %v` 형식. 준비 단계가 실패할 때만 `t.Fatal`을 쓰고, 도우미에는 `t.Helper`를 붙입니다.
 - 오류 응답은 상태 코드와 `Error` JSON이 있는지만 봅니다. 메시지 문자열은 비교하지 않습니다.
 - 표 기반 테스트는 같은 로직의 경우들에만 씁니다.

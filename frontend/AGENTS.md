@@ -25,11 +25,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - Server Component를 기본으로 합니다. `'use client'`는 상태, 이벤트, 브라우저 API가 필요한 가장 작은 컴포넌트에만 붙입니다.
 - 데이터는 Server Component(`page.tsx`)에서 가져와 props로 넘깁니다. Client Component에서는 데이터를 가져오지 않습니다.
-- API는 `lib/api/client.ts`로만 부르고 생성 타입을 씁니다.
 - 스타일은 Tailwind 클래스와 `app/globals.css`의 `@theme` 토큰만 씁니다. 시안 값이 토큰에 없으면 `@theme`에 토큰을 더합니다.
 - 화면은 디자인 시안(`docs/references/design/<project>/`)을 따릅니다. 문구는 시안과 `plan.md`의 것을 그대로 씁니다.
 - 시안의 `label`, `aria-*` 속성을 빼지 않습니다.
-- 파일명은 kebab-case. 컴포넌트는 named export, 라우팅 파일은 Next.js 규칙대로 default export.
+- 파일명은 kebab-case.
 
 ## 테스트
 
