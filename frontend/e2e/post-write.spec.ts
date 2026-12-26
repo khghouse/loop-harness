@@ -2,6 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { logIn } from "./auth";
 import { deleteSessions, insertMember, memberPassword, postCount, resetDb, seedPosts, viewCount } from "./db";
+import { waitForQuiet } from "./quiet";
 
 const email = "minji@example.com";
 const nickname = "푸른고래";
@@ -60,8 +61,7 @@ test("등록하면 새 글의 상세로 이동하고 목록 맨 위에 보인다
   await expect(article.getByText("첫 줄")).toHaveText(/^첫 줄\n둘째 줄$/, { useInnerText: true });
   await expect(article).toContainText("조회 1");
   // 상세를 한 번만 불러 조회수가 1이다(plan.md 3절 "등록 성공").
-  // eslint-disable-next-line playwright/no-networkidle -- 두 번째 요청이 "없음"을 보려면 남은 요청이 끝나기를 기다려야 한다. 기다릴 화면 변화가 없다.
-  await page.waitForLoadState("networkidle");
+  await waitForQuiet(page);
   expect(viewCount(4)).toBe(1);
 
   // replace 이동이라 뒤로 가면 작성 화면이 아니라 목록이다. 새로고침 없이 돌아간 목록에도 새 글이 맨 위에 있다(QC-003).
@@ -88,8 +88,7 @@ test("등록한 뒤 머리글로 연 목록에 새 글이 바로 보인다", asy
   await expect(page).toHaveURL(/:\d+\/$/);
   // 이전 목록이 잠깐 보였다가 바뀌지 않고 바로 새 글이 보인다(QC-003).
   await expect(page.getByRole("row").nth(1).getByRole("link")).toHaveText("첫 글", { timeout: 1000 });
-  // eslint-disable-next-line playwright/no-networkidle -- 목록이 상세를 다시 부르지 않음(조회수 그대로)을 보려면 남은 요청이 끝나기를 기다려야 한다. 기다릴 화면 변화가 없다.
-  await page.waitForLoadState("networkidle");
+  await waitForQuiet(page);
   expect(viewCount(1)).toBe(1);
 });
 

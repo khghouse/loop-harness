@@ -17,6 +17,7 @@ import {
   sql,
   viewCount,
 } from "./db";
+import { waitForQuiet } from "./quiet";
 
 const aEmail = "a@example.com";
 const aNickname = "산책하는곰";
@@ -98,17 +99,11 @@ async function openEditAsA(page: Page, id: number, title = aTitle) {
   await clickEdit(page, id);
 }
 
-// 남은 요청이 끝나기를 기다린다. 두 번째 요청이 "없음"을 보려면 기다릴 화면 변화가 없다.
-async function settle(page: Page) {
-  // eslint-disable-next-line playwright/no-networkidle -- 위 이유
-  await page.waitForLoadState("networkidle");
-}
-
 test("작성자가 수정을 누르면 기존 제목과 내용이 채워진 수정 화면이 열린다", async ({ page }) => {
   const { aPost } = seedManage();
   await logIn(page, aEmail, aNickname);
   await openPost(page, aTitle);
-  await settle(page);
+  await waitForQuiet(page);
   const views = viewCount(aPost);
   expect(views).toBe(1);
 
@@ -120,14 +115,14 @@ test("작성자가 수정을 누르면 기존 제목과 내용이 채워진 수�
   await expect(page.getByText(`${aBody.length} / 5,000`, { exact: true })).toBeVisible();
   await expect(page.getByText(titleMax)).toBeHidden();
   // 수정 화면을 여는 것은 상세 진입이 아니다(plan.md 3절 "수정용 읽기를 따로 두는 이유").
-  await settle(page);
+  await waitForQuiet(page);
   expect(viewCount(aPost)).toBe(views);
 });
 
 test("수정해 저장하면 상세에 바뀐 내용과 수정됨이 보인다", async ({ page }) => {
   const { aPost } = seedManage();
   await openEditAsA(page, aPost);
-  await settle(page);
+  await waitForQuiet(page);
   const views = viewCount(aPost);
 
   await titleInput(page).fill("북한산 둘레길 다시 쓴 후기");
@@ -142,7 +137,7 @@ test("수정해 저장하면 상세에 바뀐 내용과 수정됨이 보인다",
   await expect(article(page).getByText(updated, { exact: true }).last()).toBeVisible();
   // 저장 뒤 상세 이동은 상세 진입이라 한 번만 오른다(plan.md 3절 "저장 성공").
   await expect(article(page)).toContainText(`조회 ${views + 1}`);
-  await settle(page);
+  await waitForQuiet(page);
   expect(viewCount(aPost)).toBe(views + 1);
 
   // 뒤로 가면 수정 화면도, 수정 전 내용도 보이지 않고 조회수는 그대로다(CB-D-015).
@@ -153,7 +148,7 @@ test("수정해 저장하면 상세에 바뀐 내용과 수정됨이 보인다",
   await expect(titleInput(page).filter({ visible: true })).toHaveCount(0);
   await expect(page.getByText(aTitle, { exact: true }).filter({ visible: true })).toHaveCount(0);
   await expect(page.getByText("첫 줄", { exact: true }).filter({ visible: true })).toHaveCount(0);
-  await settle(page);
+  await waitForQuiet(page);
   expect(viewCount(aPost)).toBe(views + 1);
 
   await page.goto("/");
@@ -182,11 +177,11 @@ test("수정 화면을 주소로 연 뒤 저장하고 다시 수정을 누르면
   await page.goto(`/posts/${aPost}/edit`);
   // 하이드레이션 중에 입력하면 React가 onChange 없이 제어 입력값을 처음 값으로 되돌려 처음 제목이 저장된다.
   // 하이드레이션이 끝났음을 알릴 화면 변화가 없어 남은 요청(스크립트)이 끝나기를 기다린다.
-  await settle(page);
+  await waitForQuiet(page);
   await titleInput(page).fill("  저장값1  ");
   await saveButton(page).click();
   await expect(article(page).getByRole("heading", { level: 1, name: "저장값1" })).toBeVisible();
-  await settle(page);
+  await waitForQuiet(page);
 
   // Next.js가 숨겨 둔 수정 화면이 저장 전 값을 들고 있으면, 다시 열 때 잠깐 그 값이 보이고 그사이 입력이 덮인다(QA-D2).
   // 상세에서 제목 칸은 숨긴 수정 화면의 것뿐이다.
@@ -416,7 +411,7 @@ test("삭제를 확정하면 글과 댓글이 목록과 상세에서 바로 보�
   await openPost(page, noCommentTitle);
   await page.getByRole("link", { name: "목록으로" }).click();
   await openPost(page, aTitle);
-  await settle(page);
+  await waitForQuiet(page);
   expect(viewCount(noCommentPost)).toBe(1);
 
   await deleteButton(page).click();
@@ -430,7 +425,7 @@ test("삭제를 확정하면 글과 댓글이 목록과 상세에서 바로 보�
   await expect(page).toHaveURL(listPath());
   await expect(page.getByRole("link", { name: noCommentTitle }).filter({ visible: true })).toBeVisible();
   await expect(page.getByRole("link", { name: aTitle }).filter({ visible: true })).toHaveCount(0);
-  await settle(page);
+  await waitForQuiet(page);
   expect(viewCount(noCommentPost)).toBe(1);
   expect(viewCount(bPost)).toBe(0);
 
