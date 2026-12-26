@@ -11,6 +11,7 @@ describe("safeNextPath", () => {
     ["없음", undefined],
     ["빈 문자열", ""],
     ["다른 사이트(//)", "//example.com"],
+    ["사이트 이름이 빈 //", "//"],
     ["역슬래시", "/\\example.com"],
     ["절대 URL", "https://example.com"],
     ["로그인 화면", "/login"],
