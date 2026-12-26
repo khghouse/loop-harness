@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { expireLock, insertMember, memberPassword, resetDb, seedPosts, viewCount } from "./db";
+import { waitForQuiet } from "./quiet";
 
 const email = "minji@example.com";
 const nickname = "푸른고래";
@@ -37,8 +38,7 @@ test("로그인하면 보던 상세 화면으로 돌아간다", async ({ page })
   await expect(page).toHaveURL(/\/posts\/1$/);
   await expectLoggedIn(page);
   // 돌아온 것은 새 진입이라 조회수가 1만 오른다(plan.md 3절 "상세로 돌아갈 때의 조회수", QC-013).
-  // eslint-disable-next-line playwright/no-networkidle -- 두 번째 요청이 "없음"을 보려면 남은 요청이 끝나기를 기다려야 한다. 기다릴 화면 변화가 없다.
-  await page.waitForLoadState("networkidle");
+  await waitForQuiet(page);
   expect(viewCount(1)).toBe(3);
 });
 

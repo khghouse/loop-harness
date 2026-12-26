@@ -16,6 +16,7 @@ import {
   sql,
   viewCount,
 } from "./db";
+import { waitForQuiet } from "./quiet";
 
 const email = "minji@example.com";
 const nickname = "푸른고래";
@@ -76,8 +77,7 @@ test("댓글을 등록하면 목록 맨 아래에 보이고 댓글 수가 1 는�
   await expect(commentSection(page).getByText("0 / 500")).toBeVisible();
   // 상세를 다시 부르지 않아 조회수가 그대로다(plan.md 3절 "응답에 댓글 전체").
   await expect(article).toContainText("조회 2");
-  // eslint-disable-next-line playwright/no-networkidle -- 두 번째 상세 요청이 "없음"을 보려면 남은 요청이 끝나기를 기다려야 한다.
-  await page.waitForLoadState("networkidle");
+  await waitForQuiet(page);
   expect(viewCount(1)).toBe(2);
   // 자기 댓글에만 삭제 버튼이 있다.
   const deleteButtons = commentSection(page).getByRole("button", { name: /님의 댓글 삭제$/ });
@@ -98,8 +98,7 @@ test("댓글을 등록하면 목록 맨 아래에 보이고 댓글 수가 1 는�
   await page.goBack();
   await expect(page).toHaveURL(/:\d+\/$/);
   await expect(listRow(page, "게시글 1")).toContainText("[3]");
-  // eslint-disable-next-line playwright/no-networkidle -- 상세 요청이 "없음"을 보려면 남은 요청이 끝나기를 기다려야 한다.
-  await page.waitForLoadState("networkidle");
+  await waitForQuiet(page);
   expect(viewCount(1)).toBe(2);
 });
 
@@ -124,8 +123,7 @@ test("등록한 상세에서 바로 뒤로 가도 목록의 댓글 수가 바뀌
   await expect(page).toHaveURL(/\/posts\/1$/);
   await expect(commentHeading(page, 2)).toBeVisible();
   await expect(page.getByRole("article")).toContainText("조회 2");
-  // eslint-disable-next-line playwright/no-networkidle -- 상세 요청이 "없음"을 보려면 남은 요청이 끝나기를 기다려야 한다.
-  await page.waitForLoadState("networkidle");
+  await waitForQuiet(page);
   expect(viewCount(1)).toBe(2);
 
   // 머리글로 새로 연 목록은 서버 값이다.
@@ -242,8 +240,7 @@ async function expectVisitorAndNoExtraView(page: Page, postId: number, views: nu
   await expect(page.getByRole("banner").getByRole("link", { name: "로그인" })).toBeVisible();
   await page.goBack();
   await expect(page).not.toHaveURL(/\/login/);
-  // eslint-disable-next-line playwright/no-networkidle -- 상세 요청이 "없음"을 보려면 남은 요청이 끝나기를 기다려야 한다.
-  await page.waitForLoadState("networkidle");
+  await waitForQuiet(page);
   expect(viewCount(postId)).toBe(views);
 }
 
@@ -352,8 +349,7 @@ test("자기 댓글을 삭제하고 확인하면 사라지고 댓글 수가 1 �
   await expect(article).toContainText("조회 1");
   expect(commentDeleted(ids.a)).toBe(true);
   expect(adminLogs()).toEqual([]);
-  // eslint-disable-next-line playwright/no-networkidle -- 상세 요청이 "없음"을 보려면 남은 요청이 끝나기를 기다려야 한다.
-  await page.waitForLoadState("networkidle");
+  await waitForQuiet(page);
   expect(viewCount(1)).toBe(1);
 
   await page.getByRole("link", { name: "목록으로" }).click();
