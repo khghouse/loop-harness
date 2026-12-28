@@ -182,7 +182,7 @@ loop-harness/
 ├── .claude/
 │   ├── skills -> ../.agents/skills   # 심볼릭 링크. Claude Code가 같은 스킬을 읽습니다
 │   └── agents/                   # 읽기 전용 리뷰어: feature-spec-reviewer, code-reviewer
-├── .github/workflows/check.yml   # CI. PR과 main push에서 scripts/check.sh 실행
+├── .github/workflows/            # CI. check.yml은 전체 검증, dependencies.yml은 의존성 취약점 검사
 │
 ├── harness/                      # ── 하네스: 규칙집과 서식 ──
 │   ├── decisions/                # 하네스 자체의 결정 기록(ADR)과 ADR 서식
@@ -208,7 +208,7 @@ loop-harness/
 │   └── tech-stack.md             # 현재 기술 스택
 │
 ├── backend/, frontend/           # 샘플 프로젝트 코드. 컨벤션은 각 폴더의 AGENTS.md
-├── scripts/check.sh              # 전체 검증 명령
+├── scripts/                      # check.sh는 전체 검증, check-deps.sh는 의존성 취약점 검사
 ├── compose.yaml                  # 로컬 PostgreSQL
 └── .copier-answers.*.yml         # 적용한 템플릿의 버전과 답. 직접 고치지 않습니다
 ```

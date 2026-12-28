@@ -132,7 +132,7 @@ func VerifyPassword(hash, password string) bool {
 	if err != nil || len(want) == 0 {
 		return false
 	}
-	got := argon2.IDKey([]byte(password), salt, time, memory, threads, uint32(len(want)))
+	got := argon2.IDKey([]byte(password), salt, time, memory, threads, uint32(len(want))) //nolint:gosec // DB에 저장한 해시의 길이라 uint32를 넘지 않는다.
 	return subtle.ConstantTimeCompare(got, want) == 1
 }
 

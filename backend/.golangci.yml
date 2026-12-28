@@ -1,4 +1,4 @@
-# golangci-lint v2 설정 (docs ADR-0005). 기본 린터 묶음(standard)에 gofmt 검사와 이 프로젝트의 테스트 규칙(depguard, forbidigo)을 더한다.
+# golangci-lint v2 설정 (docs ADR-0005). 기본 린터 묶음(standard)에 gofmt 검사, 이 프로젝트의 테스트 규칙(depguard, forbidigo), 보안 검사(gosec, docs ADR-0011)를 더한다.
 # 생성 코드(*.gen.go, sqlc 출력)는 v2 기본값(exclusions.generated: lax)으로 제외된다.
 version: "2"
 linters:
@@ -6,6 +6,8 @@ linters:
   enable:
     - depguard
     - forbidigo
+    - gosec
+    - nolintlint
   settings:
     depguard:
       rules:
@@ -26,6 +28,25 @@ linters:
         - pattern: ^testing\.T\.Parallel$
           pkg: ^testing$
           msg: 테스트 DB를 함께 쓰므로 t.Parallel을 쓰지 않습니다.
+        # gosec은 pgx로 이어 붙인 SQL을 잡지 못하므로, SQL을 직접 실행하는 것 자체를 막는다.
+        - pattern: ^(pgxpool\.(Pool|Conn|Tx)|pgx\.(Conn|Tx))\.(Exec|Query|QueryRow|SendBatch|CopyFrom)$
+          pkg: ^github\.com/jackc/pgx/v5(/pgxpool)?$
+          msg: SQL은 sqlc가 생성한 코드로만 실행합니다(docs ADR-0007).
+    # 린트를 끄는 주석에는 린터 이름과 이유를 적는다.
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+  exclusions:
+    rules:
+      # 테스트의 가짜 비밀번호와 쿠키를 비밀값 노출로 잡는다.
+      - path: _test\.go$
+        linters:
+          - gosec
+      # 테스트 데이터는 SQL로 직접 준비해도 된다(docs ADR-0007).
+      - path: (_test\.go$|^internal/testdb/)
+        linters:
+          - forbidigo
+        text: ADR-0007
 formatters:
   enable:
     - gofmt
