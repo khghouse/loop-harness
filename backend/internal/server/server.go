@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"strconv"
 
 	"github.com/jackc/pgx/v5"
 
@@ -84,7 +85,7 @@ func (s *Server) currentMember(ctx context.Context, sessionID *string) (member d
 // writeError는 오류를 로그에 남기고, 응답에는 내부 오류 대신 정해진 메시지만 담는다.
 func writeError(status int, message string) func(http.ResponseWriter, *http.Request, error) {
 	return func(w http.ResponseWriter, r *http.Request, err error) {
-		log.Printf("%s %s: %d: %v", r.Method, r.URL.Path, status, err)
+		log.Printf("%s: %d: %v", strconv.Quote(r.Method+" "+r.URL.Path), status, err)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(status)
 		_ = json.NewEncoder(w).Encode(api.Error{Message: message})
