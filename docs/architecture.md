@@ -1,6 +1,6 @@
 # 아키텍처: 커뮤니티 게시판
 
-- 최종 갱신: 2026-12-10
+- 최종 갱신: 2026-12-29
 - 작성 규칙: `harness/architecture/README.md`
 
 ## 개요
@@ -16,7 +16,7 @@
 - `frontend/`: Next.js App Router. 화면과 API 호출.
 - `docs/specs/<project>/contracts/`: API 계약. 백엔드 서버 코드와 프론트엔드 타입 생성의 원본입니다.
 - `docs/references/design/<project>/`: 화면 시안의 원본.
-- `scripts/check.sh`: 전체 검증.
+- `scripts/check.sh`: 전체 검증. `scripts/check-deps.sh`: 의존성 취약점 검사.
 
 패키지와 폴더 안의 역할은 `backend/AGENTS.md`, `frontend/AGENTS.md`에 있습니다.
 

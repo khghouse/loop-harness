@@ -1,6 +1,6 @@
 # 기술 스택
 
-- 최종 갱신: 2026-12-10
+- 최종 갱신: 2026-12-29
 - 정확한 버전의 원본: `backend/go.mod`(Go와 런타임 의존성), `backend/tools.mod`(Go 개발 도구), `frontend/package.json`과 `frontend/package-lock.json`(프론트엔드), `compose.yaml`(PostgreSQL 이미지)
 - Node.js 버전의 원본: `.node-version`
 
@@ -39,7 +39,8 @@ Go API 서버(`backend/`)와 Next.js 웹 앱(`frontend/`)을 한 저장소에 �
 | 프론트엔드 단위 테스트 | Vitest + React Testing Library | Vitest 5.1, React Testing Library 16.3 | docs ADR-0005 |
 | E2E 테스트 | Playwright | 1.65 | docs ADR-0005 |
 | 백엔드 포맷과 정적 분석 | `gofmt`, `go vet` | Go 표준 | docs ADR-0005 |
-| 백엔드 린트 | golangci-lint | 2.15 | docs ADR-0005 |
+| 백엔드 린트 | golangci-lint(보안 검사 gosec 포함) | 2.15 | docs ADR-0005, docs ADR-0011 |
+| 의존성 취약점 검사 | govulncheck, `npm audit` | govulncheck 1.11 | docs ADR-0011 |
 | 프론트엔드 린트 | ESLint | 9.39 (`create-next-app` 기본값) | docs ADR-0005 |
 | E2E 린트 | eslint-plugin-playwright | 2.12 | docs ADR-0010 |
 | Tailwind 클래스 린트 | eslint-plugin-better-tailwindcss | 4.12 | docs ADR-0010 |

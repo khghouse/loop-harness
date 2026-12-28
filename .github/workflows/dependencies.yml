@@ -1,0 +1,43 @@
+# 의존성이 바뀐 PR에서 알려진 취약점을 확인한다 (docs ADR-0011).
+# 바뀌지 않은 의존성에 새로 공개된 취약점은 GitHub의 Dependabot 알림이 맡는다.
+# 필수 상태 검사로 지정하지 않는다. paths에 걸리지 않은 PR에서는 실행되지 않아 계속 대기 상태로 남는다.
+name: dependencies
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - backend/go.mod
+      - backend/go.sum
+      - frontend/package.json
+      - frontend/package-lock.json
+      - scripts/check-deps.sh
+      - .github/workflows/dependencies.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  dependencies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: |
+            backend/go.sum
+            backend/tools.sum
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: 의존성 검사
+        run: scripts/check-deps.sh
