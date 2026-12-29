@@ -109,3 +109,4 @@
 - 2026-12-18 [결정] 사용자 / 이 세팅 PR은 CI가 통과한(`3dd9348`, run 50080691353 `check` pass) 상태로 draft를 풀어 머지를 요청하고, 가끔 실패하는 E2E `post-manage.spec.ts:179`는 따로 수정 PR로 고칩니다 / progress.md
 - 2026-12-30 [결정] 사용자 / npm 새 버전 설치 유예 7일을 승인(docs ADR-0012 accepted). 세팅 브랜치 `setup/npm-release-age`. 하네스 총괄 세션이 진행했고, 계획과 시험 결과는 ADR에 모아 plan.md와 tasks.md에는 적지 않음 / docs ADR-0012
 - 2026-12-30 [상태 변경] 하네스 총괄 세션 / `frontend/.npmrc` 추가 뒤 `scripts/check.sh` exit 0(vitest 101 passed, Playwright 83 passed), `scripts/check-deps.sh` exit 0. 의존성에 닿는 변경이라 코드 리뷰 대상(harness ADR-0032)
+- 2026-12-30 [리뷰 처리] 코드 리뷰(범위 `ca3004c..aa1251b`, CRITICAL 0, HIGH 0, LOW 1, Q 1) / D1 `docs/tech-stack.md` 최종 갱신일이 그대로임: 수용, 고침. Q1 plan.md와 tasks.md를 생략한 것이 사용자의 결정인지: 사용자가 따로 정한 것이 아니라 하네스 총괄 세션의 판단이었음. 규칙(`harness/integration/pr.md` "세팅 작업" 2)대로 두 파일에 짧게 적음 / 하네스 총괄 세션

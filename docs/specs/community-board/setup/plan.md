@@ -334,3 +334,7 @@ harness ADR-0026 기준으로 다시 봐도 같습니다. 연결한 테스트 �
 - `actionlint`가 없으므로 Ruby YAML 파싱으로 구조를 봅니다(CI 추가 때와 같음).
 - draft PR에서 `check`가 전체를 돌고 통과합니다(판정 로그 "문서(.md)가 아닌 파일이 있어 전체를 실행합니다.").
 - 머지 뒤 확인(ADR-0029 "확인 방법", 이 세팅의 완료 정의 밖): 처음 머지하는 문서 전용 PR의 main push에서 판정 로그가 건너뜀이고 검증 단계가 skipped, 코드가 있는 PR의 main push에서 `scripts/check.sh` 실행. 머지를 정리하는 역할이 `integration/pr.md` "정리"에서 main CI를 볼 때 함께 봅니다.
+
+## npm 새 버전의 설치 유예 (2026-12-30)
+
+`frontend/.npmrc`에 `min-release-age=7`을 두어 배포된 지 7일이 지난 버전만 새로 설치합니다. 이유, 한계, 시험 결과는 docs ADR-0012에 있습니다. 스택 킷 v1.0.0에는 없는 파일이고, docs ADR-0011의 보안 검사와 함께 킷으로 옮길 후보입니다.

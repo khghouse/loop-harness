@@ -1,6 +1,6 @@
 # 기술 스택
 
-- 최종 갱신: 2026-12-29
+- 최종 갱신: 2026-12-30
 - 정확한 버전의 원본: `backend/go.mod`(Go와 런타임 의존성), `backend/tools.mod`(Go 개발 도구), `frontend/package.json`과 `frontend/package-lock.json`(프론트엔드), `compose.yaml`(PostgreSQL 이미지)
 - Node.js 버전의 원본: `.node-version`
 
