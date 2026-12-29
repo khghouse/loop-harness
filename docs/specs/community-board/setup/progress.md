@@ -111,3 +111,4 @@
 - 2026-12-30 [상태 변경] 하네스 총괄 세션 / `frontend/.npmrc` 추가 뒤 `scripts/check.sh` exit 0(vitest 101 passed, Playwright 83 passed), `scripts/check-deps.sh` exit 0. 의존성에 닿는 변경이라 코드 리뷰 대상(harness ADR-0032)
 - 2026-12-30 [리뷰 처리] 코드 리뷰(범위 `ca3004c..aa1251b`, CRITICAL 0, HIGH 0, LOW 1, Q 1) / D1 `docs/tech-stack.md` 최종 갱신일이 그대로임: 수용, 고침. Q1 plan.md와 tasks.md를 생략한 것이 사용자의 결정인지: 사용자가 따로 정한 것이 아니라 하네스 총괄 세션의 판단이었음. 규칙(`harness/integration/pr.md` "세팅 작업" 2)대로 두 파일에 짧게 적음 / 하네스 총괄 세션
 - 2026-12-30 [상태 변경] draft PR https://github.com/khghouse/loop-harness/pull/45 / 하네스 총괄 세션
+- 2026-12-30 [상태 변경] 하네스 총괄 세션 / T042 검증 대상 `fa8fbb6` CI run 52631913865 `check` success(검증 명령 success, 보고서 skipped). 완료 정의 충족. 머지는 사용자가 합니다
