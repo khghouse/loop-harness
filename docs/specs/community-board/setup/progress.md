@@ -107,3 +107,5 @@
 - 2026-12-17 [상태 변경] CI 문서 전용 main push 완료, 구현 역할 종료. 머지는 사용자가 합니다 / 구현
 - 2026-12-17 [이슈] 구현 / 완료 기록 커밋 `6434512`(문서만, 코드는 `a5cee9c`와 같음)의 CI run 50078455334가 두 번(첫 실행, `gh run rerun --failed`) 모두 E2E `post-manage.spec.ts:179` "수정 화면을 주소로 연 뒤 저장하고 다시 수정을 누르면 처음부터 저장한 값이다"에서 실패(185행 `저장값1` 제목 heading not found, 61 passed, 1 failed). main `cb78ce7`(run 50031406681)의 실패와 같은 곳(`harness/progress.md`). 같은 코드의 `ad579b7`, `a5cee9c`와 로컬 `scripts/check.sh`는 통과. 이 세팅의 변경(워크플로 판정, AGENTS.md)과 관계없는 post-manage 테스트라 고치지 않고 draft를 풀지 않음. 사용자에게 올림 / 구현
 - 2026-12-18 [결정] 사용자 / 이 세팅 PR은 CI가 통과한(`3dd9348`, run 50080691353 `check` pass) 상태로 draft를 풀어 머지를 요청하고, 가끔 실패하는 E2E `post-manage.spec.ts:179`는 따로 수정 PR로 고칩니다 / progress.md
+- 2026-12-30 [결정] 사용자 / npm 새 버전 설치 유예 7일을 승인(docs ADR-0012 accepted). 세팅 브랜치 `setup/npm-release-age`. 하네스 총괄 세션이 진행했고, 계획과 시험 결과는 ADR에 모아 plan.md와 tasks.md에는 적지 않음 / docs ADR-0012
+- 2026-12-30 [상태 변경] 하네스 총괄 세션 / `frontend/.npmrc` 추가 뒤 `scripts/check.sh` exit 0(vitest 101 passed, Playwright 83 passed), `scripts/check-deps.sh` exit 0. 의존성에 닿는 변경이라 코드 리뷰 대상(harness ADR-0032)

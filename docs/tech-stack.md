@@ -41,6 +41,7 @@ Go API 서버(`backend/`)와 Next.js 웹 앱(`frontend/`)을 한 저장소에 �
 | 백엔드 포맷과 정적 분석 | `gofmt`, `go vet` | Go 표준 | docs ADR-0005 |
 | 백엔드 린트 | golangci-lint(보안 검사 gosec 포함) | 2.15 | docs ADR-0005, docs ADR-0011 |
 | 의존성 취약점 검사 | govulncheck, `npm audit` | govulncheck 1.11 | docs ADR-0011 |
+| 새 npm 버전의 설치 유예 | npm `min-release-age`(`frontend/.npmrc`) | 7일 | docs ADR-0012 |
 | 프론트엔드 린트 | ESLint | 9.39 (`create-next-app` 기본값) | docs ADR-0005 |
 | E2E 린트 | eslint-plugin-playwright | 2.12 | docs ADR-0010 |
 | Tailwind 클래스 린트 | eslint-plugin-better-tailwindcss | 4.12 | docs ADR-0010 |
