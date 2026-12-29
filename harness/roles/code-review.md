@@ -1,6 +1,6 @@
 # 코드 리뷰 가이드
 
-구현 역할이 기능의 모든 작업을 마친 뒤, 기능 전체의 변경을 읽기 전용으로 리뷰하는 방법.
+구현 역할이 기능의 모든 작업을 마친 뒤, 기능 전체의 변경을 읽기 전용으로 리뷰하는 방법. 세팅 작업은 보안에 닿는 것만 리뷰합니다("세팅 작업의 리뷰").
 심각도와 재리뷰 규칙은 기능 명세 리뷰(`harness/specs/feature/REVIEW.md`)와 같고, 탐지 관점은 코드에 맞게 바꿨습니다.
 
 ## 원칙
@@ -78,13 +78,21 @@
 - 근거에는 요구사항 ID, 계약 경로, ADR 번호, AGENTS.md 문장 중 하나를 적습니다.
 - 발견 사항이 없으면 "없음. 명세 일치, 버그, 보안, 규칙, 테스트를 확인했습니다."라고 쓰고 수용 시나리오 표를 보고합니다.
 
+## 세팅 작업의 리뷰
+
+세팅의 완료는 실행 결과로 판정합니다(ADR-0011). 다만 보안 결함은 실행해도 드러나지 않으므로, 보안에 닿는 세팅 작업은 코드 리뷰를 한 번 받습니다(ADR-0032).
+
+- **대상:** 인증, 권한, 외부 입력 처리, 비밀값, 의존성, CI 워크플로 중 하나라도 바꾼 세팅 작업입니다. 애매하면 받습니다. 나머지 세팅 작업은 받지 않습니다.
+- **제외:** 스택 킷에서 그대로 받은 파일과 세팅 계획 문서는 리뷰하지 않습니다. 킷과 다르게 한 것은 세팅 폴더의 `plan.md`에 있습니다.
+- **입력:** 기능 폴더 대신 세팅 폴더(`docs/specs/<project>/setup/`)와 통합 방식의 "세팅 작업"이 정한 커밋 범위입니다.
+- **관점과 심각도:** 위와 같습니다. 보고서의 "수용 시나리오와 테스트"에는 "해당 없음"이라고 씁니다.
+
 ## 리뷰 이후 (구현)
 
 - 발견 사항마다 수용, 반려, 에스컬레이션을 판단합니다. 기준은 `harness/roles/README.md`의 에스컬레이션 기준입니다.
 - 수정은 새 커밋으로 합니다.
 - 처리 결과는 `progress.md` 로그에 `[리뷰 처리]`로 남깁니다. 출처 예: `코드 리뷰 2회차`
 - 재리뷰와 종료 조건은 `REVIEW.md`의 "재리뷰와 종료 조건"을 따릅니다. 재리뷰는 새 서브에이전트에게 같은 base부터 새 HEAD까지의 범위로 요청합니다.
-- 프로젝트 세팅에는 코드 리뷰를 하지 않습니다. 세팅의 완료는 실행 결과로 판정합니다(ADR-0011).
 
 ## 도구별 실행 방법
 
@@ -102,4 +110,4 @@
 - [Codex code review in GitHub](https://learn.chatgpt.com/docs/third-party/github), [Custom code review rules for Codex](https://developers.openai.com/blog/custom-code-review-rules-for-codex): 높은 우선순위만 보고, 기계적 검사는 CI에 맡김, 넓은 지시는 리뷰를 시끄럽게 만듦
 - [Böckeler, Harness engineering](https://martinfowler.com/articles/harness-engineering.html): 기계 검사와 추론 검사의 분리 **[개인]**
 - [Anthropic, Harness design for long-running apps](https://www.anthropic.com/engineering/harness-design-long-running-apps): 단계마다 하던 평가를 마지막 1회로 줄인 V2
-- 이 하네스의 판단: 기능 구현이 끝난 뒤 한 번 리뷰(ADR-0016), 관점 코드 S, B, X, D, T, C, MEDIUM과 LOW 상한, 명세 리뷰와 같은 재리뷰 규칙, 세팅 제외
+- 이 하네스의 판단: 기능 구현이 끝난 뒤 한 번 리뷰(ADR-0016), 관점 코드 S, B, X, D, T, C, MEDIUM과 LOW 상한, 명세 리뷰와 같은 재리뷰 규칙, 보안에 닿는 세팅만 리뷰(ADR-0032)
