@@ -78,6 +78,12 @@
 - [X] T038 AGENTS.md 검증 명령의 CI 줄을 고칩니다
 - [X] T039 `scripts/check.sh` exit 0, draft PR에서 `check`가 전체를 돌고 통과하는지 확인합니다
 
+## 11단계: npm 새 버전의 설치 유예 (2026-12-30 추가)
+
+- [X] T040 `frontend/.npmrc`를 만들고, `frontend/`의 복사본에서 `npm ci`와 새 버전 설치가 docs ADR-0012 "확인 방법"대로 되는지 확인합니다
+- [X] T041 `docs/commands.md`와 `docs/tech-stack.md`에 설치 유예를 적습니다
+- [X] T042 `scripts/check.sh` exit 0, 코드 리뷰(harness ADR-0032), draft PR의 `check` 통과를 확인합니다
+
 ## 의존성과 실행 순서
 
 - 확인 → 루트와 DB → 백엔드 → 프론트엔드 → 검증 명령과 문서 → CI → CI 문서 전용 빠른 경로 → worktree 실행과 검증 잠금 → frontend 테스트 규칙 → CI 문서 전용 main push
@@ -143,4 +149,12 @@ CI 문서 전용 main push (2026-12-17):
 - [X] draft PR에서 `check`가 전체를 돌고 통과합니다
 - [X] 워크플로 머리 주석과 AGENTS.md 검증 명령의 CI 줄을 고쳤습니다
 - [X] 위 항목마다 실행한 명령과 출력을 증거로 남겼습니다
+- [X] 사용자가 확인했습니다
+
+npm 새 버전의 설치 유예 (2026-12-30):
+
+- [X] 7일이 지난 버전만 새로 설치되고, 기존 락 파일의 `npm ci`는 그대로 성공합니다
+- [X] 코드 리뷰를 받고 처리했습니다
+- [X] draft PR에서 `check`가 통과합니다
+- [X] 위 항목마다 실행한 명령과 출력을 증거로 남겼습니다(docs ADR-0012, progress.md)
 - [X] 사용자가 확인했습니다
