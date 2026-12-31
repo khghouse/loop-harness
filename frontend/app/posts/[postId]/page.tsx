@@ -43,7 +43,7 @@ async function PostDetail({ params }: Pick<PageProps<"/posts/[postId]">, "params
     throw new Error(`GET /posts/${postId} failed: ${response.status}`);
   }
 
-  // 게시글을 읽은 뒤 쿠키를 실어 댓글과 로그인 여부를 읽는다(comments plan.md 3절 "상세 화면의 데이터").
+  // 게시글을 읽은 뒤 쿠키를 실어 댓글을 읽는다(comments plan.md 3절 "상세 화면의 데이터"). 로그인 여부는 AccountSync와 함께 한 번만 읽는다.
   const [comments, { me }] = await Promise.all([
     api.GET("/posts/{postId}/comments", {
       params: { path: { postId: postId as unknown as number } },
