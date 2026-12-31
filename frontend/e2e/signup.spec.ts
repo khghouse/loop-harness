@@ -141,6 +141,23 @@ test("오류가 없는 닉네임과 비밀번호 칸에는 안내 문구가 보�
   await expect(page.getByRole("link", { name: "로그인", exact: true }).last()).toHaveAttribute("href", "/login");
 });
 
+test("가입 화면을 떠났다가 다시 열면 오류와 입력이 없는 기본 화면이다", async ({ page }) => {
+  await page.goto("/signup");
+  await fillAndSubmit(page, { ...valid, passwordConfirm: "hiking2027" });
+  const main = page.getByRole("main");
+  await expect(main.getByText("비밀번호가 일치하지 않아요. 다시 확인해 주세요.")).toBeVisible();
+
+  await page.getByRole("banner").getByRole("link").first().click();
+  await expect(page).toHaveURL(/:\d+\/$/);
+  await page.getByRole("banner").getByRole("link", { name: "회원가입" }).click();
+  await expect(page).toHaveURL(/\/signup$/);
+  await expect(main.getByRole("button", { name: "가입하기" })).toBeEnabled();
+  for (const label of ["이메일", "닉네임", "비밀번호", "비밀번호 확인"]) {
+    await expect(main.getByLabel(label, { exact: true })).toHaveValue("");
+  }
+  await expect(main.getByText("비밀번호가 일치하지 않아요. 다시 확인해 주세요.")).toHaveCount(0);
+});
+
 test("로그인한 상태로 가입 화면을 열면 목록으로 간다", async ({ page }) => {
   await page.goto("/signup");
   await fillAndSubmit(page, valid);
