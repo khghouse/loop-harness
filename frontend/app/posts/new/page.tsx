@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { AccountSync } from "@/app/_components/account-sync";
 import { PostForm } from "@/app/_components/post-form";
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ export default function NewPostPage() {
       <Suspense>
         <NewPostForm />
       </Suspense>
+      <AccountSync />
     </main>
   );
 }

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { AccountSync } from "@/app/_components/account-sync";
+
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
@@ -14,6 +16,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
       <Suspense>
         <LoginCard searchParams={searchParams} />
       </Suspense>
+      <AccountSync />
     </main>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { AccountSync } from "@/app/_components/account-sync";
 import { EmptyState } from "@/app/_components/empty-state";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema.gen";
@@ -43,6 +44,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
       <Suspense>
         <PostList searchParams={searchParams} />
       </Suspense>
+      <AccountSync />
     </main>
   );
 }

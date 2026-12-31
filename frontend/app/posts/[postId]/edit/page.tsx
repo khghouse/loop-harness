@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { AccountSync } from "@/app/_components/account-sync";
 import { PostForm } from "@/app/_components/post-form";
 import { api } from "@/lib/api/client";
 import { isSafePositiveInt, maxPostId } from "@/lib/params";
@@ -19,6 +20,7 @@ export default function EditPostPage({ params }: PageProps<"/posts/[postId]/edit
       <Suspense>
         <EditForm params={params} />
       </Suspense>
+      <AccountSync />
     </main>
   );
 }

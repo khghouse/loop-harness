@@ -1,3 +1,4 @@
+import { AccountSync } from "@/app/_components/account-sync";
 import { EmptyState } from "@/app/_components/empty-state";
 
 // 삭제된 글, 없는 번호, 잘못된 주소를 한 화면으로 보인다(DetailNotFound.dc.html).
@@ -21,6 +22,7 @@ export default function PostNotFound() {
           link={{ href: "/", label: "목록으로" }}
         />
       </section>
+      <AccountSync />
     </main>
   );
 }
