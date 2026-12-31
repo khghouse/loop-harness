@@ -513,3 +513,70 @@ test("댓글 삭제를 확정하고 떠났다가 응답 전에 돌아와도 잠�
   await expect(deleteDialog(page).getByRole("button", { name: "취소" })).toBeFocused();
   expect(commentDeleted(second)).toBe(false);
 });
+
+// 서버는 요청을 바로 처리하고 그 응답만 늦게 온다.
+async function holdResponse(page: Page, url: string) {
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let handled = () => {};
+  const processed = new Promise<void>((resolve) => {
+    handled = resolve;
+  });
+  await page.route(url, async (route) => {
+    const response = await route.fetch();
+    handled();
+    await gate;
+    await route.fulfill({ response });
+  });
+  return { processed, release };
+}
+
+test("등록 응답이 늦게 와도 그사이 지운 댓글이 다시 보이지 않고 이어 쓴 글이 남는다", async ({ page }) => {
+  seedDeleteFixture();
+  await logIn(page, email, nickname);
+  await openFixturePost(page);
+  const { processed, release } = await holdResponse(page, "**/api/posts/1/comments");
+
+  await commentInput(page).fill("새 댓글");
+  await submitButton(page).click();
+  await processed;
+  await commentInput(page).fill("이어서 쓴 댓글");
+  await deleteButton(page, nickname).click();
+  await confirmButton(page).click();
+  await expect(commentSection(page).getByText("A의 댓글", { exact: true })).toHaveCount(0);
+
+  release();
+  await expect(submitButton(page)).toBeEnabled();
+  await expect(commentSection(page).getByRole("listitem").last()).toContainText("새 댓글");
+  await expect(commentHeading(page, 3)).toBeVisible();
+  await expect(commentSection(page).getByText("A의 댓글", { exact: true })).toHaveCount(0);
+  await expect(commentInput(page)).toHaveValue("이어서 쓴 댓글");
+});
+
+test("삭제 응답이 늦게 와도 그사이 등록한 댓글이 남는다", async ({ page }) => {
+  const ids = seedDeleteFixture();
+  await logIn(page, email, nickname);
+  await openFixturePost(page);
+  const { processed, release } = await holdResponse(page, `**/api/comments/${ids.a}`);
+
+  await deleteButton(page, nickname).click();
+  await confirmButton(page).click();
+  await processed;
+  // 팝업이 열려 있는 동안에는 등록할 수 없으므로 떠났다가 돌아와 등록한다.
+  await page.goBack();
+  await expect(listRow(page, postTitle)).toBeVisible();
+  await page.goForward();
+  await commentInput(page).fill("새 댓글");
+  await submitButton(page).click();
+  await expect(commentSection(page).getByRole("listitem").last()).toContainText("새 댓글");
+
+  const deleted = page.waitForResponse(`**/api/comments/${ids.a}`);
+  release();
+  await deleted;
+  await waitForQuiet(page);
+  await expect(commentHeading(page, 3)).toBeVisible();
+  await expect(commentSection(page).getByRole("listitem").last()).toContainText("새 댓글");
+  await expect(commentSection(page).getByText("A의 댓글", { exact: true })).toHaveCount(0);
+});
