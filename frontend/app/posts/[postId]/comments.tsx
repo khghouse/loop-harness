@@ -10,6 +10,7 @@ import type { components } from "@/lib/api/schema.gen";
 import { countChars, formatCount, limitChars } from "@/lib/char-count";
 import { formatDateTime } from "@/lib/format";
 import { setCommentCount } from "@/lib/comment-counts";
+import { mergeItems } from "@/lib/merge-items";
 
 type Comment = components["schemas"]["Comment"];
 
@@ -22,7 +23,7 @@ type Props = {
 };
 
 // 상세의 댓글 영역(DetailMember.dc.html, DetailVisitor.dc.html의 <section aria-labelledby="c-title">).
-// 처음 목록은 page.tsx가 읽어 넘기고, 등록과 삭제 뒤에는 응답의 댓글 전체로 바꾼다(plan.md 3절 "응답에 댓글 전체").
+// 처음 목록은 page.tsx가 읽어 넘기고, 등록과 삭제 뒤에는 응답의 댓글 전체로 바꾼다(plan.md 3절 "응답에 댓글 전체", lib/merge-items.ts).
 export function Comments({ postId, initialItems, loggedIn }: Props) {
   const [items, setItems] = useState(initialItems);
   const [body, setBody] = useState("");
@@ -46,6 +47,8 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
   // 삭제 팝업을 연 댓글과 누른 삭제 버튼(닫으면 포커스를 돌려준다).
   const [target, setTarget] = useState<{ id: number; button: HTMLButtonElement } | null>(null);
   const [deleting, setDeleting] = useState(false);
+  // 지운 댓글. 늦게 온 등록 응답에 들어 있어도 다시 보이지 않게 한다.
+  const deletedIds = useRef(new Set<number>());
   const router = useRouter();
   const loginPath = `/login?next=${encodeURIComponent(`/posts/${postId}`)}`;
 
@@ -65,8 +68,10 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
         body: { body },
       });
       if (response.status === 201 && data) {
-        setItems(data.items);
-        setBody("");
+        const received = data.items.filter((c) => !deletedIds.current.has(c.id));
+        setItems((now) => mergeItems(items, now, received));
+        // 기다리는 동안 이어 쓴 부분은 남긴다. 앞을 고쳐 썼으면 모두 남긴다.
+        setBody((now) => (now.startsWith(body) ? now.slice(body.length) : now));
       } else if (response.status === 401) {
         // 작성 중인 댓글은 남기지 않는다(plan.md 3절 "작성 중 세션 만료"). 머리글(레이아웃)도 방문자로 다시 그린다.
         setBody("");
@@ -121,7 +126,9 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
     setDeleting(false);
     setTarget(null);
     if (next) {
-      setItems(next);
+      deletedIds.current.add(target.id);
+      const received = next;
+      setItems((now) => mergeItems(items, now, received));
       // 누른 버튼이 사라지므로 제목으로 포커스를 옮긴다.
       headingRef.current?.focus();
     } else {
