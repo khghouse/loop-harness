@@ -453,3 +453,63 @@ test("확정하는 동안 팝업 버튼이 꺼지고, 예상하지 못한 응답
   await page.getByRole("link", { name: "목록으로" }).click();
   await expect(listRow(page, postTitle)).toContainText("[2]");
 });
+
+// 숨긴 상세(Activity)에 열린 팝업이 남으면, 돌아왔을 때 화면을 덮지 않고 Esc도 받지 않는 상자가 된다.
+test("삭제 팝업을 연 채 뒤로 갔다가 앞으로 오면 팝업이 닫혀 있고 다시 열 수 있다", async ({ page }) => {
+  const ids = seedDeleteFixture();
+  await logIn(page, email, nickname);
+  await openFixturePost(page);
+
+  await deleteButton(page, nickname).click();
+  await expect(deleteDialog(page)).toBeVisible();
+  await page.goBack();
+  await expect(listRow(page, postTitle)).toBeVisible();
+  await page.goForward();
+  await expect(commentHeading(page, 3)).toBeVisible();
+  await expect(deleteDialog(page)).toBeHidden();
+
+  await deleteButton(page, nickname).click();
+  await expect(deleteDialog(page).getByRole("button", { name: "취소" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(deleteDialog(page)).toBeHidden();
+  expect(commentDeleted(ids.a)).toBe(false);
+});
+
+// 응답이 오기 전후 어느 쪽에 돌아와도 팝업은 닫혀 있고, 앞 요청이 끝날 때까지 새 팝업을 열지 않는다.
+test("댓글 삭제를 확정하고 떠났다가 응답 전에 돌아와도 잠긴 팝업이 뜨지 않는다", async ({ page }) => {
+  const ids = seedDeleteFixture();
+  const second = insertComment(1, 1, "A의 둘째 댓글", "2026-11-02 03:00:00+00");
+  await logIn(page, email, nickname);
+  await openPost(page, postTitle);
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(`**/api/comments/${ids.a}`, async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await deleteButton(page, nickname).first().click();
+  await confirmButton(page).click();
+  await expect(confirmButton(page)).toBeDisabled();
+  await page.goBack();
+  await expect(listRow(page, postTitle)).toBeVisible();
+  await page.goForward();
+  await expect(commentHeading(page, 4)).toBeVisible();
+
+  await deleteButton(page, nickname).last().click();
+  await expect(deleteDialog(page)).toBeHidden();
+  // 응답도 떠나 있는 동안 받는다.
+  await page.goBack();
+  await expect(listRow(page, postTitle)).toBeVisible();
+  const deleted = page.waitForResponse(`**/api/comments/${ids.a}`);
+  release();
+  await deleted;
+  await page.goForward();
+  await expect(commentHeading(page, 3)).toBeVisible();
+  await expect(deleteDialog(page)).toBeHidden();
+
+  await deleteButton(page, nickname).click();
+  await expect(deleteDialog(page).getByRole("button", { name: "취소" })).toBeFocused();
+  expect(commentDeleted(second)).toBe(false);
+});
