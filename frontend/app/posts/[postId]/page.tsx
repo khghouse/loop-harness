@@ -3,9 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { AccountSync } from "@/app/_components/account-sync";
 import { api } from "@/lib/api/client";
 import { formatDateTime } from "@/lib/format";
-import { getMe } from "@/lib/me";
+import { getAccount } from "@/lib/me";
 import { isSafePositiveInt, maxPostId } from "@/lib/params";
 
 import { Comments } from "./comments";
@@ -13,9 +14,12 @@ import { PostActions } from "./post-actions";
 
 export default function PostPage({ params }: PageProps<"/posts/[postId]">) {
   return (
-    <Suspense>
-      <PostDetail params={params} />
-    </Suspense>
+    <>
+      <Suspense>
+        <PostDetail params={params} />
+      </Suspense>
+      <AccountSync />
+    </>
   );
 }
 
@@ -40,12 +44,12 @@ async function PostDetail({ params }: Pick<PageProps<"/posts/[postId]">, "params
   }
 
   // 게시글을 읽은 뒤 쿠키를 실어 댓글과 로그인 여부를 읽는다(comments plan.md 3절 "상세 화면의 데이터").
-  const [comments, me] = await Promise.all([
+  const [comments, { me }] = await Promise.all([
     api.GET("/posts/{postId}/comments", {
       params: { path: { postId: postId as unknown as number } },
       headers: { cookie },
     }),
-    getMe(),
+    getAccount(),
   ]);
   // 그사이 게시글이 지워졌으면 찾을 수 없음 화면이다.
   if (comments.response.status === 404) {

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { AccountSync } from "@/app/_components/account-sync";
+
 import { SignupForm } from "./signup-form";
 
 export const metadata: Metadata = {
@@ -14,6 +16,7 @@ export default function SignupPage() {
         <h1 className="m-0 mb-7 text-2xl font-bold">회원가입</h1>
         <SignupForm />
       </div>
+      <AccountSync />
     </main>
   );
 }

@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { expireLock, insertMember, memberPassword, resetDb, seedPosts, viewCount } from "./db";
+import { logIn } from "./auth";
+import { deletePost, deleteSessions, expireLock, insertMember, memberPassword, resetDb, seedPosts, viewCount } from "./db";
 import { waitForQuiet } from "./quiet";
 
 const email = "minji@example.com";
@@ -133,4 +134,65 @@ test("로그인 화면에서 회원가입으로 넘어가 가입하면 목록에
 
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("banner")).toContainText("새고래 님");
+});
+
+const otherEmail = "seojun@example.com";
+const otherNickname = "커피한잔";
+
+async function openPost(page: Page, title: string) {
+  await page.getByRole("link", { name: title, exact: true }).click();
+  await expect(page.getByRole("article").getByRole("heading", { level: 1, name: title })).toBeVisible();
+}
+
+// 머리글은 레이아웃이라 링크로 옮길 때 다시 받지 않는다. 화면이 새로 읽은 로그인 상태를 보여야 한다(plan.md 3절 "머리글").
+test("목록을 보는 사이 세션이 끝나거나 다른 회원이 로그인하면 화면을 옮길 때 머리글이 바뀐다", async ({ page, context }) => {
+  seedPosts(2); // n번 글의 조회수는 n
+  insertMember(otherEmail, otherNickname);
+  await logIn(page, email, nickname);
+  await openPost(page, "게시글 1");
+  await page.getByRole("link", { name: "목록으로" }).click();
+
+  deleteSessions(email);
+  await page.getByRole("link", { name: "조회순" }).click();
+  await expectLoggedOut(page);
+  await page.getByRole("link", { name: "글쓰기" }).click();
+  await expect(page).toHaveURL(/\/login\?next=%2Fposts%2Fnew$/);
+  await expectLoggedOut(page);
+
+  const other = await context.newPage();
+  await logIn(other, otherEmail, otherNickname);
+  await page.getByRole("link", { name: "COMMUNITY" }).click();
+  await expect(page.getByRole("banner")).toContainText(`${otherNickname} 님`);
+  await openPost(page, "게시글 2");
+  await expect(page.getByRole("banner")).toContainText(`${otherNickname} 님`);
+
+  // 뒤로 가기로 다시 보인 화면이 예전 상태로 되돌리지 않는다.
+  await page.goBack();
+  await page.goBack();
+  await page.goBack();
+  await expect(page).toHaveURL(/sort=/);
+  await expect(page.getByRole("banner")).toContainText(`${otherNickname} 님`);
+  await waitForQuiet(page);
+  expect([viewCount(1), viewCount(2)]).toEqual([2, 3]);
+});
+
+test("방문자로 보는 사이 다른 창에서 로그인하면 화면을 옮길 때 머리글이 닉네임으로 바뀐다", async ({ page, context }) => {
+  seedPosts(2);
+  await page.goto("/");
+  await expectLoggedOut(page);
+  const other = await context.newPage();
+  await logIn(other, email, nickname);
+
+  await openPost(page, "게시글 1");
+  await expectLoggedIn(page);
+  await expect(page.getByRole("textbox", { name: "댓글 입력" })).toBeVisible();
+
+  // 찾을 수 없는 게시글 화면도 같다.
+  await page.getByRole("link", { name: "목록으로" }).click();
+  await expect(page.getByRole("link", { name: "게시글 2", exact: true })).toBeVisible();
+  deleteSessions(email);
+  deletePost(2);
+  await page.getByRole("link", { name: "게시글 2", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "게시글을 찾을 수 없어요" })).toBeVisible();
+  await expectLoggedOut(page);
 });
