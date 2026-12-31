@@ -12,12 +12,16 @@ const maxBody = 5000;
 
 type Errors = { title?: boolean; body?: boolean };
 
+type PostInput = { title: string; body: string };
+
+const emptyPost: PostInput = { title: "", body: "" };
+
 type PostFormProps = {
   // 수정할 게시글 ID. 없으면 작성(POST /posts), 있으면 수정(PUT /posts/{postId})이다.
   // 경로에서 검사한 문자열을 그대로 받는다(2^53을 넘는 int64를 Number로 바꾸지 않는다).
   postId?: string;
-  initialTitle?: string;
-  initialBody?: string;
+  // 서버가 준 처음 값. 응답마다 새 객체라, 값이 같아도 새로 받은 것인지 객체로 구분한다.
+  initial?: PostInput;
   submitLabel: string;
   cancelHref: string;
   // 401이면 가는 로그인 주소(next에 이 화면).
@@ -26,25 +30,26 @@ type PostFormProps = {
 
 // 글 작성과 수정이 함께 쓰는 폼(WriteEmpty.dc.html, WriteEdit.dc.html). 빈 항목은 서버의 fields로 WriteError.dc.html대로,
 // 최대 글자 수는 WriteMax.dc.html대로 보인다. 쓰거나 고치던 내용은 브라우저 저장소에 두지 않는다(post-writing plan.md 3절 "취소").
-export function PostForm({ postId, initialTitle = "", initialBody = "", submitLabel, cancelHref, loginPath }: PostFormProps) {
-  const [title, setTitle] = useState(initialTitle);
-  const [body, setBody] = useState(initialBody);
+export function PostForm({ postId, initial = emptyPost, submitLabel, cancelHref, loginPath }: PostFormProps) {
+  const [title, setTitle] = useState(initial.title);
+  const [body, setBody] = useState(initial.body);
   const [errors, setErrors] = useState<Errors>({});
   const [pending, setPending] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const router = useRouter();
 
-  // 서버가 새 처음 값을 주면(수정 저장 뒤 refresh) 그 값으로 바꾼다. 숨겨진 채로 받아도 다시 열면 저장한 값이다(post-manage plan.md 3절 "수정 화면").
-  // 이 폼이 막 저장한 값과 같으면 바꾸지 않는다. 그사이 입력한 글자를 덮지 않기 위해서다(QA-D2).
-  const [shownInitial, setShownInitial] = useState({ title: initialTitle, body: initialBody });
-  const [saved, setSaved] = useState<{ title: string; body: string } | null>(null);
-  if (shownInitial.title !== initialTitle || shownInitial.body !== initialBody) {
-    setShownInitial({ title: initialTitle, body: initialBody });
+  // 서버가 새 처음 값을 주면(수정 저장 뒤 refresh, 다시 열기) 그 값으로 바꾼다. 숨겨진 채로 받아도 다시 열면 저장한 값이다(post-manage plan.md 3절 "수정 화면").
+  // 지금 처음 값(이 폼이 막 저장했으면 그 값)과 같으면 바꾸지 않는다. 그사이 입력한 글자를 덮지 않기 위해서다(QA-D2).
+  const [shownInitial, setShownInitial] = useState(initial);
+  const [saved, setSaved] = useState<PostInput | null>(null);
+  if (shownInitial !== initial) {
+    const current = saved ?? shownInitial;
+    setShownInitial(initial);
     setSaved(null);
-    if (saved?.title !== initialTitle || saved?.body !== initialBody) {
-      setTitle(initialTitle);
-      setBody(initialBody);
+    if (current.title !== initial.title || current.body !== initial.body) {
+      setTitle(initial.title);
+      setBody(initial.body);
       setErrors({});
     }
   }

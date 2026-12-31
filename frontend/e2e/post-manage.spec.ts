@@ -190,6 +190,28 @@ test("수정 화면을 주소로 연 뒤 저장하고 다시 수정을 누르면
   await expect(titleInput(page).filter({ visible: true })).toHaveValue("저장값1");
 });
 
+test("다른 창에서 원래 값으로 되돌린 글의 수정을 누르면 지금 저장된 값이 채워진다", async ({ page, context }) => {
+  const { aPost } = seedManage();
+  await openEditAsA(page, aPost);
+  await titleInput(page).fill("고친 제목");
+  await bodyInput(page).fill("고친 본문");
+  await saveButton(page).click();
+  await expect(article(page).getByRole("heading", { level: 1, name: "고친 제목" })).toBeVisible();
+
+  const other = await context.newPage();
+  await other.goto(`/posts/${aPost}/edit`);
+  await waitForQuiet(other);
+  await titleInput(other).fill(aTitle);
+  await bodyInput(other).fill(aBody);
+  await saveButton(other).click();
+  await expect(article(other).getByRole("heading", { level: 1, name: aTitle })).toBeVisible();
+
+  // 처음 창의 폼이 처음 받은 값과 서버가 새로 준 값이 같아도, 이 창이 저장한 값이 아니라 새로 준 값이어야 한다(qa/explore1.md 결함 1).
+  await clickEdit(page, aPost);
+  await expect(titleInput(page).filter({ visible: true })).toHaveValue(aTitle);
+  await expect(bodyInput(page).filter({ visible: true })).toHaveValue(aBody);
+});
+
 test("다른 회원과 관리자에게는 남의 글 수정 버튼이 보이지 않는다", async ({ page }) => {
   const { aPost } = seedManage();
 

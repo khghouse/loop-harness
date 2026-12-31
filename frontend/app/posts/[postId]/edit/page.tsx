@@ -48,8 +48,7 @@ async function EditForm({ params }: Pick<PageProps<"/posts/[postId]/edit">, "par
   return (
     <PostForm
       postId={postId}
-      initialTitle={data.title}
-      initialBody={data.body}
+      initial={{ title: data.title, body: data.body }}
       submitLabel="저장"
       cancelHref={`/posts/${postId}`}
       loginPath={loginPath}
