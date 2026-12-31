@@ -47,6 +47,8 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
   // 삭제 팝업을 연 댓글과 누른 삭제 버튼(닫으면 포커스를 돌려준다).
   const [target, setTarget] = useState<{ id: number; button: HTMLButtonElement } | null>(null);
   const [deleting, setDeleting] = useState(false);
+  // 지운 댓글. 늦게 온 등록 응답에 들어 있어도 다시 보이지 않게 한다.
+  const deletedIds = useRef(new Set<number>());
   const router = useRouter();
   const loginPath = `/login?next=${encodeURIComponent(`/posts/${postId}`)}`;
 
@@ -66,9 +68,10 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
         body: { body },
       });
       if (response.status === 201 && data) {
-        setItems((now) => mergeItems(items, now, data.items));
-        // 기다리는 동안 이어 쓴 글은 지우지 않는다.
-        setBody((now) => (now === body ? "" : now));
+        const received = data.items.filter((c) => !deletedIds.current.has(c.id));
+        setItems((now) => mergeItems(items, now, received));
+        // 기다리는 동안 이어 쓴 부분은 남긴다. 앞을 고쳐 썼으면 모두 남긴다.
+        setBody((now) => (now.startsWith(body) ? now.slice(body.length) : now));
       } else if (response.status === 401) {
         // 작성 중인 댓글은 남기지 않는다(plan.md 3절 "작성 중 세션 만료"). 머리글(레이아웃)도 방문자로 다시 그린다.
         setBody("");
@@ -123,6 +126,7 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
     setDeleting(false);
     setTarget(null);
     if (next) {
+      deletedIds.current.add(target.id);
       const received = next;
       setItems((now) => mergeItems(items, now, received));
       // 누른 버튼이 사라지므로 제목으로 포커스를 옮긴다.

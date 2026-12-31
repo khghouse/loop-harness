@@ -542,7 +542,7 @@ test("등록 응답이 늦게 와도 그사이 지운 댓글이 다시 보이지
   await commentInput(page).fill("새 댓글");
   await submitButton(page).click();
   await processed;
-  await commentInput(page).fill("이어서 쓴 댓글");
+  await commentInput(page).fill("새 댓글 이어서 쓴 댓글");
   await deleteButton(page, nickname).click();
   await confirmButton(page).click();
   await expect(commentSection(page).getByText("A의 댓글", { exact: true })).toHaveCount(0);
@@ -552,7 +552,32 @@ test("등록 응답이 늦게 와도 그사이 지운 댓글이 다시 보이지
   await expect(commentSection(page).getByRole("listitem").last()).toContainText("새 댓글");
   await expect(commentHeading(page, 3)).toBeVisible();
   await expect(commentSection(page).getByText("A의 댓글", { exact: true })).toHaveCount(0);
-  await expect(commentInput(page)).toHaveValue("이어서 쓴 댓글");
+  await expect(commentInput(page)).toHaveValue(" 이어서 쓴 댓글");
+});
+
+test("등록 응답이 늦게 와도 방금 등록하고 지운 댓글이 다시 보이지 않는다", async ({ page }) => {
+  seedDeleteFixture();
+  await logIn(page, email, nickname);
+  await openFixturePost(page);
+  const { processed, release } = await holdResponse(page, "**/api/posts/1/comments");
+
+  await commentInput(page).fill("새 댓글");
+  await submitButton(page).click();
+  await processed;
+  await commentInput(page).fill("고쳐 쓴 댓글");
+  // 앞 댓글을 지운 응답으로 새 댓글이 먼저 보이고, 그 댓글을 또 지운다.
+  await deleteButton(page, nickname).click();
+  await confirmButton(page).click();
+  await expect(commentSection(page).getByRole("listitem").last()).toContainText("새 댓글");
+  await deleteButton(page, nickname).click();
+  await confirmButton(page).click();
+  await expect(commentHeading(page, 2)).toBeVisible();
+
+  release();
+  await expect(submitButton(page)).toBeEnabled();
+  await expect(commentHeading(page, 2)).toBeVisible();
+  await expect(deleteButton(page, nickname)).toHaveCount(0);
+  await expect(commentInput(page)).toHaveValue("고쳐 쓴 댓글");
 });
 
 test("삭제 응답이 늦게 와도 그사이 등록한 댓글이 남는다", async ({ page }) => {
