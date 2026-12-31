@@ -12,7 +12,7 @@
 - DB: `docker compose up -d --wait`. 개발 DB `community_board`, 테스트 DB `community_board_test`(`go test`), E2E DB `community_board_e2e`(Playwright). 테스트 DB와 E2E DB는 `scripts/check.sh`가 만듭니다. `compose.yaml`의 `name`으로 어느 worktree에서 실행해도 같은 컨테이너와 볼륨을 씁니다(harness ADR-0025).
 - 코드 생성: `cd backend && go generate ./...`, `cd frontend && npm run generate:api`. 생성된 코드는 고치지 않고 원본(계약, SQL)을 고친 뒤 다시 생성해 커밋합니다.
 - Go 개발 도구(sqlc, goose, oapi-codegen, golangci-lint, govulncheck)는 `backend/`에서 `go tool -modfile=tools.mod <도구>`로 실행합니다.
-- 부분 검증: 백엔드 `cd backend && go tool -modfile=tools.mod golangci-lint run ./... && DATABASE_URL=postgres://community_board:community_board@localhost:5432/community_board_test go test -count=1 ./...`(테스트 DB를 쓰므로 캐시를 끕니다), 프론트엔드 `cd frontend && npm run lint && npm test`, E2E `cd frontend && npx playwright test`.
+- 부분 검증: 백엔드 `cd backend && go tool -modfile=tools.mod golangci-lint run ./... && DATABASE_URL=postgres://community_board:community_board@localhost:5432/community_board_test go test -count=1 ./...`(테스트 DB를 쓰므로 캐시를 끕니다), 프론트엔드 `cd frontend && npm run lint && npm test`, E2E `cd frontend && npm run build && npx playwright test`(프로덕션 서버로 확인하는 테스트가 있어 빌드가 먼저입니다. 빌드가 오래됐으면 예전 화면을 검사합니다).
 - 실행: 백엔드 `cd backend && DATABASE_URL=postgres://community_board:community_board@localhost:5432/community_board go run ./cmd/server`(8080), 프론트엔드 `cd frontend && npm run dev`(3000, `/api`를 8080으로 넘깁니다).
 
 ## QA 실행
@@ -22,7 +22,7 @@ QA 역할이 검증용 worktree에서 앱을 띄울 때 씁니다(`harness/roles
 | 용도 | 백엔드 | 프론트엔드 | DB |
 |---|---|---|---|
 | 개발 | 8080 | 3000 | `community_board` |
-| E2E(`scripts/check.sh`) | 18080 | 13000 | `community_board_e2e` |
+| E2E(`scripts/check.sh`) | 18080 | 13000, 13001(프로덕션 빌드) | `community_board_e2e` |
 | 기능 QA | 8180 | 3100 | `community_board_qa` |
 | 통합 검증 QA | 8280 | 3200 | `community_board_qa_<묶음>` |
 

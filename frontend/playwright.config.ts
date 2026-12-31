@@ -2,6 +2,9 @@ import { defineConfig, devices } from "@playwright/test";
 
 // E2E 테스트 (docs ADR-0005). 개발 서버(3000, 8080)와 겹치지 않게 전용 포트와 전용 DB(community_board_e2e)를 쓴다.
 const webPort = 13000;
+// 프로덕션 빌드에서만 나는 동작(프리페치, 브라우저 캐시)을 확인하는 서버. npm run build가 만든 것을 띄운다.
+// /api 넘기기는 빌드할 때 정해져 E2E 백엔드로 가지 않으므로, 이 서버에서는 화면만 연다.
+export const productionURL = "http://localhost:13001";
 const apiPort = 18080;
 const databaseURL =
   process.env.E2E_DATABASE_URL ??
@@ -27,6 +30,11 @@ export default defineConfig({
     {
       command: `npm run dev -- --port ${webPort}`,
       url: `http://localhost:${webPort}`,
+      env: { API_ORIGIN: `http://localhost:${apiPort}` },
+    },
+    {
+      command: `npm run start -- --port ${new URL(productionURL).port}`,
+      url: productionURL,
       env: { API_ORIGIN: `http://localhost:${apiPort}` },
     },
   ],
