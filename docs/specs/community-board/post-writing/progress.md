@@ -9,7 +9,7 @@
 | PM | PM post-writing | local_f169b573-d408-4875-b113-da050601588f | 2026-12-14 | 종료 |
 | 구현 | 구현 post-writing | local_343ca290-a594-45f5-ad8c-d592f9d0bf1a | 2026-12-14 | 종료 |
 | QA | QA post-writing | local_0089ae18-ae45-4d49-858e-4583a4e5cd0e | 2026-12-14 | 종료 |
-| 구현 | 하네스 총괄 | local_c09f9a8b-e809-47ef-a70a-13ffa9a2a454 | 2026-12-31 | 진행 중 |
+| 구현 | 하네스 총괄 | local_c09f9a8b-e809-47ef-a70a-13ffa9a2a454 | 2026-12-31 | 종료 |
 
 ## 로그
 
@@ -59,3 +59,6 @@
 - 2026-12-14 [상태 변경] 사용자가 기능 완료를 확인함(QA 2회차 통과, b1c8d0b). 역할 표의 모든 행을 종료로 바꿈. PR https://github.com/khghouse/loop-harness/pull/6 머지는 사용자 / PM
 - 2026-12-31 [상태 변경] 탐색 결함 7 수정 시작. 출처: 브랜치 `qa/explore1`(`20937c8`)의 `docs/specs/community-board/qa/explore1.md` 결함 7. 사용자 결정 2026-12-31(차단으로 올리고 먼저 고침, CB-US-5 수용 시나리오 6). 수정 브랜치 `fix/write-link-expired`, worktree `.claude/worktrees/fix-write-link-expired`, 수정 base `d0e1a55` / 구현
 - 2026-12-31 [이슈 처리] 프로덕션 빌드에서 목록을 보는 사이 세션이 끝나면 "글쓰기"가 작성 화면을 엶(plan.md 3절 "방문자 차단", CB-FR-037) / 원인: 작성 화면 본문이 정적이라 브라우저가 프리페치한 것을 5분 동안 그대로 씀. "글쓰기"를 눌러도 서버 요청이 0건이라 `proxy.ts`가 돌지 않음(프로덕션 서버에서 요청을 세어 확인) / 수정: 폼을 요청 시점에 그리게 해(`connection()`) 화면을 열 때마다 proxy를 거침. 수정 화면(`/posts/[postId]/edit`)은 원래 이렇게 동작함. 링크의 프리페치만 끄는 방법(`prefetch={false}`)은 작성 화면을 한 번 연 뒤 만료되면 여전히 요청이 0건이라 쓰지 않음 / 재현: 개발 서버는 프리페치를 하지 않아 E2E 설정에 프로덕션 서버(13001)를 더하고, "목록을 보는 사이 세션이 끝나면 글쓰기를 누를 때 로그인 화면으로 간다"가 고치기 전에 실패(`/posts/new`에 머묾)하는 것을 확인함 / 구현
+- 2026-12-31 [상태 변경] draft PR https://github.com/khghouse/loop-harness/pull/47, 커밋 `8168dc8`. 커밋 전 같은 코드에서 `scripts/check.sh` exit 0(Vitest 101건, E2E 84건) / 구현
+- 2026-12-31 [리뷰 처리] 코드 리뷰(탐색 결함 7 수정분, 범위 `d0e1a55..8168dc8`) / CRITICAL 0, HIGH 0, MEDIUM 0, LOW 1, Q 0. 종료 조건 충족 / S1(`page.tsx` 주석의 "화면을 열 때마다"가 뒤로 가기와 앞으로 가기까지 뜻해 실제보다 넓음) 수용: 주석을 "링크로 열 때마다"로 좁힘. 위 [이슈 처리]의 같은 표현도 링크로 여는 경우를 뜻함 / 구현
+- 2026-12-31 [상태 변경] 역할 표의 이 수정 행을 "종료"로 바꿈. 머지는 사용자 / 구현
