@@ -532,3 +532,24 @@ test("확정하는 동안 팝업 버튼이 꺼지고, 예상하지 못한 응답
   await expect(page).toHaveURL(listPath());
   expect(postDeleted(aPost)).toBe(true);
 });
+
+// 댓글 팝업과 같은 컴포넌트다(comments.spec.ts에 응답을 기다리는 경우가 있다).
+test("삭제 팝업을 연 채 뒤로 갔다가 앞으로 오면 팝업이 닫혀 있고 다시 열 수 있다", async ({ page }) => {
+  const { aPost } = seedDelete();
+  await logIn(page, aEmail, aNickname);
+  await openPost(page, aTitle);
+
+  await deleteButton(page).click();
+  await expect(postDialog(page)).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(listPath());
+  await page.goForward();
+  await expect(deleteButton(page)).toBeVisible();
+  await expect(postDialog(page)).toBeHidden();
+
+  await deleteButton(page).click();
+  await expect(postCancel(page)).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(postDialog(page)).toBeHidden();
+  expect(postDeleted(aPost)).toBe(false);
+});

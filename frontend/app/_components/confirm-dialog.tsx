@@ -1,6 +1,6 @@
 "use client";
 
-import { type RefObject, useId } from "react";
+import { type RefObject, useId, useLayoutEffect } from "react";
 
 type Props = {
   dialogRef: RefObject<HTMLDialogElement | null>;
@@ -18,6 +18,12 @@ type Props = {
 // id는 시안의 dlg-title, dlg-desc를 바탕으로 하되 한 화면에 팝업이 둘이라 겹치지 않게 useId를 붙인다.
 export function ConfirmDialog({ dialogRef, cancelRef, title, description, pending, onCancel, onConfirm }: Props) {
   const id = useId();
+  // Next.js는 떠난 화면을 Activity로 숨겨 DOM을 남긴다. 열린 채 숨으면 돌아왔을 때 모달이 아닌 상자로 보이므로 숨겨질 때 닫는다.
+  // 숨은 동안에는 ref가 비어 여는 쪽이 닫을 수 없다.
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    return () => dialog?.close();
+  }, [dialogRef]);
   return (
     <dialog
       ref={dialogRef}
