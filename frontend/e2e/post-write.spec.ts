@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { productionURL } from "../playwright.config";
 import { logIn } from "./auth";
 import { deleteSessions, insertMember, memberPassword, postCount, resetDb, seedPosts, viewCount } from "./db";
 import { waitForQuiet } from "./quiet";
@@ -245,6 +246,24 @@ test("작성 중 세션이 끝나면 등록할 때 로그인 화면으로 간다
   await submitButton(page).click();
   await expect(page).toHaveURL(/\/login\?next=%2Fposts%2Fnew$/);
   expect(postCount()).toBe(0);
+});
+
+// 개발 서버는 프리페치를 하지 않아 프로덕션 서버에서 확인한다. 쿠키는 포트를 가리지 않아 로그인은 개발 서버에서 한다.
+test("목록을 보는 사이 세션이 끝나면 글쓰기를 누를 때 로그인 화면으로 간다", async ({ page }) => {
+  insertMember(email, nickname);
+  await logIn(page, email, nickname);
+
+  await page.goto(productionURL);
+  await waitForQuiet(page);
+  // 작성 화면을 한 번 열어 브라우저에 남은 화면도 쓰지 않아야 한다.
+  await clickWrite(page);
+  await page.getByRole("link", { name: "취소" }).click();
+  await expect(page).toHaveURL(`${productionURL}/`);
+  await waitForQuiet(page);
+  deleteSessions(email);
+
+  await page.getByRole("link", { name: "글쓰기" }).click();
+  await expect(page).toHaveURL(/\/login\?next=%2Fposts%2Fnew$/);
 });
 
 test("등록을 누르면 응답 전까지 등록 버튼이 꺼진다", async ({ page }) => {
