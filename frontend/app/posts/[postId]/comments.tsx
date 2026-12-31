@@ -37,7 +37,7 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
   // 지금 보이는 댓글 수를 목록의 [n]과 게시글 삭제 팝업이 읽게 알린다(lib/comment-counts.ts, post-manage plan.md 3절 "시안의 제안 문구").
   // Activity로 숨겼다가 다시 보일 때도 layout effect가 다시 돌아, 보이는 상세의 수가 된다.
   useLayoutEffect(() => {
-    setCommentCount(Number(postId), items.length);
+    setCommentCount(Number(postId), items);
   }, [postId, items]);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);

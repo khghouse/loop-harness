@@ -8,7 +8,7 @@ import type { components } from "@/lib/api/schema.gen";
 import { formatListDate } from "@/lib/format";
 import { type ListState, listHref, parseField, parsePage, parseQuery, parseSort, type Search } from "@/lib/params";
 
-import { CommentCount, CommentCountReset } from "./comment-count";
+import { CommentCount } from "./comment-count";
 import { Pagination } from "./pagination";
 import { SearchForm } from "./search-form";
 import { SortNav } from "./sort-nav";
@@ -22,7 +22,6 @@ export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main className="mx-auto flex max-w-content flex-col gap-5 px-10 pt-8 pb-14">
       <h1 className="sr-only">게시글 목록</h1>
-      <CommentCountReset />
       <Suspense>
         <SearchBar searchParams={searchParams} />
       </Suspense>
@@ -174,7 +173,7 @@ function PostTable({ caption, items, children }: { caption: string; items?: Post
                     <Link href={`/posts/${post.id}`} prefetch={false} className="min-w-0 truncate text-ink no-underline hover:text-primary-hover">
                       {post.title}
                     </Link>
-                    <CommentCount postId={post.id} count={post.commentCount} />
+                    <CommentCount post={post} />
                   </div>
                 </td>
                 <td className={`${tdClass} truncate`}>{post.authorNickname}</td>

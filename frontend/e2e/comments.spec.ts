@@ -131,6 +131,45 @@ test("등록한 상세에서 바로 뒤로 가도 목록의 댓글 수가 바뀌
   await expect(listRow(page, "게시글 1")).toContainText("[2]");
 });
 
+test("한 번 연 글도 목록을 새로 받으면 그사이 남이 바꾼 댓글 수가 보인다", async ({ page }) => {
+  seedPosts(25);
+  insertComment(25, 1, "첫 댓글");
+  insertComment(25, 1, "둘째 댓글");
+  const row = listRow(page, "게시글 25");
+  const openAndBack = async (n: number) => {
+    await row.getByRole("link").click();
+    await expect(commentHeading(page, n)).toBeVisible();
+    await page.goBack();
+    await expect(row).toContainText(`[${n}]`);
+  };
+  await page.goto("/");
+  await openAndBack(2);
+
+  // 정렬
+  insertComment(25, 1, "셋째 댓글");
+  await page.getByRole("navigation", { name: "정렬" }).getByRole("link", { name: "댓글순", exact: true }).click();
+  await expect(page).toHaveURL(/sort=comments/);
+  await expect(row).toContainText("[3]");
+
+  // 페이지
+  await openAndBack(3);
+  insertComment(25, 1, "넷째 댓글");
+  const pager = page.getByRole("navigation", { name: "페이지 이동" });
+  await pager.getByRole("link", { name: "2페이지", exact: true }).click();
+  await expect(row).toHaveCount(0);
+  await pager.getByRole("link", { name: "1페이지", exact: true }).click();
+  await expect(row).toContainText("[4]");
+
+  // 검색. 모두 지워졌으면 [n]이 없다(CB-D-013).
+  await openAndBack(4);
+  sql("UPDATE comments SET deleted_at = now() WHERE post_id = 25");
+  await page.getByLabel("검색어").fill("게시글 25");
+  await page.getByRole("button", { name: "검색", exact: true }).click();
+  await expect(page).toHaveURL(/q=/);
+  await expect(row).toHaveCount(1);
+  await expect(row).not.toContainText("[");
+});
+
 test("방문자는 댓글 30개를 오래된 순으로 모두 본다", async ({ page }) => {
   seedPosts(2);
   // 넣는 순서와 작성 시각 순서가 다르다. i번째 댓글은 (i*7 mod 30)분에 썼다.
