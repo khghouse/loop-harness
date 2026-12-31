@@ -32,6 +32,8 @@ export function PostActions({ postId, canEdit, canDelete, commentCount }: Props)
     count > 0 ? `이 글에 달린 댓글 ${count}개도 함께 삭제돼요. 삭제한 뒤에는 되돌릴 수 없어요.` : "삭제한 뒤에는 되돌릴 수 없어요.";
 
   function openDelete() {
+    // 확정하고 떠났다가 응답 전에 돌아온 경우다(comments.tsx openDelete).
+    if (deleting) return;
     dialogRef.current?.showModal();
     cancelRef.current?.focus();
   }

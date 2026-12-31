@@ -83,6 +83,8 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
   }
 
   function openDelete(id: number, button: HTMLButtonElement) {
+    // 확정하고 떠났다가 응답 전에 돌아온 경우다. 지금 열면 두 버튼이 꺼진 채 뜨고, 앞 요청의 응답이 이 팝업을 닫는다.
+    if (deleting) return;
     setTarget({ id, button });
     dialogRef.current?.showModal();
     cancelRef.current?.focus();
