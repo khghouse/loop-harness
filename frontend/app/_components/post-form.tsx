@@ -82,11 +82,22 @@ export function PostForm({ postId, initial = emptyPost, submitLabel, cancelHref,
       const { data, error, response } = await browserApi.POST("/posts", { body: { title, body } });
       return { detail: response.status === 201 && data ? `/posts/${data.id}` : undefined, error, status: response.status };
     }
-    const { error, response } = await browserApi.PUT("/posts/{postId}", {
-      params: { path: { postId: postId as unknown as number } },
-      body: { title, body },
-    });
-    return { detail: response.status === 204 ? `/posts/${postId}` : undefined, error, status: response.status };
+    const save = (lastSaves.get(postId) ?? 0) + 1;
+    lastSaves.set(postId, save);
+    let succeeded = false;
+    try {
+      const { error, response } = await browserApi.PUT("/posts/{postId}", {
+        params: { path: { postId: postId as unknown as number } },
+        body: { title, body },
+      });
+      succeeded = response.status === 204;
+      return { detail: succeeded ? `/posts/${postId}` : undefined, error, status: response.status, save };
+    } finally {
+      // 실패한 저장은 세지 않는다. 먼저 보낸 저장의 늦은 응답을 버리지 않게 한다.
+      if (!succeeded && lastSaves.get(postId) === save) {
+        lastSaves.set(postId, save - 1);
+      }
+    }
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -95,12 +106,8 @@ export function PostForm({ postId, initial = emptyPost, submitLabel, cancelHref,
     const leavesAtSubmit = leaves.current;
     const hasLeft = () => leaves.current !== leavesAtSubmit;
     const before = initialRef.current;
-    const save = postId === undefined ? 0 : (lastSaves.get(postId) ?? 0) + 1;
-    if (postId !== undefined) {
-      lastSaves.set(postId, save);
-    }
     try {
-      const { detail, error, status } = await submit();
+      const { detail, error, status, save } = await submit();
       if (detail) {
         if (postId !== undefined) {
           // 저장한 값이 새 처음 값이다. 숨긴 화면은 서버가 준 새 값을 다시 보일 때에야 반영하므로,

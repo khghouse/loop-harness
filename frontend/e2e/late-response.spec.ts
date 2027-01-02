@@ -521,3 +521,19 @@ test("저장을 두 번 하고 모두 응답 전에 떠나면 나중에 저장�
   await expect(visible(page, "나중 제목")).toBeVisible();
   expect(viewCount(myPost)).toBe(3);
 });
+
+test("나중에 보낸 저장이 실패하면 먼저 보낸 저장의 늦은 응답으로 저장한 내용이 보인다", async ({ page }) => {
+  const { myPost } = seed();
+  const { url, release } = await saveAndGoBack(page, myPost);
+  await page.getByRole("link", { name: "수정" }).click();
+  await expect(page.getByLabel("제목", { exact: true })).toHaveValue("저장한 제목");
+  await page.route(url, (route) => route.continue());
+  await page.getByLabel("제목", { exact: true }).fill("");
+  await page.getByRole("button", { name: "저장" }).click();
+  await expect(page.getByText("제목을 입력해 주세요.")).toBeVisible();
+  await page.goBack();
+  await expect(visible(page, mine)).toBeVisible();
+
+  await deliver(page, url, release);
+  await expect(visible(page, "저장한 제목")).toBeVisible();
+});
