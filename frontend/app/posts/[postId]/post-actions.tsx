@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { ConfirmDialog } from "@/app/_components/confirm-dialog";
 import { browserApi } from "@/lib/api/client";
 import { useCommentCount } from "@/lib/comment-counts";
-import { markListsChanged } from "@/lib/list-changes";
+import { markListsChanged, markPostChanged } from "@/lib/late-changes";
 import { useShown } from "@/lib/use-shown";
 
 type Props = {
@@ -30,13 +30,6 @@ export function PostActions({ postId, canEdit, canDelete, commentCount }: Props)
   const deleteRef = useRef<HTMLButtonElement>(null);
   const [deleting, setDeleting] = useState(false);
   const shown = useShown();
-  // 떠난 뒤에 삭제 응답이 왔는지. 지운 글의 상세로 돌아오면 다시 받아 찾을 수 없는 게시글 화면을 보인다.
-  const gone = useRef(false);
-  useLayoutEffect(() => {
-    if (gone.current) {
-      router.replace(`/posts/${postId}`);
-    }
-  }, [router, postId]);
   const count = useCommentCount(Number(postId), commentCount);
   const description =
     count > 0 ? `이 글에 달린 댓글 ${count}개도 함께 삭제돼요. 삭제한 뒤에는 되돌릴 수 없어요.` : "삭제한 뒤에는 되돌릴 수 없어요.";
@@ -71,8 +64,9 @@ export function PostActions({ postId, canEdit, canDelete, commentCount }: Props)
     const deleted = status === 204 || status === 404;
     if (!shown.current) {
       // 응답을 기다리다 떠났으면 지금 보는 화면을 옮기지 않는다.
-      gone.current = deleted;
-      if (deleted || status === 401) {
+      if (deleted) {
+        markPostChanged(postId, null);
+      } else if (status === 401) {
         markListsChanged();
       }
       return;

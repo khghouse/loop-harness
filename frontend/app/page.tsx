@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { AccountSync } from "@/app/_components/account-sync";
 import { EmptyState } from "@/app/_components/empty-state";
+import { RefetchChangedList } from "@/app/_components/refetch-changed";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema.gen";
 import { formatListDate } from "@/lib/format";
@@ -10,7 +11,6 @@ import { type ListState, listHref, parseField, parsePage, parseQuery, parseSort,
 
 import { CommentCount } from "./comment-count";
 import { Pagination } from "./pagination";
-import { RefetchChangedList } from "./refetch-changed-list";
 import { SearchForm } from "./search-form";
 import { SortNav } from "./sort-nav";
 

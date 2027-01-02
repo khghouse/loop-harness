@@ -10,7 +10,7 @@ import type { components } from "@/lib/api/schema.gen";
 import { countChars, formatCount, limitChars } from "@/lib/char-count";
 import { formatDateTime } from "@/lib/format";
 import { setCommentCount } from "@/lib/comment-counts";
-import { markListsChanged } from "@/lib/list-changes";
+import { markListsChanged } from "@/lib/late-changes";
 import { mergeItems } from "@/lib/merge-items";
 import { useShown } from "@/lib/use-shown";
 
@@ -67,6 +67,13 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
     router.refresh();
   }
 
+  // 떠난 사이 바뀐 댓글 수는 숨은 이 화면이 알리지 못하므로(위 setCommentCount) 목록을 다시 받게 한다.
+  function markCountChanged() {
+    if (!shown.current) {
+      markListsChanged();
+    }
+  }
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPending(true);
@@ -77,6 +84,7 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
       });
       if (response.status === 201 && data) {
         const received = data.items.filter((c) => !deletedIds.current.has(c.id));
+        markCountChanged();
         setItems((now) => mergeItems(items, now, received));
         // 기다리는 동안 이어 쓴 부분은 남긴다. 앞을 고쳐 썼으면 모두 남긴다.
         setBody((now) => (now.startsWith(body) ? now.slice(body.length) : now));
@@ -134,6 +142,7 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
     setDeleting(false);
     setTarget(null);
     if (next) {
+      markCountChanged();
       deletedIds.current.add(target.id);
       const received = next;
       setItems((now) => mergeItems(items, now, received));

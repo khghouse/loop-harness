@@ -6,7 +6,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 
 import { browserApi } from "@/lib/api/client";
 import { countChars, formatCount, limitChars } from "@/lib/char-count";
-import { markListsChanged } from "@/lib/list-changes";
+import { markListsChanged, markPostChanged } from "@/lib/late-changes";
 
 const maxTitle = 50;
 const maxBody = 5000;
@@ -14,6 +14,8 @@ const maxBody = 5000;
 type Errors = { title?: boolean; body?: boolean };
 
 type PostInput = { title: string; body: string };
+
+const isSame = (a: PostInput, b: PostInput) => a.title === b.title && a.body === b.body;
 
 const emptyPost: PostInput = { title: "", body: "" };
 
@@ -48,7 +50,7 @@ export function PostForm({ postId, initial = emptyPost, submitLabel, cancelHref,
     const current = saved ?? shownInitial;
     setShownInitial(initial);
     setSaved(null);
-    if (current.title !== initial.title || current.body !== initial.body) {
+    if (!isSame(current, initial)) {
       setTitle(initial.title);
       setBody(initial.body);
       setErrors({});
@@ -91,6 +93,7 @@ export function PostForm({ postId, initial = emptyPost, submitLabel, cancelHref,
     setPending(true);
     const leavesAtSubmit = leaves.current;
     const hasLeft = () => leaves.current !== leavesAtSubmit;
+    const before = initialRef.current;
     try {
       const { detail, error, status } = await submit();
       if (detail) {
@@ -99,13 +102,19 @@ export function PostForm({ postId, initial = emptyPost, submitLabel, cancelHref,
           // 옛 처음 값으로 되돌려 두면 다시 열 때 잠깐 옛 값이 보이고 그사이 입력이 덮인다(QA-D2).
           // 서버는 제목 앞뒤 공백을 지워 저장하므로 같게 다듬는다(코드 리뷰 2회차 B1).
           const next = { title: title.trim(), body };
-          const before = initialRef.current;
+          if (hasLeft() && !isSame(initialRef.current, before) && !isSame(initialRef.current, next)) {
+            // 떠난 사이 더 나중에 저장한 값을 이미 받았다. 늦게 온 이 값으로 되돌리지 않는다.
+            markListsChanged();
+            return;
+          }
           initialRef.current = next;
           setSaved(next);
           if (hasLeft()) {
+            markPostChanged(postId, next);
             // 떠날 때 저장 전 값으로 되돌려 둔 칸도 저장한 값으로 바꾼다. 다시 열어 고치던 칸은 그대로 둔다.
             setTitle((now) => (now === before.title ? next.title : now));
             setBody((now) => (now === before.body ? next.body : now));
+            return;
           }
         }
       }

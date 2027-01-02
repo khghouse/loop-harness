@@ -7,7 +7,7 @@ import { useState } from "react";
 import { browserApi } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema.gen";
 import { stripNul } from "@/lib/char-count";
-import { markListsChanged } from "@/lib/list-changes";
+import { markListsChanged } from "@/lib/late-changes";
 import { useShown } from "@/lib/use-shown";
 
 type FieldName = keyof components["schemas"]["SignUpRequest"];

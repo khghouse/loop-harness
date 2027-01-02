@@ -48,6 +48,13 @@ async function deliver(page: Page, url: string, release: () => void) {
   await waitForQuiet(page);
 }
 
+// 떠났던 작성 화면을 다시 연다. 서버 응답이 오기 전에 채운 글자는 지워질 수 있어 응답을 기다린다.
+async function reopenWrite(page: Page) {
+  const opened = page.waitForResponse(/\/posts\/new\?_rsc=/);
+  await page.getByRole("link", { name: "글쓰기" }).click();
+  await (await opened).finished();
+}
+
 async function confirmDelete(page: Page) {
   await page.getByRole("article").getByRole("button", { name: "삭제" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "삭제", exact: true }).click();
@@ -152,7 +159,7 @@ test("글 등록 응답을 기다리다 새 글을 쓰기 시작하면 쓰던 �
   await processed;
   await page.getByRole("link", { name: "취소" }).click();
   await expect(page).toHaveURL(listURL);
-  await page.getByRole("link", { name: "글쓰기" }).click();
+  await reopenWrite(page);
   await write(page, "둘째 글", "둘째 본문");
 
   await deliver(page, "**/api/posts", release);
@@ -173,7 +180,7 @@ test("빈 글의 등록 응답을 기다리다 새 글을 쓰기 시작하면 �
   await processed;
   await page.getByRole("link", { name: "취소" }).click();
   await expect(page).toHaveURL(listURL);
-  await page.getByRole("link", { name: "글쓰기" }).click();
+  await reopenWrite(page);
   await page.getByLabel("내용", { exact: true }).fill("둘째 본문");
 
   await deliver(page, "**/api/posts", release);
@@ -235,8 +242,11 @@ test("로그인 응답을 기다리다 떠나면 보던 화면에 그대로 있�
   await page.getByLabel("비밀번호").fill(memberPassword);
   await page.getByRole("main").getByRole("button", { name: "로그인" }).click();
   await processed;
+  // Playwright는 붙잡은 응답의 쿠키를 미리 넣는다. 지워서 응답이 올 때 로그인되게 한다.
+  await page.context().clearCookies();
   await page.getByRole("banner").getByRole("link").first().click();
   await openPost(page, other);
+  await expect(page.getByRole("banner").getByRole("link", { name: "로그인" })).toBeVisible();
 
   await deliver(page, "**/api/sessions", release);
   await expect(page).toHaveURL(new RegExp(`/posts/${otherPost}$`));
@@ -300,4 +310,151 @@ test("세션이 끝난 줄 모르고 글을 지우다 떠나면 로그인 화면
   await expect(page).toHaveURL(new RegExp(`/posts/${otherPost}$`));
   expect(viewCount(otherPost)).toBe(1);
   expect(postDeleted(myPost)).toBe(false);
+});
+
+test("정렬이 다른 두 목록을 거쳐 글을 지우고 떠나면 더 앞의 목록에도 지운 글이 없다", async ({ page }) => {
+  const { myPost } = seed();
+  await logIn(page, email, nickname);
+  await page.getByRole("link", { name: "조회순" }).click();
+  await expect(page).toHaveURL(/sort=/);
+  await openPost(page, mine);
+  const url = `**/api/posts/${myPost}`;
+  const { processed, release } = await holdResponse(page, url);
+  await confirmDelete(page);
+  await processed;
+  await page.goBack();
+  await expect(page).toHaveURL(/sort=/);
+  await deliver(page, url, release);
+  await expect(row(page, mine)).toHaveCount(0);
+
+  await page.goBack();
+  await expect(page).toHaveURL(listURL);
+  await expect(row(page, other)).toBeVisible();
+  await expect(row(page, mine)).toHaveCount(0);
+});
+
+test("떠난 뒤 지운 글의 상세는 다른 글을 여러 개 보고 돌아와도 보이지 않는다", async ({ page }) => {
+  const { myPost } = seed();
+  for (const n of [1, 2, 3]) insertPost(1, `사이 글 ${n}`, "본문");
+  await logIn(page, email, nickname);
+  // 지울 글을 한 번 보고 목록으로 나와, 지운 뒤에도 그 상세가 기록에 남게 한다.
+  await openPost(page, mine);
+  await page.getByRole("link", { name: "목록으로" }).click();
+  await openPost(page, mine);
+  const url = `**/api/posts/${myPost}`;
+  const { processed, release } = await holdResponse(page, url);
+  await confirmDelete(page);
+  await processed;
+  // 팝업이 화면을 덮고 있어 뒤로 가기로 떠난다.
+  await page.goBack();
+  await expect(row(page, mine)).toBeVisible();
+  await deliver(page, url, release);
+  for (const n of [1, 2, 3]) {
+    await openPost(page, `사이 글 ${n}`);
+    await page.getByRole("link", { name: "목록으로" }).click();
+    await expect(page).toHaveURL(listURL);
+  }
+  // 기록: 목록, 지운 글, 목록, (사이 글, 목록) 세 번. 이동마다 화면이 바뀐 뒤에 다음으로 간다.
+  for (const title of ["사이 글 3", "사이 글 2", "사이 글 1"]) {
+    await page.goBack();
+    await expect(visible(page, title)).toBeVisible();
+    await page.goBack();
+    await expect(row(page, other)).toBeVisible();
+  }
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`/posts/${myPost}$`));
+  await expect(visible(page, "게시글을 찾을 수 없어요")).toBeVisible();
+  await expect(visible(page, mine)).toHaveCount(0);
+});
+
+test("먼저 보낸 저장의 응답이 나중에 와도 나중에 저장한 제목이 남는다", async ({ page }) => {
+  const { myPost } = seed();
+  const { url, release } = await saveAndCancel(page, myPost);
+  await page.getByRole("link", { name: "수정" }).click();
+  // 둘째 저장부터는 붙잡지 않는다.
+  await page.route(url, (route) => route.continue());
+  await page.getByLabel("제목", { exact: true }).fill("나중 제목");
+  await page.getByRole("button", { name: "저장" }).click();
+  await expect(visible(page, "나중 제목")).toBeVisible();
+  await page.getByRole("link", { name: "수정" }).click();
+  await expect(page.getByLabel("제목", { exact: true })).toHaveValue("나중 제목");
+  await page.getByLabel("내용", { exact: true }).fill("고치는 본문");
+
+  const arrived = page.waitForResponse(url);
+  release();
+  await arrived;
+  await waitForQuiet(page);
+  await expect(page.getByLabel("제목", { exact: true })).toHaveValue("나중 제목");
+  await expect(page.getByLabel("내용", { exact: true })).toHaveValue("고치는 본문");
+});
+
+test("댓글 등록 응답을 기다리다 목록으로 가면 응답이 올 때 목록의 댓글 수가 바뀐다", async ({ page }) => {
+  const { myPost } = seed();
+  await logIn(page, email, nickname);
+  await openPost(page, mine);
+  const url = `**/api/posts/${myPost}/comments`;
+  const { processed, release } = await holdResponse(page, url);
+  await page.getByRole("textbox", { name: "댓글 입력" }).fill("댓글");
+  await page.getByRole("region", { name: /^댓글/ }).getByRole("button", { name: "등록" }).click();
+  await processed;
+  await page.goBack();
+  await expect(row(page, mine)).toBeVisible();
+  await expect(page.getByText("[1]")).toHaveCount(0);
+
+  await deliver(page, url, release);
+  await expect(page.getByText("[1]")).toBeVisible();
+});
+
+test("글 저장 응답을 기다리다 뒤로 가기로 상세에 가면 응답이 올 때 저장한 내용이 보이고 조회수는 한 번만 오른다", async ({ page }) => {
+  const { myPost } = seed();
+  await logIn(page, email, nickname);
+  await openPost(page, mine);
+  await page.getByRole("link", { name: "수정" }).click();
+  const url = `**/api/posts/${myPost}`;
+  const { processed, release } = await holdResponse(page, url);
+  await write(page, "저장한 제목", "저장한 본문");
+  await page.getByRole("button", { name: "저장" }).click();
+  await processed;
+  await page.goBack();
+  await expect(visible(page, mine)).toBeVisible();
+
+  await deliver(page, url, release);
+  await expect(visible(page, "저장한 제목")).toBeVisible();
+  await expect(page.getByRole("article").getByText("저장한 본문")).toBeVisible();
+  expect(viewCount(myPost)).toBe(2);
+  // 한 번 받은 뒤에는 떠났다가 돌아와도 다시 받지 않는다.
+  await page.goBack();
+  await expect(row(page, "저장한 제목")).toBeVisible();
+  await page.goForward();
+  await expect(visible(page, "저장한 제목")).toBeVisible();
+  await waitForQuiet(page);
+  expect(viewCount(myPost)).toBe(2);
+});
+
+test("목록에서 글을 여는 중에 늦은 응답이 와도 그 글이 열리고, 돌아간 목록에는 지운 글이 없다", async ({ page }) => {
+  const { otherPost, myPost } = seed();
+  await logIn(page, email, nickname);
+  await openPost(page, mine);
+  const url = `**/api/posts/${myPost}`;
+  const { processed, release } = await holdResponse(page, url);
+  await confirmDelete(page);
+  await processed;
+  await page.goBack();
+  await expect(row(page, other)).toBeVisible();
+  const detail = await holdResponse(page, `**/posts/${otherPost}?_rsc=*`);
+  await row(page, other).click();
+  await detail.processed;
+  const arrived = page.waitForResponse(url);
+  release();
+  await arrived;
+  // 다시 받기가 이동을 버렸는지 보려면 응답이 처리된 뒤에 상세를 보내야 한다. 화면 변화가 없어 두 프레임을 기다린다.
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  detail.release();
+  await expect(visible(page, other)).toBeVisible();
+  await waitForQuiet(page);
+  expect(viewCount(otherPost)).toBe(1);
+
+  await page.goBack();
+  await expect(row(page, other)).toBeVisible();
+  await expect(row(page, mine)).toHaveCount(0);
 });

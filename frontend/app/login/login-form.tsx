@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 import { browserApi } from "@/lib/api/client";
 import { formatRemaining, formatTime } from "@/lib/format";
-import { markListsChanged } from "@/lib/list-changes";
+import { markListsChanged } from "@/lib/late-changes";
 import { safeNextPath } from "@/lib/next-path";
 import { useShown } from "@/lib/use-shown";
 
