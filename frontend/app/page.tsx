@@ -10,6 +10,7 @@ import { type ListState, listHref, parseField, parsePage, parseQuery, parseSort,
 
 import { CommentCount } from "./comment-count";
 import { Pagination } from "./pagination";
+import { RefetchChangedList } from "./refetch-changed-list";
 import { SearchForm } from "./search-form";
 import { SortNav } from "./sort-nav";
 
@@ -86,7 +87,7 @@ async function PostList({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
   // 화면 상태는 post-search plan.md 3절 "화면 상태" 순서다.
   if (searching && totalPages === 0) {
     return (
-      <PostTable caption="게시글 목록 (검색 결과 없음)">
+      <PostTable caption="게시글 목록 (검색 결과 없음)" items={items}>
         <EmptyState
           icon={
             <>
@@ -106,7 +107,7 @@ async function PostList({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
 
   if (totalPages === 0) {
     return (
-      <PostTable caption="게시글 목록 (게시글 없음)">
+      <PostTable caption="게시글 목록 (게시글 없음)" items={items}>
         <EmptyState
           icon={
             <>
@@ -126,7 +127,7 @@ async function PostList({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
   return (
     <>
       {items.length === 0 ? (
-        <PostTable caption="게시글 목록 (없는 페이지)">
+        <PostTable caption="게시글 목록 (없는 페이지)" items={items}>
           <EmptyState
             icon={
               <>
@@ -148,9 +149,10 @@ async function PostList({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
   );
 }
 
-function PostTable({ caption, items, children }: { caption: string; items?: PostSummary[]; children?: React.ReactNode }) {
+function PostTable({ caption, items, children }: { caption: string; items: PostSummary[]; children?: React.ReactNode }) {
   return (
     <div className="overflow-hidden rounded-lg border border-line bg-surface">
+      <RefetchChangedList items={items} />
       <table className="w-full table-fixed border-collapse">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -162,7 +164,7 @@ function PostTable({ caption, items, children }: { caption: string; items?: Post
             <th scope="col" className={`${thClass} w-28 pr-5 text-right`}>조회</th>
           </tr>
         </thead>
-        {items && (
+        {items.length > 0 && (
           <tbody>
             {items.map((post) => (
               <tr key={post.id}>

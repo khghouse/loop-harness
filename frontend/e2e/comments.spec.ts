@@ -16,6 +16,7 @@ import {
   sql,
   viewCount,
 } from "./db";
+import { holdResponse } from "./hold-response";
 import { waitForQuiet } from "./quiet";
 
 const email = "minji@example.com";
@@ -552,25 +553,6 @@ test("댓글 삭제를 확정하고 떠났다가 응답 전에 돌아와도 잠�
   await expect(deleteDialog(page).getByRole("button", { name: "취소" })).toBeFocused();
   expect(commentDeleted(second)).toBe(false);
 });
-
-// 서버는 요청을 바로 처리하고 그 응답만 늦게 온다.
-async function holdResponse(page: Page, url: string) {
-  let release = () => {};
-  const gate = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  let handled = () => {};
-  const processed = new Promise<void>((resolve) => {
-    handled = resolve;
-  });
-  await page.route(url, async (route) => {
-    const response = await route.fetch();
-    handled();
-    await gate;
-    await route.fulfill({ response });
-  });
-  return { processed, release };
-}
 
 test("등록 응답이 늦게 와도 그사이 지운 댓글이 다시 보이지 않고 이어 쓴 글이 남는다", async ({ page }) => {
   seedDeleteFixture();
