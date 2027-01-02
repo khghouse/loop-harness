@@ -127,13 +127,13 @@ test("글 삭제 응답을 기다리다 떠났다가 응답 전에 돌아오면 
   await expect(row(page, mine)).toHaveCount(0);
 });
 
-test("글 등록 응답을 기다리다 취소하고 다른 글을 열면 그 글이 그대로 있고, 돌아간 목록에는 새 글이 있다", async ({ page }) => {
+test("글 등록 응답을 기다리다 뒤로 가서 다른 글을 열면 그 글이 그대로 있고, 돌아간 목록에는 새 글이 있다", async ({ page }) => {
   const { otherPost } = seed();
   await logIn(page, email, nickname);
   const { processed, release } = await holdResponse(page, "**/api/posts");
   await page.getByRole("link", { name: "글쓰기" }).click();
   await write(page, "늦게 등록된 글", "본문");
-  // 취소로 연 목록이 등록 전 것이 되게, 등록이 처리되기 전의 목록을 뒤로 가기로 다시 본다.
+  // 뒤로 가기로 등록이 처리되기 전에 받은 목록을 다시 본다.
   await page.getByRole("button", { name: "등록" }).click();
   await processed;
   await page.goBack();
@@ -405,8 +405,7 @@ test("댓글 등록 응답을 기다리다 목록으로 가면 응답이 올 때
   await expect(page.getByText("[1]")).toBeVisible();
 });
 
-test("글 저장 응답을 기다리다 뒤로 가기로 상세에 가면 응답이 올 때 저장한 내용이 보이고 조회수는 한 번만 오른다", async ({ page }) => {
-  const { myPost } = seed();
+async function saveAndGoBack(page: Page, myPost: number) {
   await logIn(page, email, nickname);
   await openPost(page, mine);
   await page.getByRole("link", { name: "수정" }).click();
@@ -417,6 +416,12 @@ test("글 저장 응답을 기다리다 뒤로 가기로 상세에 가면 응답
   await processed;
   await page.goBack();
   await expect(visible(page, mine)).toBeVisible();
+  return { url, release };
+}
+
+test("글 저장 응답을 기다리다 뒤로 가기로 상세에 가면 응답이 올 때 저장한 내용이 보이고 조회수는 한 번만 오른다", async ({ page }) => {
+  const { myPost } = seed();
+  const { url, release } = await saveAndGoBack(page, myPost);
 
   await deliver(page, url, release);
   await expect(visible(page, "저장한 제목")).toBeVisible();
@@ -457,4 +462,62 @@ test("목록에서 글을 여는 중에 늦은 응답이 와도 그 글이 열�
   await page.goBack();
   await expect(row(page, other)).toBeVisible();
   await expect(row(page, mine)).toHaveCount(0);
+});
+
+test("고치기 전 상세에서 댓글을 등록하고 또 쓰는 중에 저장 응답이 오면 저장한 내용이 보이고 쓰던 댓글이 남는다", async ({ page }) => {
+  const { myPost } = seed();
+  const { url, release } = await saveAndGoBack(page, myPost);
+  const input = page.getByRole("textbox", { name: "댓글 입력" });
+  await input.fill("등록한 댓글");
+  await page.getByRole("region", { name: /^댓글/ }).getByRole("button", { name: "등록" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "댓글 1" })).toBeVisible();
+  await input.fill("쓰던 댓글");
+
+  await deliver(page, url, release);
+  await expect(visible(page, "저장한 제목")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "댓글 1" })).toBeVisible();
+  await expect(input).toHaveValue("쓰던 댓글");
+
+  // 링크로 새로 들어오면 전처럼 빈 입력창이다.
+  await page.getByRole("link", { name: "목록으로" }).click();
+  await openPost(page, "저장한 제목");
+  await expect(input).toHaveValue("");
+});
+
+test("저장한 글을 원래대로 되돌려 저장하면 먼저 보낸 저장의 늦은 응답이 와도 상세를 다시 받지 않는다", async ({ page }) => {
+  const { myPost } = seed();
+  const { url, release } = await saveAndCancel(page, myPost);
+  await page.getByRole("link", { name: "수정" }).click();
+  await expect(page.getByLabel("제목", { exact: true })).toHaveValue("저장한 제목");
+  await page.route(url, (route) => route.continue());
+  await write(page, mine, "처음 본문");
+  await page.getByRole("button", { name: "저장" }).click();
+  await expect(visible(page, mine)).toBeVisible();
+  expect(viewCount(myPost)).toBe(3);
+
+  await deliver(page, url, release);
+  await expect(visible(page, mine)).toBeVisible();
+  expect(viewCount(myPost)).toBe(3);
+});
+
+test("저장을 두 번 하고 모두 응답 전에 떠나면 나중에 저장한 상세를 다시 받지 않는다", async ({ page }) => {
+  const { myPost } = seed();
+  const first = await saveAndCancel(page, myPost);
+  await page.getByRole("link", { name: "수정" }).click();
+  await expect(page.getByLabel("제목", { exact: true })).toHaveValue("저장한 제목");
+  const second = await holdResponse(page, first.url);
+  await page.getByLabel("제목", { exact: true }).fill("나중 제목");
+  await page.getByRole("button", { name: "저장" }).click();
+  await second.processed;
+  await page.getByRole("link", { name: "취소" }).click();
+  await expect(visible(page, "나중 제목")).toBeVisible();
+  expect(viewCount(myPost)).toBe(3);
+
+  // 둘째 요청을 아직 붙잡고 있어 waitForQuiet로 기다릴 수 없다. 다시 받았으면 아래 조회수에 남는다.
+  const arrived = page.waitForResponse(first.url);
+  first.release();
+  await arrived;
+  await deliver(page, first.url, second.release);
+  await expect(visible(page, "나중 제목")).toBeVisible();
+  expect(viewCount(myPost)).toBe(3);
 });

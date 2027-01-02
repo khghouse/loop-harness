@@ -36,6 +36,21 @@ export function markPostChanged(postId: string, saved: Saved | null) {
   markListsChanged();
 }
 
+// 보고 있는 상세를 다시 받는 중인 글. 새로 들어온 것과 구분해 쓰던 댓글을 남긴다(app/posts/[postId]/comments.tsx).
+const refetching = new Set<string>();
+
+export function startPostRefetch(postId: string) {
+  refetching.add(postId);
+}
+
+export function isPostRefetching(postId: string): boolean {
+  return refetching.has(postId);
+}
+
+export function endPostRefetch(postId: string) {
+  refetching.delete(postId);
+}
+
 export function useListOutdated(items: readonly unknown[]): boolean {
   return useSyncExternalStore(
     subscribe,

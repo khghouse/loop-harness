@@ -10,7 +10,7 @@ import type { components } from "@/lib/api/schema.gen";
 import { countChars, formatCount, limitChars } from "@/lib/char-count";
 import { formatDateTime } from "@/lib/format";
 import { setCommentCount } from "@/lib/comment-counts";
-import { markListsChanged } from "@/lib/late-changes";
+import { endPostRefetch, isPostRefetching, markListsChanged } from "@/lib/late-changes";
 import { mergeItems } from "@/lib/merge-items";
 import { useShown } from "@/lib/use-shown";
 
@@ -35,8 +35,13 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
   if (shownInitial !== initialItems) {
     setShownInitial(initialItems);
     setItems(initialItems);
-    setBody("");
+    // 떠난 뒤에 저장한 글이라 보고 있는 이 화면을 다시 받은 것이면 쓰던 댓글을 남긴다(post-manage plan.md 3절 "응답을 기다리다 떠날 때").
+    if (!isPostRefetching(postId)) {
+      setBody("");
+    }
   }
+  // 다시 받았거나 받기 전에 떠났으면 끝난 것이다.
+  useLayoutEffect(() => () => endPostRefetch(postId), [postId, initialItems]);
   // 지금 보이는 댓글 수를 목록의 [n]과 게시글 삭제 팝업이 읽게 알린다(lib/comment-counts.ts, post-manage plan.md 3절 "시안의 제안 문구").
   // Activity로 숨겼다가 다시 보일 때도 layout effect가 다시 돌아, 보이는 상세의 수가 된다.
   useLayoutEffect(() => {

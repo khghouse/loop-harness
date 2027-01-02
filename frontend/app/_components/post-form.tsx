@@ -15,9 +15,10 @@ type Errors = { title?: boolean; body?: boolean };
 
 type PostInput = { title: string; body: string };
 
-const isSame = (a: PostInput, b: PostInput) => a.title === b.title && a.body === b.body;
-
 const emptyPost: PostInput = { title: "", body: "" };
+
+// 글마다 마지막으로 보낸 저장의 번호. 저장하면 수정 화면이 새로 만들어질 수 있어 컴포넌트 밖에 둔다.
+const lastSaves = new Map<string, number>();
 
 type PostFormProps = {
   // 수정할 게시글 ID. 없으면 작성(POST /posts), 있으면 수정(PUT /posts/{postId})이다.
@@ -50,7 +51,7 @@ export function PostForm({ postId, initial = emptyPost, submitLabel, cancelHref,
     const current = saved ?? shownInitial;
     setShownInitial(initial);
     setSaved(null);
-    if (!isSame(current, initial)) {
+    if (current.title !== initial.title || current.body !== initial.body) {
       setTitle(initial.title);
       setBody(initial.body);
       setErrors({});
@@ -94,6 +95,10 @@ export function PostForm({ postId, initial = emptyPost, submitLabel, cancelHref,
     const leavesAtSubmit = leaves.current;
     const hasLeft = () => leaves.current !== leavesAtSubmit;
     const before = initialRef.current;
+    const save = postId === undefined ? 0 : (lastSaves.get(postId) ?? 0) + 1;
+    if (postId !== undefined) {
+      lastSaves.set(postId, save);
+    }
     try {
       const { detail, error, status } = await submit();
       if (detail) {
@@ -102,8 +107,8 @@ export function PostForm({ postId, initial = emptyPost, submitLabel, cancelHref,
           // 옛 처음 값으로 되돌려 두면 다시 열 때 잠깐 옛 값이 보이고 그사이 입력이 덮인다(QA-D2).
           // 서버는 제목 앞뒤 공백을 지워 저장하므로 같게 다듬는다(코드 리뷰 2회차 B1).
           const next = { title: title.trim(), body };
-          if (hasLeft() && !isSame(initialRef.current, before) && !isSame(initialRef.current, next)) {
-            // 떠난 사이 더 나중에 저장한 값을 이미 받았다. 늦게 온 이 값으로 되돌리지 않는다.
+          if (hasLeft() && lastSaves.get(postId) !== save) {
+            // 떠난 사이 다시 저장했다. 늦게 온 먼저 값으로 되돌리지 않는다.
             markListsChanged();
             return;
           }
