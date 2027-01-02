@@ -192,7 +192,7 @@ func TestLogIn_FailureAfterLockExpires(t *testing.T) {
 	}
 }
 
-func TestLogIn_EmptyInput(t *testing.T) {
+func TestLogIn_InvalidInput(t *testing.T) {
 	ts, pool := newLoginServer(t)
 
 	tests := []struct {
@@ -203,6 +203,7 @@ func TestLogIn_EmptyInput(t *testing.T) {
 		{"empty email", "", memberPassword},
 		{"blank email", "   ", memberPassword},
 		{"empty password", memberEmail, ""},
+		{"NUL in email", "min\x00ji@example.com", memberPassword},
 	}
 	for _, tt := range tests {
 		var e api.Error
@@ -212,14 +213,14 @@ func TestLogIn_EmptyInput(t *testing.T) {
 		}
 	}
 	if n := failedCount(t, pool, memberEmail); n != 0 {
-		t.Errorf("failed_count after empty input = %d, want 0", n)
+		t.Errorf("failed_count after invalid input = %d, want 0", n)
 	}
 	var rows int
 	if err := pool.QueryRow(context.Background(), "SELECT count(*) FROM login_attempts").Scan(&rows); err != nil {
 		t.Fatalf("count login_attempts: %v", err)
 	}
 	if rows != 0 {
-		t.Errorf("login_attempts rows after empty input = %d, want 0", rows)
+		t.Errorf("login_attempts rows after invalid input = %d, want 0", rows)
 	}
 }
 

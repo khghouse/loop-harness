@@ -232,7 +232,7 @@ export interface components {
             /** @enum {string} */
             field: "email" | "nickname" | "password" | "passwordConfirm" | "title" | "body";
             /**
-             * @description invalid는 형식, 길이, 규칙 위반(게시글 제목과 내용, 댓글 내용은 비었거나 길 때. 게시글은 작성과 수정이 같다). duplicate는 이미 쓰이는 값. mismatch는 비밀번호 확인 불일치
+             * @description invalid는 형식, 길이, 규칙 위반(게시글 제목과 내용, 댓글 내용은 비었거나 길거나 널 문자가 있을 때. 게시글은 작성과 수정이 같다). duplicate는 이미 쓰이는 값. mismatch는 비밀번호 확인 불일치
              * @enum {string}
              */
             reason: "invalid" | "duplicate" | "mismatch";
@@ -956,7 +956,7 @@ export interface operations {
                     "application/json": components["schemas"]["Me"];
                 };
             };
-            /** @description 이메일이나 비밀번호가 비어 있다. 실패 횟수에 세지 않는다 */
+            /** @description 이메일이나 비밀번호가 비어 있거나, 이메일에 널 문자가 있다. 실패 횟수에 세지 않는다 */
             400: {
                 headers: {
                     [name: string]: unknown;

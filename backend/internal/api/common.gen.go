@@ -77,14 +77,14 @@ type Error struct {
 type FieldError struct {
 	Field FieldErrorField `json:"field"`
 
-	// Reason invalid는 형식, 길이, 규칙 위반(게시글 제목과 내용, 댓글 내용은 비었거나 길 때. 게시글은 작성과 수정이 같다). duplicate는 이미 쓰이는 값. mismatch는 비밀번호 확인 불일치
+	// Reason invalid는 형식, 길이, 규칙 위반(게시글 제목과 내용, 댓글 내용은 비었거나 길거나 널 문자가 있을 때. 게시글은 작성과 수정이 같다). duplicate는 이미 쓰이는 값. mismatch는 비밀번호 확인 불일치
 	Reason FieldErrorReason `json:"reason"`
 }
 
 // FieldErrorField defines model for FieldError.Field.
 type FieldErrorField string
 
-// FieldErrorReason invalid는 형식, 길이, 규칙 위반(게시글 제목과 내용, 댓글 내용은 비었거나 길 때. 게시글은 작성과 수정이 같다). duplicate는 이미 쓰이는 값. mismatch는 비밀번호 확인 불일치
+// FieldErrorReason invalid는 형식, 길이, 규칙 위반(게시글 제목과 내용, 댓글 내용은 비었거나 길거나 널 문자가 있을 때. 게시글은 작성과 수정이 같다). duplicate는 이미 쓰이는 값. mismatch는 비밀번호 확인 불일치
 type FieldErrorReason string
 
 // Me 로그인한 회원

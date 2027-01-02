@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 
@@ -24,9 +25,9 @@ func (s *Server) LogIn(ctx context.Context, req api.LogInRequestObject) (api.Log
 
 	email := auth.NormalizeEmail(req.Body.Email)
 	password := req.Body.Password
-	// 비어 있는 요청은 시도로 세지 않는다.
-	if email == "" || password == "" {
-		return api.LogIn400JSONResponse{Message: "이메일과 비밀번호를 입력해야 합니다"}, nil
+	// 비어 있거나 이메일에 DB의 text가 담지 못하는 널 문자가 있는 요청은 시도로 세지 않는다.
+	if email == "" || password == "" || strings.ContainsRune(email, 0) {
+		return api.LogIn400JSONResponse{Message: "이메일과 비밀번호를 올바르게 입력해야 합니다"}, nil
 	}
 
 	lockedUntil, err := s.queries.GetLoginLock(ctx, email)

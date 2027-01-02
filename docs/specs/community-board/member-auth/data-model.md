@@ -17,6 +17,8 @@
 | passwordHash | text | 필수. Argon2id PHC 문자열(docs ADR-0008) | CB-FR-027, docs ADR-0008 |
 | role | text | 가입하면 `member`. `admin`은 운영 측 절차로 만듭니다(프로젝트 스펙 가정) | CB-D-004 |
 
+- 널 문자: email과 nickname에 널 문자(U+0000)가 있으면 받지 않습니다. PostgreSQL의 `text`가 담지 못합니다. 가입 화면의 두 입력창은 널 문자를 뺍니다.
+
 ### 입력값 규칙
 
 저장하지 않지만 가입 요청에서 검사하는 값입니다.

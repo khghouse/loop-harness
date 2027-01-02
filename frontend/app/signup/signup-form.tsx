@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { browserApi } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema.gen";
+import { stripNul } from "@/lib/char-count";
 
 type FieldName = keyof components["schemas"]["SignUpRequest"];
 type Reason = components["schemas"]["FieldError"]["reason"];
@@ -58,7 +59,9 @@ export function SignupForm() {
     return {
       value: values[name],
       error: errors[name] && messages[name][errors[name]],
-      onChange: (value: string) => setValues((v) => ({ ...v, [name]: value })),
+      // 비밀번호는 사용자가 넣은 값을 바꾸지 않는다.
+      onChange: (value: string) =>
+        setValues((v) => ({ ...v, [name]: name === "email" || name === "nickname" ? stripNul(value) : value })),
     };
   }
 
