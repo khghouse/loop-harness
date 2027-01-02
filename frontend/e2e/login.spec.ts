@@ -93,6 +93,72 @@ test("5회 연속 실패하면 올바른 비밀번호로도 로그인되지 않�
   await expectLoggedIn(page);
 });
 
+test("로그인 화면을 떠났다가 다시 열면 안내와 입력이 없는 기본 화면이다", async ({ page }) => {
+  const main = page.getByRole("main");
+  const reopen = async () => {
+    await page.getByRole("banner").getByRole("link").first().click();
+    await expect(page).toHaveURL(/:\d+\/$/);
+    await page.getByRole("banner").getByRole("link", { name: "로그인" }).click();
+    await expect(page).toHaveURL(/\/login\?next=%2F$/);
+  };
+  const expectEmpty = async () => {
+    await expect(main.getByRole("button", { name: "로그인" })).toBeEnabled();
+    await expect(main.getByLabel("이메일")).toHaveValue("");
+    await expect(main.getByLabel("비밀번호")).toHaveValue("");
+    await expect(main.getByRole("alert")).toHaveCount(0);
+    await expect(main.getByText(/^남은 시간/)).toHaveCount(0);
+  };
+  // 다시 열 때와 같은 주소여야 떠난 화면이 다시 보인다.
+  await page.goto("/login?next=%2F");
+  await submit(page, { email, password: "wrongpass1" });
+  await expect(main.getByRole("alert")).toContainText("(남은 횟수 4회)");
+  await reopen();
+  await expectEmpty();
+
+  for (const left of [3, 2, 1]) {
+    await main.getByLabel("이메일").fill(email);
+    await main.getByLabel("비밀번호").fill("wrongpass1");
+    await main.getByRole("button", { name: "로그인" }).click();
+    await expect(main.getByRole("alert")).toContainText(`(남은 횟수 ${left}회)`);
+  }
+  await main.getByRole("button", { name: "로그인" }).click();
+  await expect(main.getByRole("alert")).toContainText("로그인이 잠시 제한되었어요");
+  await reopen();
+  await expectEmpty();
+
+  // 다시 제출하면 서버가 다시 잠금을 알린다(plan.md 3절 "로그인 잠금 화면").
+  await main.getByLabel("이메일").fill(email);
+  await main.getByLabel("비밀번호").fill(memberPassword);
+  await main.getByRole("button", { name: "로그인" }).click();
+  await expect(main.getByRole("alert")).toContainText("로그인이 잠시 제한되었어요");
+});
+
+test("로그인 응답을 기다리다 떠나면 늦게 온 오류 안내가 다시 연 화면에 보이지 않는다", async ({ page }) => {
+  const main = page.getByRole("main");
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/sessions", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  // 다시 열 때와 같은 주소여야 떠난 화면이 다시 보인다.
+  await page.goto("/login?next=%2F");
+  await submit(page, { email, password: "wrongpass1" });
+  await expect(main.getByRole("button", { name: "로그인" })).toBeDisabled();
+  await page.getByRole("banner").getByRole("link").first().click();
+  await expect(page).toHaveURL(/:\d+\/$/);
+  const failed = page.waitForResponse("**/api/sessions");
+  release();
+  await failed;
+  await page.getByRole("banner").getByRole("link", { name: "로그인" }).click();
+  await expect(page).toHaveURL(/\/login\?next=%2F$/);
+  await expect(main.getByRole("button", { name: "로그인" })).toBeEnabled();
+  await expect(main.getByLabel("비밀번호")).toHaveValue("");
+  await expect(main.getByRole("alert")).toHaveCount(0);
+});
+
 test("next 없이 로그인하면 목록으로 간다", async ({ page }) => {
   await page.goto("/login");
   await submit(page, { email, password: memberPassword });

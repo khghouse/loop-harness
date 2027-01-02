@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { AccountSync } from "@/app/_components/account-sync";
+import { ResetOnLeave } from "@/app/_components/reset-on-leave";
 
 import { LoginForm } from "./login-form";
 
@@ -26,7 +27,10 @@ async function LoginCard({ searchParams }: Pick<PageProps<"/login">, "searchPara
   return (
     <div className="w-110 rounded-lg border border-line bg-surface p-10">
       <h1 className="m-0 mb-7 text-2xl font-bold">로그인</h1>
-      <LoginForm next={typeof next === "string" ? next : undefined} />
+      {/* 비밀번호와 오류, 잠금 안내를 남기지 않는다(plan.md 3절 "로그인 잠금 화면"). */}
+      <ResetOnLeave>
+        <LoginForm next={typeof next === "string" ? next : undefined} />
+      </ResetOnLeave>
     </div>
   );
 }
