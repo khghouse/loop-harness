@@ -9,7 +9,7 @@
 | PM | PM post-search | local_344a82e7-7745-45f7-adc9-db920996e278 | 2026-12-18 | 종료 |
 | QA | QA post-search | local_19311707-e377-4620-86e1-1c0c718f3d21 | 2026-12-18 | 종료 |
 | 구현 | 구현 post-search | local_373d7866-cd08-416b-a4c1-5f9bb0754d8e | 2026-12-18 | 종료 |
-| 구현 | 하네스 총괄 | local_c09f9a8b-e809-47ef-a70a-13ffa9a2a454 | 2027-01-02 | 진행 중 |
+| 구현 | 하네스 총괄 | local_c09f9a8b-e809-47ef-a70a-13ffa9a2a454 | 2027-01-02 | 종료 |
 
 ## 로그
 
@@ -70,3 +70,6 @@
 - 2027-01-02 [상태 변경] draft PR https://github.com/khghouse/loop-harness/pull/55, 커밋 `4bbf7f0`, CI run 53288661040 통과 / 구현
 - 2027-01-02 [결정] 사용자 / (1) 널 문자를 받지 않는 규칙을 명세와 계약에 적음(코드 리뷰 S1). (2) 로그인 API는 이메일에 널 문자가 있으면 실패 횟수에 세지 않고 400(Q1). (3) 가입 화면의 이메일과 닉네임 입력창도 널 문자를 뺌. 비밀번호 칸은 사용자가 넣은 값을 바꾸지 않음(Q2) / `../post-writing/data-model.md`, `../post-writing/plan.md` 3절, `../comments/data-model.md`, `../member-auth/data-model.md`, `../contracts/common.yaml`, `../contracts/sessions.yaml`
 - 2027-01-02 [리뷰 처리] 코드 리뷰 1회차(탐색 결함 10 수정분, 범위 `663ae0b..4bbf7f0`) / CRITICAL 0, HIGH 0, MEDIUM 1, LOW 0, Q 2. 종료 조건 충족 / S1(널 문자를 거절하고 입력창에서 빼는 규칙이 명세와 계약에 없음) 수용: 위 결정대로 고침. 계약이 바뀌어 생성 코드를 다시 만듦(주석만 바뀜). Q1, Q2는 위 사용자 결정으로 해소. 위 기록에서 확인하지 않았다고 한 로그인 API의 500은 `TestLogIn_InvalidInput`(이름을 `TestLogIn_EmptyInput`에서 바꿈)으로 확인하고 고침. E2E "널 문자가 섞인 이메일과 닉네임을 넣으면 널 문자만 빠지고 가입된다"도 고치기 전 실패, 고친 뒤 3번 통과. 결정으로 바뀐 코드는 다시 리뷰받음(harness ADR-0021) / 구현
+- 2027-01-02 [상태 변경] 커밋 `f219150`. 커밋 전 같은 코드에서 `scripts/check.sh` exit 0(Go 테스트 통과, Vitest 106건, E2E 97건) / 구현
+- 2027-01-02 [리뷰 처리] 코드 리뷰 2회차(리뷰 뒤 바뀐 코드, 범위 `4bbf7f0..f219150`) / CRITICAL 0, HIGH 0, MEDIUM 0, LOW 1, Q 0. 종료 조건 충족 / S1(member-auth data-model.md LoginAttempt에 널 문자 요청을 시도로 세지 않는다는 규칙이 빠짐) 수용: 위 사용자 결정 (2)에 맞게 고침. 그 뒤 바뀐 것은 문서뿐임 / 구현
+- 2027-01-02 [상태 변경] 역할 표의 이 수정 행을 "종료"로 바꿈. 머지는 사용자 / 구현
