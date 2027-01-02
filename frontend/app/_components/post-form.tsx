@@ -6,6 +6,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 
 import { browserApi } from "@/lib/api/client";
 import { countChars, formatCount, limitChars } from "@/lib/char-count";
+import { markListsChanged, markPostChanged } from "@/lib/late-changes";
 
 const maxTitle = 50;
 const maxBody = 5000;
@@ -15,6 +16,9 @@ type Errors = { title?: boolean; body?: boolean };
 type PostInput = { title: string; body: string };
 
 const emptyPost: PostInput = { title: "", body: "" };
+
+// 글마다 마지막으로 보낸 저장의 번호. 저장하면 수정 화면이 새로 만들어질 수 있어 컴포넌트 밖에 둔다.
+const lastSaves = new Map<string, number>();
 
 type PostFormProps = {
   // 수정할 게시글 ID. 없으면 작성(POST /posts), 있으면 수정(PUT /posts/{postId})이다.
@@ -57,10 +61,13 @@ export function PostForm({ postId, initial = emptyPost, submitLabel, cancelHref,
   useLayoutEffect(() => {
     initialRef.current = saved ?? shownInitial;
   });
+  // 화면을 떠난 횟수. 제출할 때와 다르면 응답을 기다리다 떠난 것이다. 다시 열어 새로 쓰고 있어도 떠난 것으로 본다.
+  const leaves = useRef(0);
   // Next.js는 떠난 화면을 Activity로 숨겨 상태를 남기므로, 숨겨질 때 처음 값으로 되돌려 다시 열면 처음 폼이 되게 한다(post-writing plan.md 3절 "취소").
   // 처음 값이 바뀔 때는 돌지 않게 의존성을 비우고, 되돌릴 값은 ref에서 최신 값을 읽는다.
   useLayoutEffect(
     () => () => {
+      leaves.current += 1;
       setTitle(initialRef.current.title);
       setBody(initialRef.current.body);
       setErrors({});
@@ -75,27 +82,62 @@ export function PostForm({ postId, initial = emptyPost, submitLabel, cancelHref,
       const { data, error, response } = await browserApi.POST("/posts", { body: { title, body } });
       return { detail: response.status === 201 && data ? `/posts/${data.id}` : undefined, error, status: response.status };
     }
-    const { error, response } = await browserApi.PUT("/posts/{postId}", {
-      params: { path: { postId: postId as unknown as number } },
-      body: { title, body },
-    });
-    return { detail: response.status === 204 ? `/posts/${postId}` : undefined, error, status: response.status };
+    const save = (lastSaves.get(postId) ?? 0) + 1;
+    lastSaves.set(postId, save);
+    let succeeded = false;
+    try {
+      const { error, response } = await browserApi.PUT("/posts/{postId}", {
+        params: { path: { postId: postId as unknown as number } },
+        body: { title, body },
+      });
+      succeeded = response.status === 204;
+      return { detail: succeeded ? `/posts/${postId}` : undefined, error, status: response.status, save };
+    } finally {
+      // 실패한 저장은 세지 않는다. 먼저 보낸 저장의 늦은 응답을 버리지 않게 한다.
+      if (!succeeded && lastSaves.get(postId) === save) {
+        lastSaves.set(postId, save - 1);
+      }
+    }
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPending(true);
+    const leavesAtSubmit = leaves.current;
+    const hasLeft = () => leaves.current !== leavesAtSubmit;
+    const before = initialRef.current;
     try {
-      const { detail, error, status } = await submit();
+      const { detail, error, status, save } = await submit();
       if (detail) {
         if (postId !== undefined) {
           // 저장한 값이 새 처음 값이다. 숨긴 화면은 서버가 준 새 값을 다시 보일 때에야 반영하므로,
           // 옛 처음 값으로 되돌려 두면 다시 열 때 잠깐 옛 값이 보이고 그사이 입력이 덮인다(QA-D2).
           // 서버는 제목 앞뒤 공백을 지워 저장하므로 같게 다듬는다(코드 리뷰 2회차 B1).
           const next = { title: title.trim(), body };
+          if (hasLeft() && lastSaves.get(postId) !== save) {
+            // 떠난 사이 다시 저장했다. 늦게 온 먼저 값으로 되돌리지 않는다.
+            markListsChanged();
+            return;
+          }
           initialRef.current = next;
           setSaved(next);
+          if (hasLeft()) {
+            markPostChanged(postId, next);
+            // 떠날 때 저장 전 값으로 되돌려 둔 칸도 저장한 값으로 바꾼다. 다시 열어 고치던 칸은 그대로 둔다.
+            setTitle((now) => (now === before.title ? next.title : now));
+            setBody((now) => (now === before.body ? next.body : now));
+            return;
+          }
         }
+      }
+      if (hasLeft()) {
+        // 응답을 기다리다 떠났으면 지금 보는 화면을 옮기지 않고, 늦게 온 오류도 보이지 않는다.
+        if (detail || status === 401) {
+          markListsChanged();
+        }
+        return;
+      }
+      if (detail) {
         // 남아 있는 목록과 상세에 바뀐 글이 보이도록 이동 전에 클라이언트 캐시를 비운다(QC-003). 상세는 이동 뒤 새로 고치지 않아 한 번만 부른다.
         router.refresh();
         // 뒤로 가면 작성, 수정 화면이 아니도록 기록을 바꾼다(post-writing plan.md 3절 "등록 성공", post-manage plan.md 3절 "저장 성공").
@@ -120,7 +162,9 @@ export function PostForm({ postId, initial = emptyPost, submitLabel, cancelHref,
     } catch {
       // 네트워크 오류는 화면 정의가 없어 폼을 그대로 둔다(post-writing plan.md 3절 "예상하지 못한 응답").
     }
-    setPending(false);
+    if (!hasLeft()) {
+      setPending(false);
+    }
   }
 
   return (

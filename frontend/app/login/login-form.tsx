@@ -5,7 +5,9 @@ import { useEffect, useState } from "react";
 
 import { browserApi } from "@/lib/api/client";
 import { formatRemaining, formatTime } from "@/lib/format";
+import { markListsChanged } from "@/lib/late-changes";
 import { safeNextPath } from "@/lib/next-path";
+import { useShown } from "@/lib/use-shown";
 
 type Failure = { kind: "wrong"; remaining: number } | { kind: "locked"; until: string };
 
@@ -19,6 +21,7 @@ export function LoginForm({ next }: { next?: string }) {
   const [failure, setFailure] = useState<Failure | null>(null);
   const [now, setNow] = useState(0);
   const [pending, setPending] = useState(false);
+  const shown = useShown();
 
   const remainingMs = failure?.kind === "locked" ? Date.parse(failure.until) - now : 0;
   // 남은 시간이 0이 되면 안내를 지우고 버튼을 켠다(plan.md 3절 "로그인 잠금 화면").
@@ -39,6 +42,11 @@ export function LoginForm({ next }: { next?: string }) {
       const { error, response } = await browserApi.POST("/sessions", { body: { email, password } });
       // 403은 다른 탭에서 이미 로그인한 경우다(plan.md 3절 "예상하지 못한 응답").
       if (response.status === 201 || response.status === 403) {
+        // 응답을 기다리다 떠났으면 지금 보는 화면을 옮기지 않는다.
+        if (!shown.current) {
+          markListsChanged();
+          return;
+        }
         // 머리글(루트 레이아웃)까지 새로 그리면서 돌아갈 화면을 한 번만 부르려고 전체 이동한다.
         // router.push와 refresh를 함께 쓰면 상세를 두 번 불러 조회수가 2 오른다(QC-013).
         window.location.assign(response.status === 201 ? safeNextPath(next) : "/");

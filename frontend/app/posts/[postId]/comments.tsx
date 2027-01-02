@@ -10,7 +10,9 @@ import type { components } from "@/lib/api/schema.gen";
 import { countChars, formatCount, limitChars } from "@/lib/char-count";
 import { formatDateTime } from "@/lib/format";
 import { setCommentCount } from "@/lib/comment-counts";
+import { endPostRefetch, isPostRefetching, markListsChanged } from "@/lib/late-changes";
 import { mergeItems } from "@/lib/merge-items";
+import { useShown } from "@/lib/use-shown";
 
 type Comment = components["schemas"]["Comment"];
 
@@ -33,8 +35,13 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
   if (shownInitial !== initialItems) {
     setShownInitial(initialItems);
     setItems(initialItems);
-    setBody("");
+    // 떠난 뒤에 저장한 글이라 보고 있는 이 화면을 다시 받은 것이면 쓰던 댓글을 남긴다(post-manage plan.md 3절 "응답을 기다리다 떠날 때").
+    if (!isPostRefetching(postId)) {
+      setBody("");
+    }
   }
+  // 다시 받았거나 받기 전에 떠났으면 끝난 것이다.
+  useLayoutEffect(() => () => endPostRefetch(postId), [postId, initialItems]);
   // 지금 보이는 댓글 수를 목록의 [n]과 게시글 삭제 팝업이 읽게 알린다(lib/comment-counts.ts, post-manage plan.md 3절 "시안의 제안 문구").
   // Activity로 숨겼다가 다시 보일 때도 layout effect가 다시 돌아, 보이는 상세의 수가 된다.
   useLayoutEffect(() => {
@@ -50,13 +57,26 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
   // 지운 댓글. 늦게 온 등록 응답에 들어 있어도 다시 보이지 않게 한다.
   const deletedIds = useRef(new Set<number>());
   const router = useRouter();
+  const shown = useShown();
   const loginPath = `/login?next=${encodeURIComponent(`/posts/${postId}`)}`;
 
   // 세션 만료(401)이면 로그인 화면으로 간다. refresh가 숨겨 둔 상세를 버려 뒤로 가면 상세 API가 다시 불리므로(조회수 +1, CB-D-015),
   // 상세의 기록을 로그인 화면으로 바꿔(replace) 뒤로 가기가 상세 앞 화면으로 가게 한다.
+  // 응답을 기다리다 떠났으면 지금 보는 화면을 옮기지 않는다.
   function goToLogin() {
+    if (!shown.current) {
+      markListsChanged();
+      return;
+    }
     router.replace(loginPath);
     router.refresh();
+  }
+
+  // 떠난 사이 바뀐 댓글 수는 숨은 이 화면이 알리지 못하므로(위 setCommentCount) 목록을 다시 받게 한다.
+  function markCountChanged() {
+    if (!shown.current) {
+      markListsChanged();
+    }
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -69,6 +89,7 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
       });
       if (response.status === 201 && data) {
         const received = data.items.filter((c) => !deletedIds.current.has(c.id));
+        markCountChanged();
         setItems((now) => mergeItems(items, now, received));
         // 기다리는 동안 이어 쓴 부분은 남긴다. 앞을 고쳐 썼으면 모두 남긴다.
         setBody((now) => (now.startsWith(body) ? now.slice(body.length) : now));
@@ -126,6 +147,7 @@ export function Comments({ postId, initialItems, loggedIn }: Props) {
     setDeleting(false);
     setTarget(null);
     if (next) {
+      markCountChanged();
       deletedIds.current.add(target.id);
       const received = next;
       setItems((now) => mergeItems(items, now, received));

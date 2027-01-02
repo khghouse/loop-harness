@@ -7,6 +7,8 @@ import { useState } from "react";
 import { browserApi } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema.gen";
 import { stripNul } from "@/lib/char-count";
+import { markListsChanged } from "@/lib/late-changes";
+import { useShown } from "@/lib/use-shown";
 
 type FieldName = keyof components["schemas"]["SignUpRequest"];
 type Reason = components["schemas"]["FieldError"]["reason"];
@@ -34,6 +36,7 @@ export function SignupForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [pending, setPending] = useState(false);
   const router = useRouter();
+  const shown = useShown();
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -42,6 +45,11 @@ export function SignupForm() {
       const { error, response } = await browserApi.POST("/members", { body: values });
       // 목록으로 가며 머리글(레이아웃)도 새로 그린다. 403은 다른 탭에서 이미 로그인한 경우다(plan.md 3절 "예상하지 못한 응답").
       if (response.status === 201 || response.status === 403) {
+        // 응답을 기다리다 떠났으면 지금 보는 화면을 옮기지 않는다.
+        if (!shown.current) {
+          markListsChanged();
+          return;
+        }
         router.push("/");
         router.refresh();
         return;

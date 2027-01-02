@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { AccountSync } from "@/app/_components/account-sync";
+import { RefetchChangedPost } from "@/app/_components/refetch-changed";
 import { api } from "@/lib/api/client";
 import { formatDateTime } from "@/lib/format";
 import { getAccount } from "@/lib/me";
@@ -89,6 +90,8 @@ async function PostDetail({ params }: Pick<PageProps<"/posts/[postId]">, "params
           </p>
         )}
       </article>
+      {/* 이 화면에서 고치거나 지울 수 있는 글만 떠난 뒤에 바뀐다. */}
+      {data.canDelete && <RefetchChangedPost postId={postId} post={{ title: data.title, body: data.body }} />}
       <Comments postId={postId} initialItems={comments.data.items} loggedIn={me !== null} />
     </main>
   );
