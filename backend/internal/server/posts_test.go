@@ -367,6 +367,9 @@ func TestListPosts_SearchMatching(t *testing.T) {
 		{"역슬래시", `\`, []string{`역슬래시 \ 표기`}},
 		{"안의 공백", "끈 묶", []string{"끈 묶는 법"}},
 		{"앞뒤 공백", "  hiking\n", []string{"Hiking 모임 후기"}},
+		// DB의 text에 담을 수 없는 값은 어느 글과도 맞지 않는다.
+		{"널 문자", "hiking\x00", nil},
+		{"UTF-8이 아닌 값", "hiking\xff", nil},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -882,6 +885,7 @@ func TestCreatePost_InvalidInput(t *testing.T) {
 		{"newlines body", api.CreatePostRequest{Title: "제목", Body: "\n\n"}, []api.FieldErrorField{body}},
 		{"body 5001 chars", api.CreatePostRequest{Title: "제목", Body: strings.Repeat("가", 5001)}, []api.FieldErrorField{body}},
 		{"both empty", api.CreatePostRequest{}, []api.FieldErrorField{title, body}},
+		{"NUL in both", api.CreatePostRequest{Title: "제\x00목", Body: "본\x00문"}, []api.FieldErrorField{title, body}},
 		// 빠진 칸은 빈 값으로 디코드된다(tasks.md T007 메모).
 		{"missing fields", map[string]string{}, []api.FieldErrorField{title, body}},
 	}
@@ -1163,6 +1167,7 @@ func TestUpdatePost_InvalidInput(t *testing.T) {
 		{"ideographic space body", api.UpdatePostRequest{Title: "제목", Body: "　"}, []api.FieldErrorField{body}},
 		{"body 5001 chars", api.UpdatePostRequest{Title: "제목", Body: strings.Repeat("가", 5001)}, []api.FieldErrorField{body}},
 		{"both invalid", api.UpdatePostRequest{Title: " ", Body: ""}, []api.FieldErrorField{title, body}},
+		{"NUL in both", api.UpdatePostRequest{Title: "제\x00목", Body: "본\x00문"}, []api.FieldErrorField{title, body}},
 	}
 	for _, tt := range tests {
 		var e api.Error

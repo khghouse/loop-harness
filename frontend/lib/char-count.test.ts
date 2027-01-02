@@ -23,6 +23,11 @@ describe("limitChars", () => {
     expect(limitChars("가".repeat(51), 50)).toBe("가".repeat(50));
   });
 
+  it("널 문자는 빼고 센다", () => {
+    expect(limitChars("댓\0글", 3)).toBe("댓글");
+    expect(limitChars("가\0나다", 3)).toBe("가나다");
+  });
+
   it("이모지를 반으로 자르지 않는다", () => {
     expect(limitChars("🏔".repeat(51), 50)).toBe("🏔".repeat(50));
     expect(limitChars("a🏔", 1)).toBe("a");

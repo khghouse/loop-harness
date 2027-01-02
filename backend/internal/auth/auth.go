@@ -25,7 +25,7 @@ func NormalizeEmail(s string) string {
 
 // ValidEmail은 정규화한 이메일이 Member.email의 형식과 길이에 맞는지 본다.
 func ValidEmail(email string) bool {
-	if utf8.RuneCountInString(email) > 100 || strings.ContainsFunc(email, unicode.IsSpace) {
+	if utf8.RuneCountInString(email) > 100 || strings.ContainsFunc(email, unicode.IsSpace) || strings.ContainsRune(email, 0) {
 		return false
 	}
 	local, domain, ok := strings.Cut(email, "@")
@@ -41,10 +41,10 @@ func NormalizeNickname(s string) string {
 	return strings.TrimSpace(s)
 }
 
-// ValidNickname은 정규화한 닉네임이 2~12자인지 본다(Member.nickname).
+// ValidNickname은 정규화한 닉네임이 2~12자인지 본다(Member.nickname). 널 문자는 DB의 text에 담을 수 없어 받지 않는다.
 func ValidNickname(nickname string) bool {
 	n := utf8.RuneCountInString(nickname)
-	return n >= 2 && n <= 12
+	return n >= 2 && n <= 12 && !strings.ContainsRune(nickname, 0)
 }
 
 // ValidPassword는 비밀번호가 8자 이상이고 영문과 숫자를 1자 이상씩 포함하는지 본다("입력값 규칙" password, CB-D-018).

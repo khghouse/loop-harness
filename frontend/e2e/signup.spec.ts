@@ -58,6 +58,14 @@ test("가입하면 로그인 상태로 목록에 도착한다", async ({ page })
   await expect(header.getByRole("link", { name: "회원가입" })).toHaveCount(0);
 });
 
+test("널 문자가 섞인 이메일과 닉네임을 넣으면 널 문자만 빠지고 가입된다", async ({ page }) => {
+  await page.goto("/signup");
+  await fillAndSubmit(page, { ...valid, email: "min\0ji@example.com", nickname: "푸른\0고래" });
+
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("banner")).toContainText("푸른고래 님");
+});
+
 test("중복된 이메일과 닉네임은 입력창 아래에 안내한다", async ({ page }) => {
   insertMember("minji@example.com", "푸른고래");
 

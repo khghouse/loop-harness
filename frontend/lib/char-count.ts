@@ -5,8 +5,14 @@ export function countChars(value: string): number {
   return Array.from(value).length;
 }
 
-// 앞에서부터 max 코드 포인트만 남긴다.
-export function limitChars(value: string, max: number): string {
+// 널 문자를 뺀다. 붙여 넣은 글에 섞여 와도 보이지 않고, 서버가 받지 않는다.
+export function stripNul(value: string): string {
+  return value.replaceAll("\0", "");
+}
+
+// 널 문자를 빼고 앞에서부터 max 코드 포인트만 남긴다.
+export function limitChars(input: string, max: number): string {
+  const value = stripNul(input);
   return countChars(value) <= max ? value : Array.from(value).slice(0, max).join("");
 }
 

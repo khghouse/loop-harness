@@ -195,6 +195,8 @@ func TestSignUp_InvalidInput(t *testing.T) {
 			[]api.FieldError{{Field: api.Password, Reason: api.Invalid}}},
 		{"password letters only", signUpBody("minji@example.com", "푸른고래", "abcdefgh", "abcdefgh"),
 			[]api.FieldError{{Field: api.Password, Reason: api.Invalid}}},
+		{"NUL in email and nickname", signUpBody("min\x00ji@example.com", "푸른\x00고래", "hiking2026", "hiking2026"),
+			[]api.FieldError{{Field: api.Email, Reason: api.Invalid}, {Field: api.Nickname, Reason: api.Invalid}}},
 		{"confirm mismatch", signUpBody("minji@example.com", "푸른고래", "hiking2026", "hiking2027"),
 			[]api.FieldError{{Field: api.PasswordConfirm, Reason: api.Mismatch}}},
 		{"all four", signUpBody("minji.park@example", "별", "abcdefg", "abcdefgh"),
