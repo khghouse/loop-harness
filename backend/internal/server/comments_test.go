@@ -237,6 +237,7 @@ func TestCreateComment_InvalidInput(t *testing.T) {
 		{"tab newline", api.CreateCommentRequest{Body: "\t\n"}},
 		{"ideographic space", api.CreateCommentRequest{Body: "　"}},
 		{"501 chars", api.CreateCommentRequest{Body: strings.Repeat("가", 501)}},
+		{"NUL", api.CreateCommentRequest{Body: "댓\x00글"}},
 		{"missing body", map[string]string{}},
 	}
 	for _, tt := range tests {

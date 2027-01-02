@@ -42,6 +42,17 @@ async function openForm(page: Page) {
   await clickWrite(page);
 }
 
+test("널 문자가 섞인 글을 넣으면 널 문자만 빠지고 등록된다", async ({ page }) => {
+  await openForm(page);
+  await titleInput(page).fill("둘레길\0 후기");
+  await bodyInput(page).fill("첫\0 줄");
+  await submitButton(page).click();
+
+  const article = page.getByRole("article");
+  await expect(article.getByRole("heading", { level: 1, name: "둘레길 후기" })).toBeVisible();
+  await expect(article.getByText("첫 줄")).toBeVisible();
+});
+
 test("등록하면 새 글의 상세로 이동하고 목록 맨 위에 보인다", async ({ page }) => {
   seedPosts(3);
   insertMember(email, nickname);

@@ -110,7 +110,7 @@ func (s *Server) DeleteComment(ctx context.Context, req api.DeleteCommentRequest
 
 // validComment는 받은 그대로의 본문이 1~500자이고 공백만 있지 않은지 본다(CB-D-023).
 func validComment(body string) bool {
-	return strings.TrimSpace(body) != "" && utf8.RuneCountInString(body) <= maxCommentChars
+	return strings.TrimSpace(body) != "" && utf8.RuneCountInString(body) <= maxCommentChars && !strings.ContainsRune(body, 0)
 }
 
 // canDelete는 회원이 authorID의 댓글을 지울 수 있는지 정한다. 작성자 본인이거나 관리자다(data-model.md "계산 값").

@@ -125,6 +125,16 @@ test("검색어를 비우고 검색하면 전체 목록이 보인다", async ({ 
   await expect(fieldSelect(page)).toHaveValue("title");
 });
 
+// 널 문자는 DB의 text에 담을 수 없어 맞는 글이 없다.
+test("널 문자가 섞인 검색어는 검색 결과 없음이다", async ({ page }) => {
+  seedSearchPosts();
+  await page.goto("/");
+  await search(page, "제목", "모임\0");
+
+  await expect(page.getByRole("status")).toContainText("검색 결과가 없어요");
+  await expect(searchForm(page)).toBeVisible();
+});
+
 test("검색 결과가 없으면 안내가 보인다", async ({ page }) => {
   seedSearchPosts();
   const hint = "검색어를 바꾸거나 검색 조건을 ‘제목+내용’으로 넓혀 보세요.";

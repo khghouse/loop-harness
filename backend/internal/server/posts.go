@@ -50,6 +50,11 @@ func (s *Server) ListPosts(ctx context.Context, req api.ListPostsRequestObject) 
 		return api.ListPosts400JSONResponse{Message: "page는 1 이상이어야 합니다"}, nil
 	}
 
+	// DB의 text는 널 문자와 UTF-8이 아닌 값을 담지 못하고, 쿼리에 넘기면 오류가 난다. 그런 검색어와 맞는 글은 없다.
+	if strings.ContainsRune(q, 0) || !utf8.ValidString(q) {
+		return api.ListPosts200JSONResponse{Items: []api.PostSummary{}, Page: page, TotalPages: 0}, nil
+	}
+
 	total, err := s.queries.CountPosts(ctx, db.CountPostsParams{Q: q, Field: string(field)})
 	if err != nil {
 		return nil, fmt.Errorf("count posts: %w", err)
@@ -144,13 +149,13 @@ func (s *Server) CreatePost(ctx context.Context, req api.CreatePostRequestObject
 }
 
 // validatePost는 앞뒤 공백을 지운 제목과 받은 그대로의 내용을 검사해 틀린 칸을 모두 돌려준다.
-// 공백만 있으면 비어 있는 것이다(CB-D-022).
+// 공백만 있으면 비어 있는 것이다(CB-D-022). 널 문자는 DB의 text에 담을 수 없어 받지 않는다.
 func validatePost(title, body string) []api.FieldError {
 	var fields []api.FieldError
-	if n := utf8.RuneCountInString(title); n == 0 || n > maxTitleChars {
+	if n := utf8.RuneCountInString(title); n == 0 || n > maxTitleChars || strings.ContainsRune(title, 0) {
 		fields = append(fields, api.FieldError{Field: api.Title, Reason: api.Invalid})
 	}
-	if strings.TrimSpace(body) == "" || utf8.RuneCountInString(body) > maxBodyChars {
+	if strings.TrimSpace(body) == "" || utf8.RuneCountInString(body) > maxBodyChars || strings.ContainsRune(body, 0) {
 		fields = append(fields, api.FieldError{Field: api.Body, Reason: api.Invalid})
 	}
 	return fields
