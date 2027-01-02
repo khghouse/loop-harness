@@ -83,6 +83,7 @@ type DeletePostParams struct {
 
 // 삭제되지 않은 게시글에 deleted_at을 기록하고, 그 게시글의 게시됨 댓글에 같은 시각을 기록한다(data-model.md Post "상태 전이").
 // log면 지운 행에 대해서만 운영 로그 delete_post 한 행을 넣는다. 한 문장이라 모두 되거나 모두 안 된다. 지운 게시글 행 수를 돌려준다.
+// 같은 트랜잭션에서 LockPost를 먼저 부른다. 이 문장 안에서 기다리면 그사이 등록된 댓글이 보이지 않아 남는다.
 func (q *Queries) DeletePost(ctx context.Context, arg DeletePostParams) (int64, error) {
 	row := q.db.QueryRow(ctx, deletePost, arg.PostID, arg.AdminID, arg.Log)
 	var count int64
@@ -185,6 +186,16 @@ func (q *Queries) ListPosts(ctx context.Context, arg ListPostsParams) ([]ListPos
 		return nil, err
 	}
 	return items, nil
+}
+
+const lockPost = `-- name: LockPost :exec
+SELECT id FROM posts WHERE id = $1 FOR UPDATE
+`
+
+// 게시글 행을 잠근다. 진행 중인 댓글 등록(CreateComment)이 끝날 때까지 기다린다.
+func (q *Queries) LockPost(ctx context.Context, id int64) error {
+	_, err := q.db.Exec(ctx, lockPost, id)
+	return err
 }
 
 const updatePost = `-- name: UpdatePost :execrows

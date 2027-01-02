@@ -16,6 +16,7 @@ INSERT INTO comments (post_id, author_id, body)
 SELECT p.id, $1, $2
 FROM posts p
 WHERE p.id = $3 AND p.deleted_at IS NULL
+FOR SHARE
 RETURNING id
 `
 
@@ -26,6 +27,7 @@ type CreateCommentParams struct {
 }
 
 // 삭제되지 않은 게시글일 때만 댓글을 넣고 ID를 돌려준다. 게시글이 없으면 행이 없다.
+// 게시글 행을 잠가, 진행 중인 게시글 삭제가 있으면 기다렸다가 다시 본다.
 func (q *Queries) CreateComment(ctx context.Context, arg CreateCommentParams) (int64, error) {
 	row := q.db.QueryRow(ctx, createComment, arg.AuthorID, arg.Body, arg.PostID)
 	var id int64

@@ -241,8 +241,18 @@ func (s *Server) DeletePost(ctx context.Context, req api.DeletePostRequestObject
 		return api.DeletePost403JSONResponse{Message: "게시글을 삭제할 권한이 없습니다"}, nil
 	}
 
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("begin delete post %d: %w", req.PostId, err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	q := s.queries.WithTx(tx)
+	// 등록 중인 댓글까지 지우려면 먼저 잠그고 나서 지워야 한다(db/queries/posts.sql DeletePost).
+	if err := q.LockPost(ctx, req.PostId); err != nil {
+		return nil, fmt.Errorf("lock post %d: %w", req.PostId, err)
+	}
 	// 운영 로그는 관리자가 남의 글을 지울 때만 남긴다(data-model.md AdminLog "기록 조건"). 작성자가 아니면 권한상 관리자다.
-	deleted, err := s.queries.DeletePost(ctx, db.DeletePostParams{
+	deleted, err := q.DeletePost(ctx, db.DeletePostParams{
 		PostID:  req.PostId,
 		AdminID: member.ID,
 		Log:     member.ID != post.AuthorID,
@@ -252,6 +262,9 @@ func (s *Server) DeletePost(ctx context.Context, req api.DeletePostRequestObject
 	}
 	if deleted == 0 { // 그사이 다른 요청이 지웠다.
 		return notFound, nil
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return nil, fmt.Errorf("commit delete post %d: %w", req.PostId, err)
 	}
 	return api.DeletePost204Response{}, nil
 }

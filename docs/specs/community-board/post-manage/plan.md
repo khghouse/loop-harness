@@ -4,7 +4,7 @@
 - 다루는 시나리오: CB-US-7, CB-US-8
 - 관련 요구사항: CB-FR-011, CB-FR-012, CB-FR-013, CB-FR-014, CB-FR-016(수정 화면의 취소), CB-FR-017, CB-FR-018, CB-FR-019, CB-FR-020(게시글 부분), CB-FR-021, CB-FR-022, CB-FR-037(글 수정 부분), CB-FR-038(게시글 삭제 부분)
 - 상태: 확정
-- 최종 갱신: 2026-12-16
+- 최종 갱신: 2027-01-01
 
 ## 1. 요약
 
@@ -52,7 +52,7 @@ Go 서버가 계약에서 생성한 API 세 개(`PUT`, `DELETE /posts/{postId}`,
   - `GET /posts/{postId}/edit`: 로그인 확인(401) → 게시글 확인(404) → 권한 확인(403) → 200. 조회수를 올리지 않습니다.
   - 정수가 아닌 `postId`는 생성 코드가 400으로 거절합니다. JSON으로 읽을 수 없는 `PUT` 본문은 생성된 핸들러가 로그인 확인 전에 400(`fields` 없음)으로 거절합니다(post-writing과 같습니다).
 - **검사 코드:** 제목과 내용 검사는 작성의 `validatePost`(`internal/server/posts.go`)를 그대로 씁니다. post-writing plan.md가 "수정 기능이 같은 검사를 쓰게 되면 그때 옮깁니다"라고 했지만, 수정 핸들러도 같은 파일(`posts.go`)에 있으므로 옮기지 않습니다.
-- **삭제와 운영 로그:** 삭제는 Post.deletedAt과 그 게시글의 게시됨 댓글의 Comment.deletedAt을 기록하고, 관리자가 남의 글을 지우면 AdminLog `delete_post` 한 행을 넣습니다(data-model.md Post "상태 전이", AdminLog "기록 조건", CB-D-024). 댓글 삭제와 같이 쿼리 하나(writable CTE)로 두어 트랜잭션이나 새 패키지를 만들지 않습니다(`../comments/plan.md` "삭제와 운영 로그").
+- **삭제와 운영 로그:** 삭제는 Post.deletedAt과 그 게시글의 게시됨 댓글의 Comment.deletedAt을 기록하고, 관리자가 남의 글을 지우면 AdminLog `delete_post` 한 행을 넣습니다(data-model.md Post "상태 전이", AdminLog "기록 조건", CB-D-024). 지우기와 로그는 댓글 삭제와 같이 쿼리 하나(writable CTE)로 합니다(`../comments/plan.md` "삭제와 운영 로그"). 등록 중인 댓글까지 지우기 위해, 같은 트랜잭션에서 게시글 행을 먼저 잠급니다. 쿼리 하나로는 잠금을 기다리는 동안 등록된 댓글이 그 쿼리에 보이지 않아 남습니다(사용자 결정, 2027-01-01). 트랜잭션은 가입, 로그인과 같이 핸들러에 둡니다.
 - **방문자 차단:** 방문자가 수정 화면 주소를 열면 렌더링 전에 proxy가 `/login?next=<수정 화면 경로를 URL 인코딩한 값>`(예: `/login?next=%2Fposts%2F12%2Fedit`)으로 보냅니다. 판정은 글 작성 화면과 같습니다(세션 쿠키가 없으면 바로, 있으면 `GET /members/me`가 401일 때. 그 밖의 응답과 연결 실패에서는 화면을 그립니다, `../post-writing/plan.md` "방문자 차단"). 로그인하면 회원 인증의 `next` 장치로 수정 화면에 돌아옵니다(CB-FR-037). 방문자에게는 수정 버튼이 보이지 않으므로 주소를 직접 연 경우입니다.
 - **수정 화면을 열 수 없는 경우:** 남의 글(관리자 포함, 수정 API 403), 없거나 삭제된 글(404), 정수가 아닌 주소는 상세의 "찾을 수 없는 게시글" 화면(`not-found.tsx`, `DetailNotFound.dc.html`)을 보입니다. 수정 버튼이 보이지 않는 사람이 주소를 직접 연 경우라 따로 화면이나 문구를 만들지 않습니다. 시안 캔버스 메모가 찾을 수 없는 게시글을 한 화면으로 보이기를 권합니다. 수정 화면의 `page.tsx`가 401을 받으면(proxy 확인 뒤 그사이 세션 만료) 위 로그인 주소로 보냅니다.
 - **수정 화면:** `WriteEdit.dc.html`대로 `<title>`과 제목이 "글 수정", 제출 버튼이 "저장"이고, 입력창에 수정용 읽기의 Post.title, Post.body를 채웁니다. 글자 수 표시, 최대 글자 수까지만 남기는 입력, 최대치 안내, 빈 항목 오류 표시와 포커스, 저장 중 버튼 비활성은 작성 화면과 같습니다(`../post-writing/plan.md` 3절 "글자 수", "글자 수 표시", "빈 항목 오류 표시", "등록 중"). 처음 값이 최대 글자 수이면 처음부터 최대치 안내가 보입니다.
@@ -89,7 +89,7 @@ Go 서버가 계약에서 생성한 API 세 개(`PUT`, `DELETE /posts/{postId}`,
 | docs/tech-stack.md 표에 없는 런타임 의존성 금지 | 통과 | 통과. 새 의존성 없음 |
 | docs/tech-stack.md 인증 정보는 `HttpOnly` 쿠키로만 | 통과 | 통과. 화면은 세션 ID, 회원 역할을 다루지 않고 고치던 내용도 브라우저 저장소에 두지 않습니다 |
 | harness ADR-0006, ADR-0009 기능 폴더, 계약 위치 | 통과 | 통과. 계약은 `../contracts/posts.yaml` |
-| harness ADR-0014, `backend/AGENTS.md` | 통과 | 통과. 서비스 계층 없음, 리소스 파일 `posts.go`, 트랜잭션 대신 쿼리 하나 |
+| harness ADR-0014, `backend/AGENTS.md` | 통과 | 통과. 서비스 계층 없음, 리소스 파일 `posts.go`. 삭제만 게시글 행을 잠그려고 트랜잭션을 씀(3절 "삭제와 운영 로그") |
 | harness ADR-0014, `frontend/AGENTS.md` | 통과 | 통과. 데이터는 `page.tsx`가 가져오고, Client Component는 폼, 버튼, 팝업만 맡습니다. 두 경로가 쓰는 폼은 `app/_components/` |
 | harness ADR-0015, `docs/architecture.md` 불변 조건 | 통과 | 통과. 오류 JSON 하나 유지, 새 환경 변수 없음 |
 | harness ADR-0026 시나리오 테스트는 화면 이동을 사용자 조작으로 | 통과 | 통과. E2E는 목록 → 상세 → 수정 → 저장 → 뒤로 가기, 상세 → 삭제 → 목록 → 뒤로 가기를 클릭과 뒤로 가기로 따릅니다 |

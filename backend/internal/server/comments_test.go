@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"community-board/backend/internal/api"
+	"community-board/backend/internal/db"
 	"community-board/backend/internal/testdb"
 )
 
@@ -318,6 +319,103 @@ func TestCreateComment_PostNotFound(t *testing.T) {
 	if n != 0 {
 		t.Errorf("comments count after CreateComment to missing post = %d, want 0", n)
 	}
+}
+
+// waitForLock은 done이 닫히거나, 다른 연결이 잠금을 기다리기 시작할 때까지 기다린다.
+func waitForLock(t *testing.T, pool *pgxpool.Pool, done <-chan struct{}) {
+	t.Helper()
+	deadline := time.Now().Add(5 * time.Second)
+	for time.Now().Before(deadline) {
+		select {
+		case <-done:
+			return
+		case <-time.After(10 * time.Millisecond):
+		}
+		var waiting bool
+		err := pool.QueryRow(t.Context(),
+			"SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock')").Scan(&waiting)
+		if err != nil {
+			t.Fatalf("read pg_stat_activity: %v", err)
+		}
+		if waiting {
+			return
+		}
+	}
+	t.Fatal("request neither finished nor waited for a lock in 5s")
+}
+
+// 게시글 삭제가 끝나기 전에 온 등록은 삭제를 기다렸다가 404다(plan.md 3절 "검사 순서와 응답").
+func TestCreateComment_WhilePostDeleting(t *testing.T) {
+	ts, pool := newTestServer(t)
+	authorID, _, ids := seedPosts(t, pool, 1)
+	_, sessionID := loggedIn(t, pool, "푸른고래")
+	tx, err := pool.Begin(t.Context())
+	if err != nil {
+		t.Fatalf("begin: %v", err)
+	}
+	defer func() { _ = tx.Rollback(t.Context()) }()
+	if _, err := db.New(tx).DeletePost(t.Context(), db.DeletePostParams{PostID: ids[0], AdminID: authorID}); err != nil {
+		t.Fatalf("delete post: %v", err)
+	}
+
+	done := make(chan struct{})
+	var status int
+	go func() {
+		defer close(done)
+		status = send(t, ts, http.MethodPost, commentsPath(ids[0]), api.CreateCommentRequest{Body: "댓글"}, testOrigin, sessionID, nil).StatusCode
+	}()
+	waitForLock(t, pool, done)
+	if err := tx.Commit(t.Context()); err != nil {
+		t.Fatalf("commit: %v", err)
+	}
+	<-done
+	if status != http.StatusNotFound {
+		t.Errorf("CreateComment(post being deleted) status = %d, want %d", status, http.StatusNotFound)
+	}
+	if n := liveComments(t, pool, ids[0]); n != 0 {
+		t.Errorf("live comments on deleted post = %d, want 0", n)
+	}
+}
+
+// 등록이 끝나기 전에 온 게시글 삭제는 등록을 기다렸다가 그 댓글도 함께 지운다(CB-FR-022).
+func TestDeletePost_WhileCommentCreating(t *testing.T) {
+	ts, pool := newTestServer(t)
+	m := seedManagedPosts(t, pool)
+	tx, err := pool.Begin(t.Context())
+	if err != nil {
+		t.Fatalf("begin: %v", err)
+	}
+	defer func() { _ = tx.Rollback(t.Context()) }()
+	if _, err := db.New(tx).CreateComment(t.Context(), db.CreateCommentParams{PostID: m.aPost, AuthorID: m.aID, Body: "댓글"}); err != nil {
+		t.Fatalf("create comment: %v", err)
+	}
+
+	done := make(chan struct{})
+	var status int
+	go func() {
+		defer close(done)
+		status = deletePost(t, ts, postPath(m.aPost), testOrigin, m.aSession, nil).StatusCode
+	}()
+	waitForLock(t, pool, done)
+	if err := tx.Commit(t.Context()); err != nil {
+		t.Fatalf("commit: %v", err)
+	}
+	<-done
+	if status != http.StatusNoContent {
+		t.Errorf("DeletePost(while comment creating) status = %d, want %d", status, http.StatusNoContent)
+	}
+	if n := liveComments(t, pool, m.aPost); n != 0 {
+		t.Errorf("live comments on deleted post = %d, want 0", n)
+	}
+}
+
+// liveComments는 게시글의 삭제되지 않은 댓글 수다.
+func liveComments(t *testing.T, pool *pgxpool.Pool, postID int64) (n int) {
+	t.Helper()
+	if err := pool.QueryRow(t.Context(), "SELECT count(*) FROM comments WHERE post_id = $1 AND deleted_at IS NULL", postID).Scan(&n); err != nil {
+		t.Fatalf("count live comments: %v", err)
+	}
+	return n
 }
 
 // deleteComment는 sessionID와 origin으로 댓글을 지우고 응답과 본문(성공이면 CommentList, 아니면 Error)을 out에 읽는다.
